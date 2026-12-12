@@ -146,7 +146,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,3
 #palmares{margin:6px 0 22px}
 #palmares h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;margin:0 0 2px}
 #palmares .sous{font-size:13px;color:var(--sourdine);margin:0 0 12px}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pal-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav-faits button:disabled{opacity:.35;cursor:default;background:var(--rose);color:var(--encre)}
+.pal{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px) / 3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.pal::-webkit-scrollbar{display:none}
+.pal>div{scroll-snap-align:start}
+@media (max-width:900px){.pal{grid-auto-columns:calc((100% - 12px) / 2)}}
+@media (max-width:600px){.pal{grid-auto-columns:86%}}
 .pal>div{border-radius:20px;padding:14px 16px 12px;background:var(--rose)}
 .pal>div:nth-child(6n+2){background:var(--ciel)}.pal>div:nth-child(6n+3){background:var(--menthe)}
 .pal>div:nth-child(6n+4){background:var(--beurre)}.pal>div:nth-child(6n+5){background:var(--ciel)}.pal>div:nth-child(6n+6){background:var(--menthe)}
@@ -370,7 +376,11 @@ function extremes(L, f, k = 3) {
   const ok = L.filter(d => f(d) != null);
   k = Math.min(k, Math.floor(ok.length / 2));
   if (!k) return null;
-  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c || hasard(a) - hasard(b)).slice(0, k);
+  // Une seule graphie par prénom : CHARLES ALEXANDRE et CHARLES-ALEXANDRE comptent pour un.
+  const cle = d => nomAff(d).toLowerCase().replace(/[-\s.']/g, "") + d.s;
+  const tri = s => { const vus = new Set();
+    return [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c || hasard(a) - hasard(b))
+      .filter(d => !vus.has(cle(d)) && vus.add(cle(d))).slice(0, k); };
   return {haut: tri(1), bas: tri(-1)};
 }
 function dessinerPalmares(L) {
@@ -399,8 +409,13 @@ function dessinerPalmares(L) {
       <p class="det">${nomAff(tous[0])} : ${esc(tous[0].e.moquerie_detail || "")}</p></div>`; }
   const sx = {F: "Filles", M: "Garçons"}[sel("sexe").value] || "Filles et garçons";
   const autres = ["q", "lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value);
-  el.innerHTML = `<h3>Palmarès de la sélection</h3><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.</p><div class="pal">${h}</div>`;
+  el.innerHTML = `<div class="pal-tete"><h3>Palmarès de la sélection</h3><div class="nav-faits"><button id="p-prec" aria-label="Palmarès précédent">←</button><button id="p-suiv" aria-label="Palmarès suivant">→</button></div></div><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.</p><div class="pal">${h}</div>`;
   el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => ouvrirFiche(b.dataset.cle));
+  const rang = el.querySelector(".pal"), pas = () => rang.firstElementChild.getBoundingClientRect().width + 12;
+  const bornes = () => { sel("p-prec").disabled = rang.scrollLeft < 4; sel("p-suiv").disabled = rang.scrollLeft + rang.clientWidth > rang.scrollWidth - 4; };
+  sel("p-prec").onclick = () => rang.scrollBy({left: -pas(), behavior: "smooth"});
+  sel("p-suiv").onclick = () => rang.scrollBy({left: pas(), behavior: "smooth"});
+  rang.addEventListener("scroll", bornes, {passive: true}); bornes();
 }
 
 /* ---------- Nuage ---------- */
