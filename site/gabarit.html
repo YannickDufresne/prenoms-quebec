@@ -360,6 +360,9 @@ const fond = {paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", fon
 const axeBase = () => ({tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
 const bulle = () => ({bgcolor: css("--bg"), bordercolor: css("--ligne"), font: {color: css("--encre"), family: "Nunito, sans-serif"}});
 
+/* Départage des égalités : ordre pseudo-aléatoire fixe (même résultat à chaque visite), plutôt qu'alphabétique. */
+const hasard = d => { let h = 2166136261; for (const ch of d.n + "|" + d.s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+
 /* ---------- Palmarès de la sélection ---------- */
 // Pour chaque critère, les 3 prénoms en tête et les 3 derniers parmi les prénoms filtrés.
 // Égalités : le prénom le plus donné pendant la période l'emporte.
@@ -367,7 +370,7 @@ function extremes(L, f, k = 3) {
   const ok = L.filter(d => f(d) != null);
   k = Math.min(k, Math.floor(ok.length / 2));
   if (!k) return null;
-  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c).slice(0, k);
+  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c || hasard(a) - hasard(b)).slice(0, k);
   return {haut: tri(1), bas: tri(-1)};
 }
 function dessinerPalmares(L) {
@@ -396,7 +399,7 @@ function dessinerPalmares(L) {
       <p class="det">${nomAff(tous[0])} : ${esc(tous[0].e.moquerie_detail || "")}</p></div>`; }
   const sx = {F: "Filles", M: "Garçons"}[sel("sexe").value] || "Filles et garçons";
   const autres = ["q", "lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value);
-  el.innerHTML = `<h3>Palmarès de la sélection</h3><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte.</p><div class="pal">${h}</div>`;
+  el.innerHTML = `<h3>Palmarès de la sélection</h3><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.</p><div class="pal">${h}</div>`;
   el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => ouvrirFiche(b.dataset.cle));
 }
 
@@ -408,7 +411,7 @@ function dessinerNuage(L) {
   const ok = (v, d) => v.f(d) != null && (!v.log || v.f(d) > 0);
   let pts = L.filter(d => ok(vx, d) && ok(vy, d));
   const tn = +sel("topn").value;
-  if (tn) pts = [...pts].sort((a, b) => tn > 0 ? b.c - a.c : a.c - b.c).slice(0, Math.abs(tn));
+  if (tn) pts = [...pts].sort((a, b) => (tn > 0 ? b.c - a.c : a.c - b.c) || hasard(a) - hasard(b)).slice(0, Math.abs(tn));
   const labels = sel("etiquettes").checked && pts.length <= 200;
   const jit = (d, k) => { let h = k === "x" ? 2166136261 : 374761393; for (const ch of d.n + d.s) { h ^= ch.charCodeAt(0); h = Math.imul(h, k === "x" ? 16777619 : 668265263); h ^= h >>> 13; }
     return ((h >>> 0) / 4294967296 - .5) * .8; };
