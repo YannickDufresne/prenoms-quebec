@@ -132,7 +132,6 @@ button,select,input{font:inherit;color:inherit}
   <div class="f">Mixité<select id="mixite"><option value="">Toutes</option><option value="epi">Épicène (20 à 80 % de filles)</option><option value="f">Surtout féminin</option><option value="m">Surtout masculin</option></select></div>
   <div class="f periode"><span>Période : <b id="per-lab"></b></span><span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span></div>
   <div class="f"><span>Naissances <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> à <input type="number" id="cmax" min="0"></span></div>
-  <label class="case"><input type="checkbox" id="enrichis"> Enrichis par IA seulement</label>
   <button class="lien" id="reinit">Réinitialiser →</button>
   <div id="compte" aria-live="polite"></div>
 </section>
@@ -152,7 +151,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,3
 .pal>div:nth-child(6n+2){background:var(--ciel)}.pal>div:nth-child(6n+3){background:var(--menthe)}
 .pal>div:nth-child(6n+4){background:var(--beurre)}.pal>div:nth-child(6n+5){background:var(--ciel)}.pal>div:nth-child(6n+6){background:var(--menthe)}
 .pal .crit{font-size:13px;color:var(--sourdine);display:block;margin-bottom:6px}
-.pal .l{margin:4px 0 6px}
+.pal .l{margin:4px 0 8px}
+.pal ol{list-style:none;margin:2px 0 0;padding:0}
+.pal li{margin:1px 0}
+.pal li:not(:first-child) button{font-size:16px}
 .pal .tag{display:block;font-size:13px;color:var(--sourdine)}
 .pal .nv{display:flex;align-items:center;gap:8px}
 .pal button{display:inline-flex;align-items:center;line-height:1.15;border:0;background:none;padding:0;cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;color:var(--encre);text-align:left}
@@ -160,7 +162,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,3
 .pal button .pastille{flex-shrink:0}
 .pal .v{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--encre);background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap}
 .pal .rail{position:relative;height:4px;border-radius:9px;background:var(--bg);margin:10px 4px 2px}
-.pal .rail i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent)}
+.pal .rail i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);opacity:.75}
 .pal .rail i.bas{background:var(--bg);border:2px solid var(--accent);width:8px;height:8px}
 .pal .det{font-size:13px;color:var(--sourdine);margin:6px 0 0}
 .def{font-size:13px;color:var(--sourdine);margin:4px 0 10px;max-width:900px}
@@ -332,18 +334,17 @@ sel("chiffres").innerHTML = `<div><b>${fmt(nPrenoms)}</b>prénoms distincts</div
 if (String(DONNEES.meta.enrichissement || "").startsWith("Pilote")) {
   sel("avis-pilote").hidden = false;
   sel("avis-pilote").textContent = `Version pilote : ${DONNEES.meta.n_enrichis} prénoms seulement ont leurs facteurs IA pour l'instant; les autres sont dans la liste, mais pas encore dans le nuage.`;
-  sel("enrichis").checked = true;
 }
 
 /* ---------- Filtres ---------- */
 const num = id => { const v = sel(id).value; return v === "" ? null : +v; };
 function filtrer() {
   const q = sel("q").value.trim().toUpperCase(), sx = sel("sexe").value, o = sel("origine").value,
-        t = sel("tendance").value, mx = sel("mixite").value, en = sel("enrichis").checked;
+        t = sel("tendance").value, mx = sel("mixite").value;
   const lmin = num("lmin"), lmax = num("lmax"), smin = num("smin"), smax = num("smax"), cmin = num("cmin"), cmax = num("cmax");
   periode();
   return P.filter(d => !(
-    !d.pres || (q && !d.n.includes(q)) || (sx && d.s !== sx) || (en && !d.e) ||
+    !d.pres || (q && !d.n.includes(q)) || (sx && d.s !== sx) ||
     (lmin != null && d.l < lmin) || (lmax != null && d.l > lmax) ||
     (smin != null && !(d.e && d.e.syllabes_fr >= smin)) || (smax != null && !(d.e && d.e.syllabes_fr <= smax)) ||
     (o && !(d.e && d.e.origine_categorie === o)) || (t && d.tr !== t) ||
@@ -353,19 +354,20 @@ function filtrer() {
 
 /* ---------- Notes de figure ---------- */
 const N_DONNEES = "<b>Données</b> : " + esc(DONNEES.meta.source) + ". ";
-const N_METHODO = `<b>Méthodologie</b> : prénoms (simples ou composés) donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}, et présents pendant la période choisie. Les prénoms sans facteurs IA (surtout anciens ou composés) n'apparaissent pas sur les axes IA. Facteurs : ${esc(DONNEES.meta.enrichissement || "aucun")}; ce sont des jugements de modèle, pas des mesures. `;
+const N_METHODO = `<b>Méthodologie</b> : prénoms (simples ou composés) donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}, et présents pendant la période choisie.${P.some(d => !d.e) ? " Les prénoms sans facteurs IA n'apparaissent pas sur les axes IA." : ""} Facteurs : ${esc(DONNEES.meta.enrichissement || "aucun")}; ce sont des jugements de modèle, pas des mesures. `;
 const N_MASQUE = "<b>Notes</b> : les années où un prénom est donné à 1 à 4 enfants sont masquées par Retraite Québec; les courbes les placent à 2,5 (milieu de la fourchette, petit cercle vide) et les totaux les comptent à 0.";
 const fond = {paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {family: "Nunito, system-ui, sans-serif"}};
 const axeBase = () => ({tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
 const bulle = () => ({bgcolor: css("--bg"), bordercolor: css("--ligne"), font: {color: css("--encre"), family: "Nunito, sans-serif"}});
 
 /* ---------- Palmarès de la sélection ---------- */
-// Pour chaque critère, le prénom le plus haut et le plus bas parmi les prénoms filtrés.
+// Pour chaque critère, les 3 prénoms en tête et les 3 derniers parmi les prénoms filtrés.
 // Égalités : le prénom le plus donné pendant la période l'emporte.
-function extremes(L, f) {
+function extremes(L, f, k = 3) {
   const ok = L.filter(d => f(d) != null);
-  if (!ok.length) return null;
-  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c)[0];
+  k = Math.min(k, Math.floor(ok.length / 2));
+  if (!k) return null;
+  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c).slice(0, k);
   return {haut: tri(1), bas: tri(-1)};
 }
 function dessinerPalmares(L) {
@@ -374,28 +376,26 @@ function dessinerPalmares(L) {
   const signe = v => v > 0 ? "+" + v : String(v);
   const btn = d => `<button data-cle="${esc(d.n)}|${d.s}"><span class="pastille p${d.s}"></span>${nomAff(d)}</button>`;
   const pos = (v, a, b) => Math.max(0, Math.min(100, 100 * (v - a) / (b - a)));
+  const groupe = (tag, ds, f, val) => `<div class="l"><span class="tag">${tag}</span><ol>${ds.map(d =>
+    `<li><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></li>`).join("")}</ol></div>`;
   const carte = (crit, f, tags, val, borne) => {
-    const x = extremes(L, f); if (!x || x.haut === x.bas) return "";
-    const rail = borne ? `<div class="rail"><i class="bas" style="left:${pos(f(x.bas), ...borne)}%"></i><i style="left:${pos(f(x.haut), ...borne)}%"></i></div>` : "";
-    return `<div><span class="crit">${crit}</span>
-      <div class="l"><span class="tag">${tags[0]}</span><div class="nv">${btn(x.haut)}<span class="v">${val(f(x.haut))}</span></div></div>
-      <div class="l"><span class="tag">${tags[1]}</span><div class="nv">${btn(x.bas)}<span class="v">${val(f(x.bas))}</span></div></div>${rail}</div>`;
+    const x = extremes(L, f); if (!x) return "";
+    const pts = (ds, c) => ds.map(d => `<i class="${c}" style="left:${pos(f(d), ...borne)}%"></i>`).join("");
+    const rail = borne ? `<div class="rail">${pts(x.bas, "bas")}${pts(x.haut, "")}</div>` : "";
+    return `<div><span class="crit">${crit}</span>${groupe(tags[0], x.haut, f, val)}${groupe(tags[1], x.bas, f, val)}${rail}</div>`;
   };
   const ia = k => d => d.e && d.e[k] != null ? +d.e[k] : null;
-  const pop = extremes(L.filter(d => d.c > 0), d => d.c);
-  let h = pop && pop.haut !== pop.bas ? `<div><span class="crit">Popularité, ${PER}</span>
-      <div class="l"><span class="tag">le plus donné</span><div class="nv">${btn(pop.haut)}<span class="v">${fmt(pop.haut.c)} bébés</span></div></div>
-      <div class="l"><span class="tag">le moins donné</span><div class="nv">${btn(pop.bas)}<span class="v">${fmt(pop.bas.c)} bébés</span></div></div></div>` : "";
-  h += carte("Québécitude", ia("quebecitude"), ["le plus", "le moins"], signe, [-10, 10]);
-  h += carte("Sonorité", ia("son_dur"), ["le plus dur", "le plus doux"], signe, [-10, 10]);
-  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["le plus facile", "le plus difficile"], signe, [-10, 10]);
-  h += carte("Longueur", d => d.l, ["le plus long", "le plus court"], v => v + " lettres", null);
-  const mq = extremes(L, ia("risque_moquerie"));
-  if (mq && +mq.haut.e.risque_moquerie >= 3) h += `<div><span class="crit">Risque de moquerie</span>
-      <div class="l"><span class="tag">le plus risqué</span><div class="nv">${btn(mq.haut)}<span class="v">${mq.haut.e.risque_moquerie} sur 10</span></div></div>
-      <p class="det">${esc(mq.haut.e.moquerie_detail || "")}</p></div>`;
+  let h = carte(`Popularité, ${PER}`, d => d.c > 0 ? d.c : null, ["les plus donnés", "les moins donnés"], v => fmt(v) + (v > 1 ? " bébés" : " bébé"), null);
+  h += carte("Québécitude", ia("quebecitude"), ["les plus québécois", "les moins québécois"], signe, [-10, 10]);
+  h += carte("Sonorité", ia("son_dur"), ["les plus durs", "les plus doux"], signe, [-10, 10]);
+  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["les plus faciles", "les plus difficiles"], signe, [-10, 10]);
+  h += carte("Longueur", d => d.l, ["les plus longs", "les plus courts"], v => v + " lettres", null);
+  const mq = extremes(L.filter(d => d.e && +d.e.risque_moquerie >= 3), ia("risque_moquerie"), 6);
+  if (mq) { const tous = [...mq.haut, ...mq.bas.reverse()].slice(0, 3);
+    h += `<div><span class="crit">Risque de moquerie</span>${groupe("les plus risqués", tous, ia("risque_moquerie"), v => v + " sur 10")}
+      <p class="det">${nomAff(tous[0])} : ${esc(tous[0].e.moquerie_detail || "")}</p></div>`; }
   const sx = {F: "Filles", M: "Garçons"}[sel("sexe").value] || "Filles et garçons";
-  const autres = ["q", "lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value) || sel("enrichis").checked;
+  const autres = ["q", "lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value);
   el.innerHTML = `<h3>Palmarès de la sélection</h3><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte.</p><div class="pal">${h}</div>`;
   el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => ouvrirFiche(b.dataset.cle));
 }

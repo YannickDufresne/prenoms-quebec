@@ -1,5 +1,6 @@
 #### 00. Tout rouler, dans l'ordre ####
-# 02 enrichissement IA (long : ~3100 prénoms, environ 160 appels; reprend où il était en cas d'arrêt)
+# 02 enrichissement IA (reprend où il était : seuls les prénoms absents du cache sont envoyés, environ 130 appels
+#    pour compléter les ~5700 prénoms du site)
 # 04 popularité en France, en Ontario et aux États-Unis
 # 05 faits saillants du carrousel (les faits IA s'ajoutent si l'enrichissement couvre 80 % des naissances)
 # 03 construction du site (site/index.html)
@@ -22,7 +23,9 @@ for (f in etapes) {
 library(dplyr); library(readr)
 setwd(racine)
 S <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
-attendus <- unique(S$prenom[S$a_enrichir])
+L0 <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE)
+mx <- L0 %>% group_by(prenom, sexe) %>% summarise(mx = suppressWarnings(max(n, na.rm = TRUE)), .groups = "drop")
+attendus <- S %>% left_join(mx, by = c("prenom", "sexe")) %>% filter(a_enrichir | coalesce(mx, 0) >= 5) %>% pull(prenom) %>% unique()
 f_e <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), decreasing = TRUE)[1]
 E <- read_csv(f_e, col_types = cols(.default = "c"))
 num <- c("quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr")

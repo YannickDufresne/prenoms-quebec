@@ -7,7 +7,7 @@
 # Clé API : ajouter ANTHROPIC_API_KEY=sk-ant-... dans ~/.Renviron (usethis::edit_r_environ()),
 # puis redémarrer R. Clé : https://console.anthropic.com/settings/keys
 #
-# Test d'abord : n_max <- 40. Puis n_max <- Inf pour les ~3100 prénoms.
+# Test d'abord : n_max <- 40. Puis n_max <- Inf pour tous les prénoms du site (~5700, simples ou composés).
 
 library(dplyr)
 library(readr)
@@ -25,13 +25,19 @@ dossier_cache <- "donnees/cache_enrichissement"
 dir.create(dossier_cache, showWarnings = FALSE, recursive = TRUE)
 
 S <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
+L <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE)
+
+# Prénoms du site : donnés à au moins 5 enfants d'un même sexe une même année depuis 1980
+# (simples ou composés), plus ceux déjà retenus par l'ancien seuil. Même règle que le script 03.
+max_an <- L %>% group_by(prenom, sexe) %>% summarise(mx = suppressWarnings(max(n, na.rm = TRUE)), .groups = "drop")
+S <- S %>% left_join(max_an, by = c("prenom", "sexe")) %>% mutate(ok = a_enrichir | coalesce(mx, 0) >= 5)
 
 # Un prénom = une ligne, peu importe le sexe; on transmet la mixité comme contexte.
 A <- S %>%
-  filter(a_enrichir) %>%
+  filter(prenom %in% prenom[ok]) %>%
   group_by(prenom) %>%
-  summarise(part_filles = first(part_filles), n_5ans = sum(n_5ans), .groups = "drop") %>%
-  arrange(desc(n_5ans))
+  summarise(part_filles = first(part_filles), n_5ans = sum(n_5ans), total = sum(total), .groups = "drop") %>%
+  arrange(desc(n_5ans), desc(total))
 
 deja <- list.files(dossier_cache, full.names = TRUE) %>%
   map(read_csv, col_types = cols(.default = "c")) %>%
@@ -87,7 +93,8 @@ systeme <- paste(
   "Tu es spécialiste en onomastique et en sociolinguistique du Québec.",
   "Pour chaque prénom, donne des informations factuelles et prudentes.",
   "Si l'origine est inconnue ou contestée, choisis « Incertaine » et une confiance faible plutôt que d'inventer.",
-  "Les échelles sont des jugements comparatifs : utilise toute leur étendue."
+  "Les échelles sont des jugements comparatifs : utilise toute leur étendue.",
+  "Certains prénoms sont composés (MARIE-EVE, JEAN FRANCOIS) : traite-les comme un tout, avec leur graphie usuelle."
 )
 
 #### Appel ####
@@ -145,5 +152,9 @@ E <- fichiers_lots %>%
   bind_rows() %>%
   distinct(prenom, .keep_all = TRUE)
 
-write_csv(E, file.path("donnees", paste0(Sys.Date(), "_prenoms_enrichis.csv")))
+nouveau <- file.path("donnees", paste0(Sys.Date(), "_prenoms_enrichis.csv"))
+write_csv(E, nouveau)
+# Les versions précédentes sont contenues dans la nouvelle (même cache) : on les retire.
+anciens <- setdiff(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), nouveau)
+if (length(anciens)) { file.remove(anciens); cat("Ancienne version retirée :", basename(anciens), "\n") }
 cat("Prénoms enrichis au total :", nrow(E), "\n")
