@@ -1,0 +1,98 @@
+#### 03. Construire le site interactif ####
+# Assemble les séries annuelles, les variables calculées et l'enrichissement IA en un seul
+# fichier HTML autonome (site/index.html), à partir du gabarit site/gabarit.html.
+# Enrichissement utilisé : le plus récent donnees/AAAA-MM-JJ_prenoms_enrichis.csv (script 02),
+# sinon le pilote donnees/2026-12-10_enrichissement_pilote.csv.
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(purrr)
+library(jsonlite)
+
+racine <- Sys.getenv("RACINE_BABYNAMES", "~/Desktop/IA_BabyNames")
+setwd(racine)
+
+L <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE)
+S <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
+# Prénoms retenus pour le site : donnés à au moins 5 enfants d'un même sexe une même année depuis 1980
+# (simples ou composés), plus ceux enrichis par l'IA. Le curseur de période du site permet ainsi de
+# remonter aux prénoms des années 1980, même s'ils ne sont plus donnés.
+max_an <- L %>% group_by(prenom, sexe) %>% summarise(mx = max(n, na.rm = TRUE), .groups = "drop") %>% suppressWarnings()
+S <- S %>% left_join(max_an, by = c("prenom", "sexe")) %>% mutate(ok = a_enrichir | coalesce(mx, 0) >= 5)
+retenus <- unique(S$prenom[S$ok])
+# On garde les deux sexes d'un prénom retenu (pour les courbes F/M de la fiche);
+# ok = la combinaison prénom × sexe passe elle-même le seuil (affichée dans la liste).
+S <- filter(S, prenom %in% retenus, total > 0)
+
+fichiers_ia <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE),
+                    decreasing = TRUE)
+fichier_ia  <- if (length(fichiers_ia) > 0) fichiers_ia[1] else "donnees/2026-12-10_enrichissement_pilote.csv"
+E <- read_csv(fichier_ia, col_types = cols(.default = "c")) %>%
+  # Caractères de remplacement (U+FFFD) parfois laissés par le modèle : retirés.
+  mutate(across(everything(), ~ gsub("\uFFFD", "", .x, fixed = TRUE))) %>%
+  mutate(
+    # Garde-fou : si la graphie proposée par l'IA ne correspond pas au prénom (ex. CLEA -> « Léa »),
+    # on revient au prénom de la banque, en casse normale.
+    graphie_usuelle = if_else(toupper(stringi::stri_trans_general(graphie_usuelle, "Latin-ASCII")) == prenom,
+                              graphie_usuelle, stringr::str_to_title(stringr::str_to_lower(prenom))),
+    origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
+cat("Enrichissement :", fichier_ia, "(", nrow(E), "prénoms )\n")
+
+annees <- 1980:max(L$annee)
+
+# Séries annuelles : null = « <5 » (masqué par Retraite Québec)
+series <- L %>%
+  semi_join(S, by = c("prenom", "sexe")) %>%
+  complete(nesting(prenom, sexe), annee = annees, fill = list(n = 0L, masque = FALSE), explicit = FALSE) %>%
+  arrange(prenom, sexe, annee) %>%
+  group_by(prenom, sexe) %>%
+  summarise(y = list(n), .groups = "drop")
+
+# Popularité ailleurs (script 04), si disponible
+f_ailleurs <- sort(list.files("donnees", pattern = "_prenoms_ailleurs\\.csv$", full.names = TRUE), decreasing = TRUE)
+AIL <- if (length(f_ailleurs) > 0) read_csv(f_ailleurs[1], show_col_types = FALSE) else
+  tibble(prenom = character(), sexe = character())
+
+P <- S %>%
+  left_join(series, by = c("prenom", "sexe")) %>%
+  left_join(AIL, by = c("prenom", "sexe")) %>%
+  transmute(n = prenom, s = sexe, y, t = total, d = n_dernier, r = rang_dernier, c = n_5ans,
+            tr = tendance, pk = annee_pointe, pf = round(part_filles, 3), l = nb_lettres,
+            am = annee_mediane, ok = ok,
+            frn = if ("fr_n" %in% names(.)) fr_n else NA, frr = if ("fr_rang" %in% names(.)) fr_rang else NA,
+            onn = if ("on_n" %in% names(.)) on_n else NA, onr = if ("on_rang" %in% names(.)) on_rang else NA,
+            usn = if ("us_n" %in% names(.)) us_n else NA, usr = if ("us_rang" %in% names(.)) us_rang else NA)
+
+num <- c("syllabes_fr", "facilite_fr_en", "facilite_multi", "quebecitude", "son_dur", "risque_moquerie")
+E_liste <- E %>%
+  filter(prenom %in% S$prenom) %>%
+  mutate(across(all_of(num), as.integer)) %>%
+  select(-source) %>%
+  split(.$prenom) %>%
+  map(~ as.list(select(.x, -prenom)))
+
+# Faits saillants (script 05), si disponibles
+f_faits <- sort(list.files("donnees", pattern = "_faits\\.json$", full.names = TRUE), decreasing = TRUE)
+FAITS <- if (length(f_faits) > 0) fromJSON(f_faits[1], simplifyVector = FALSE) else list()
+
+donnees <- list(
+  meta = list(annees = annees,
+              source = "Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0, mise à jour du 4 novembre 2026",
+              enrichissement = unique(E$source)[1],
+              n_enrichis = length(E_liste),
+              annee_fr = if ("fr_annee" %in% names(AIL)) max(AIL$fr_annee, na.rm = TRUE) else NA,
+              annee_on = if ("on_annee" %in% names(AIL)) max(AIL$on_annee, na.rm = TRUE) else NA,
+              annee_us = if ("us_annee" %in% names(AIL)) max(AIL$us_annee, na.rm = TRUE) else NA),
+  p = P,
+  e = E_liste,
+  faits = FAITS
+)
+
+json <- toJSON(donnees, auto_unbox = TRUE, na = "null", null = "null", digits = NA)
+gabarit <- paste(readLines("site/gabarit.html", encoding = "UTF-8"), collapse = "\n")
+html <- sub("/*__DONNEES__*/", paste0("const DONNEES = ", json, ";"), gabarit, fixed = TRUE)
+con <- file("site/index.html", open = "w", encoding = "UTF-8")
+writeLines(enc2utf8(html), con)
+close(con)
+cat("site/index.html :", round(file.size("site/index.html") / 1e6, 2), "Mo,", nrow(P), "prénoms\n")

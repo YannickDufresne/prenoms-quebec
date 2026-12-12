@@ -1,0 +1,6 @@
+.Renviron
+.Rhistory
+.RData
+.DS_Store
+donnees/cache_enrichissement/
+_archives/

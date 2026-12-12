@@ -1,0 +1,321 @@
+#### 05. Faits saillants pour le carrousel « Saviez-vous que… » ####
+# Calcule des faits à partir des données (Québec 1980-2025, France INSEE, enrichissement IA si complet),
+# avec un petit graphique par fait. Sortie : donnees/AAAA-MM-JJ_faits.json, lu par le script 03.
+# Chaque texte est construit à partir des chiffres : relancer le script après une mise à jour suffit.
+# Les années « <5 » comptent pour 0. Les faits fondés sur l'IA ne sont produits que si au moins 80 %
+# des naissances récentes ont un prénom enrichi (sinon, ils seraient biaisés vers les prénoms populaires).
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(stringi)
+library(purrr)
+library(jsonlite)
+
+racine <- Sys.getenv("RACINE_BABYNAMES", "~/Desktop/IA_BabyNames")
+setwd(racine)
+
+L <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE) %>%
+  mutate(n = replace_na(n, 0L)) %>%
+  group_by(prenom, sexe, annee) %>% summarise(n = sum(n), .groups = "drop")
+AN <- min(L$annee):max(L$annee); A0 <- min(AN); A1 <- max(AN)
+simple <- function(d) filter(d, !str_detect(prenom, "[- ']"))
+pct <- function(x) paste0(format(round(100 * x), big.mark = " "), " %")
+nbr <- function(x) ifelse(x >= 10000, format(x, big.mark = " "), as.character(x))
+fr  <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d)
+# Graphie affichée : celle de l'enrichissement IA si disponible, sinon quelques accents courants, sinon casse simple
+f_graph <- c(sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), decreasing = TRUE),
+             "donnees/2026-12-10_enrichissement_pilote.csv")
+GRAPHIE <- read_csv(f_graph[file.exists(f_graph)][1], col_types = cols(.default = "c")) %>% select(prenom, graphie_usuelle)
+ACCENTS <- c(ERIC = "Éric", STEPHANIE = "Stéphanie", EMILIE = "Émilie", MELANIE = "Mélanie", JEREMIE = "Jérémie",
+             VALERIE = "Valérie", MELISSA = "Mélissa", FREDERIC = "Frédéric", SEBASTIEN = "Sébastien", MEGANE = "Mégane",
+             ELOISE = "Éloïse", ZOE = "Zoé", CHLOE = "Chloé", LEA = "Léa", LEO = "Léo", THEO = "Théo", NOEMIE = "Noémie",
+             ESMEE = "Esmée", ELODIE = "Élodie", ANDREANNE = "Andréanne", GENEVIEVE = "Geneviève")
+propre <- function(x) {
+  g <- GRAPHIE$graphie_usuelle[match(x, GRAPHIE$prenom)]
+  ifelse(!is.na(g), g, ifelse(x %in% names(ACCENTS), ACCENTS[x], str_to_title(str_to_lower(x))))
+}
+
+# Graphiques : série annuelle par sexe, en pourcentage ou en valeur
+serie <- function(d, var, nom_f = "Filles", nom_m = "Garçons", unite = "%") {
+  d <- complete(d, sexe = c("F", "M"), annee = AN)
+  list(type = "ligne", x = AN, unite = unite,
+       series = map(c("F", "M"), function(s) {
+         v <- d[[var]][d$sexe == s]
+         list(nom = if (s == "F") nom_f else nom_m, sexe = s,
+              y = if (unite == "%") round(100 * v, 1) else round(v, 2))
+       }) %>% keep(~ any(!is.na(.x$y))))
+}
+barres <- function(libelles, valeurs, sexes, avant = NULL) {
+  list(type = "barres", libelles = libelles, valeurs = valeurs, sexes = sexes, avant = avant)
+}
+
+faits <- list()
+ajouter <- function(id, texte, graphique = NULL, note = NULL) {
+  faits[[length(faits) + 1]] <<- list(id = id, texte = texte, graphique = graphique, note = note)
+}
+
+#### 1. Concentration : le no 1 et le top 10 ####
+top1 <- L %>% group_by(sexe, annee) %>% slice_max(n, n = 1, with_ties = FALSE) %>% ungroup()
+t0F <- filter(top1, sexe == "F", annee == A0); t1F <- filter(top1, sexe == "F", annee == A1)
+t0M <- filter(top1, sexe == "M", annee == A0); t1M <- filter(top1, sexe == "M", annee == A1)
+conc <- L %>% group_by(sexe, annee) %>% arrange(desc(n)) %>%
+  summarise(top10 = sum(head(n, 10)) / sum(n), .groups = "drop")
+c0 <- filter(conc, sexe == "F", annee == A0)$top10; c1 <- filter(conc, sexe == "F", annee == A1)$top10
+ajouter("concentration",
+  sprintf("En %d, le prénom le plus populaire, %s, a été donné à %d filles, et %s à %d garçons. En %d, le no 1, %s, n'a été donné qu'à %d filles. Les 10 prénoms les plus populaires couvraient %s des filles en %d, contre %s aujourd'hui : les parents choisissent des prénoms bien plus variés.",
+          A0, propre(t0F$prenom), t0F$n, propre(t0M$prenom), t0M$n, A1, propre(t1F$prenom), t1F$n, pct(c0), A0, pct(c1)),
+  serie(conc, "top10"), "Part des naissances portant l'un des 10 prénoms les plus donnés de l'année.")
+
+#### 2. Les plus longs règnes au no 1 ####
+regne <- top1 %>% count(sexe, prenom, name = "annees") %>%
+  left_join(top1 %>% group_by(sexe, prenom) %>% summarise(de = min(annee), a = max(annee), .groups = "drop"),
+            by = c("sexe", "prenom")) %>%
+  arrange(desc(annees)) %>% head(5)
+r1 <- regne[1, ]; r2 <- regne[2, ]
+ajouter("regnes",
+  sprintf("%s a été le prénom de garçon le plus donné %d années entre %d et %d, un record depuis %d. Chez les filles, %s a occupé la première place %d fois depuis %d.",
+          propre(r1$prenom), r1$annees, r1$de, r1$a, A0, propre(r2$prenom), r2$annees, r2$de),
+  barres(propre(regne$prenom), regne$annees, regne$sexe),
+  "Nombre d'années au premier rang, de 1980 à aujourd'hui.")
+
+#### 3. La fin des prénoms composés ####
+comp <- L %>% group_by(sexe, annee) %>%
+  summarise(part = sum(n[str_detect(prenom, "[- ]")]) / sum(n),
+            marie = sum(n[str_detect(prenom, "^MARIE[- ]")]) / sum(n), .groups = "drop")
+k0 <- filter(comp, annee == A0); k1 <- filter(comp, annee == A1)
+ajouter("composes",
+  sprintf("Les prénoms composés ont presque disparu : environ %s des bébés en portaient un en %d, contre %s des filles et %s des garçons en %d. Les « Marie-quelque chose » représentaient à elles seules %s des filles en %d.",
+          pct(mean(k0$part)), A0, fr(100 * k1$part[k1$sexe == "F"]), fr(100 * k1$part[k1$sexe == "M"]), A1,
+          pct(k0$marie[k0$sexe == "F"]), A0) %>% str_replace_all(" %s", "") %>%
+    str_replace(paste0(fr(100 * k1$part[k1$sexe == "F"]), " des"), paste0(fr(100 * k1$part[k1$sexe == "F"]), " % des")) %>%
+    str_replace(paste0(fr(100 * k1$part[k1$sexe == "M"]), " des"), paste0(fr(100 * k1$part[k1$sexe == "M"]), " % des")),
+  serie(comp, "part"), "Part des naissances avec un prénom à trait d'union ou à deux mots.")
+
+#### 4. Le triomphe du « a » final chez les filles ####
+fin <- simple(L) %>% filter(sexe == "F") %>% group_by(sexe, annee) %>%
+  summarise(a = sum(n[str_detect(prenom, "A$")]) / sum(n), ie = sum(n[str_detect(prenom, "IE$")]) / sum(n), .groups = "drop")
+f0 <- filter(fin, annee == A0); f1 <- filter(fin, annee == A1)
+ajouter("finale_a",
+  sprintf("Le « a » final a conquis les prénoms de filles : %s des filles en portaient un en %d (comme Olivia ou Emma), contre %s en %d. Les finales en « ie », comme Mélanie ou Stéphanie, sont passées de %s à %s.",
+          pct(f1$a), A1, pct(f0$a), A0, pct(f0$ie), pct(f1$ie)),
+  serie(fin, "a", nom_f = "Finale en a"), "Prénoms simples de filles terminés par la lettre a.")
+
+#### 5. Des prénoms plus courts ####
+lon <- simple(L) %>% group_by(sexe, annee) %>% summarise(lettres = weighted.mean(nchar(prenom), n), .groups = "drop")
+l0 <- filter(lon, annee == A0); l1 <- filter(lon, annee == A1)
+ajouter("longueur",
+  sprintf("Les prénoms raccourcissent : en moyenne %s lettres chez les filles en %d, contre %s en %d. Chez les garçons, on est passé de %s à %s lettres.",
+          fr(l1$lettres[l1$sexe == "F"]), A1, fr(l0$lettres[l0$sexe == "F"]), A0,
+          fr(l0$lettres[l0$sexe == "M"]), fr(l1$lettres[l1$sexe == "M"])),
+  serie(lon, "lettres", unite = "lettres"), "Nombre moyen de lettres, pondéré par les naissances (prénoms simples).")
+
+#### 6. Les sons durs reculent, surtout chez les filles ####
+# Approximation orthographique du son /k/ : K, Q, X, C devant a, o, u, C final, CL, CR.
+dur <- function(x) str_detect(x, "K|Q|X|C[AOU]|C$|CH?L|CR")
+sd <- simple(L) %>% group_by(sexe, annee) %>% summarise(part = sum(n[dur(prenom)]) / sum(n), .groups = "drop")
+s0 <- filter(sd, annee == A0); s1 <- filter(sd, annee == A1)
+ajouter("sons_durs",
+  sprintf("Contrairement à ce qu'on pourrait croire, les sons durs comme le « k » reculent chez les filles : %s d'entre elles portaient un prénom avec ce son en %d, contre %s en %d. Chez les garçons, la baisse est moins marquée (%s à %s).",
+          pct(s0$part[s0$sexe == "F"]), A0, pct(s1$part[s1$sexe == "F"]), A1, pct(s0$part[s0$sexe == "M"]), pct(s1$part[s1$sexe == "M"])),
+  serie(sd, "part"), "Approximation par l'orthographe (k, q, x, c dur). Voir aussi la sonorité estimée par IA.")
+
+#### 7. Québec et France : pas de convergence ####
+sa <- function(x) toupper(stri_trans_general(x, "Latin-ASCII"))
+f_insee <- list.files("archives/documents", pattern = "france_insee.*nat_csv\\.zip$", full.names = TRUE)
+if (length(f_insee) > 0) {
+  csv <- unzip(f_insee[1], list = TRUE)$Name[1]
+  FRd <- read_delim(unz(f_insee[1], csv), delim = ";", col_types = cols(.default = "c")) %>%
+    transmute(prenom = sa(prenom), sexe = if_else(sexe == "2", "F", "M"), annee = as.integer(periode), n = as.integer(valeur)) %>%
+    filter(!is.na(annee), annee >= A0, !grepl("^_", prenom)) %>%
+    group_by(prenom, sexe, annee) %>% summarise(n = sum(n), .groups = "drop")
+  topFR <- simple(FRd) %>% group_by(sexe, annee) %>% slice_max(n, n = 100, with_ties = FALSE) %>% mutate(dansFR = TRUE) %>% select(sexe, annee, prenom, dansFR)
+  qf <- simple(L) %>% left_join(topFR, by = c("sexe", "annee", "prenom")) %>% group_by(sexe, annee) %>%
+    summarise(part = sum(n[!is.na(dansFR)]) / sum(n), .groups = "drop") %>% filter(annee <= max(FRd$annee))
+  q0 <- qf %>% filter(annee == A0) %>% summarise(p = mean(part)) %>% pull(p)
+  q1 <- qf %>% filter(annee == max(annee)) %>% summarise(p = mean(part)) %>% pull(p)
+  ajouter("quebec_france",
+    sprintf("Les prénoms du Québec ne ressemblent pas davantage à ceux de la France qu'avant, au contraire : en %d, %s des bébés québécois portaient un prénom du top 100 français de la même année, contre %s en %d.",
+            A0, pct(q0), pct(q1), max(qf$annee)),
+    serie(qf, "part"), "Part des bébés du Québec dont le prénom figure parmi les 100 plus donnés en France la même année (INSEE).")
+}
+
+#### 8. Les montées fulgurantes ####
+a_ref <- A1 - 10
+mv <- L %>% filter(annee %in% c(a_ref, A1)) %>%
+  pivot_wider(names_from = annee, values_from = n, values_fill = 0, names_prefix = "a") %>%
+  rename(avant = !!paste0("a", a_ref), apres = !!paste0("a", A1)) %>%
+  filter(apres >= 60) %>% mutate(r = (apres + 1) / (avant + 1)) %>% arrange(desc(r)) %>% head(5)
+ajouter("montees",
+  sprintf("Certains prénoms ont explosé en dix ans : %s est passé de %d naissances en %d à %d en %d, et %s de %d à %d.",
+          propre(mv$prenom[1]), mv$avant[1], a_ref, mv$apres[1], A1, propre(mv$prenom[2]), mv$avant[2], mv$apres[2]),
+  barres(propre(mv$prenom), mv$apres, mv$sexe, avant = mv$avant),
+  sprintf("Naissances en %d (et en %d, entre parenthèses), parmi les prénoms donnés au moins 60 fois en %d.", A1, a_ref, A1))
+
+#### 9. Les vedettes de 1990 ####
+v90 <- L %>% filter(annee %in% c(1990, A1)) %>%
+  pivot_wider(names_from = annee, values_from = n, values_fill = 0, names_prefix = "a") %>%
+  rename(avant = a1990, apres = !!paste0("a", A1)) %>%
+  group_by(sexe) %>% slice_max(avant, n = 3, with_ties = FALSE) %>% ungroup() %>% arrange(desc(avant))
+st <- v90 %>% filter(sexe == "F") %>% slice(1); mx <- v90 %>% filter(sexe == "M") %>% slice(1)
+nb <- function(x) if (x < 5) "moins de 5 bébés" else paste(x, "bébés")
+ajouter("vedettes_1990",
+  sprintf("En 1990, %s était le prénom le plus donné aux filles (%d naissances) et %s aux garçons (%d). En %d : %s pour %s, et %s pour %s.",
+          propre(st$prenom), st$avant, propre(mx$prenom), mx$avant, A1, nb(st$apres), propre(st$prenom), nb(mx$apres), propre(mx$prenom)),
+  barres(propre(v90$prenom), v90$avant, v90$sexe),
+  sprintf("Naissances en 1990. Les années à moins de 5 naissances sont masquées par Retraite Québec."))
+
+#### 10. Les prénoms épicènes ####
+mix <- L %>% group_by(prenom, sexe) %>% summarise(t = sum(n), .groups = "drop") %>%
+  pivot_wider(names_from = sexe, values_from = t, values_fill = 0) %>% transmute(prenom, pf = F / (F + M))
+ep <- L %>% filter(annee == A1) %>% left_join(mix, by = "prenom") %>% filter(pf >= .2, pf <= .8) %>%
+  group_by(prenom) %>% summarise(n = sum(n), pf = first(pf), .groups = "drop") %>% arrange(desc(n)) %>% head(5)
+ajouter("epicenes",
+  sprintf("%s est le prénom épicène le plus donné en %d : %s de ses porteurs depuis 1980 sont des filles. Suivent %s et %s.",
+          propre(ep$prenom[1]), A1, pct(ep$pf[1]), propre(ep$prenom[2]), propre(ep$prenom[3])),
+  barres(propre(ep$prenom), ep$n, rep("X", nrow(ep))),
+  sprintf("Naissances en %d (filles et garçons). Épicène : entre 20 %% et 80 %% de filles parmi les porteurs depuis 1980.", A1))
+
+#### 11. Faits fondés sur l'IA (années où l'enrichissement couvre au moins 90 % des naissances) ####
+#### 11. Superlatifs sans IA ####
+# L'indémodable : le prénom courant dont les naissances varient le moins d'une année à l'autre
+stab <- L %>% filter(annee %in% AN) %>% complete(nesting(prenom, sexe), annee = AN, fill = list(n = 0)) %>%
+  group_by(prenom, sexe) %>% summarise(m = mean(n), cv = sd(n) / mean(n), mn = min(n), mx = max(n), .groups = "drop") %>%
+  filter(m >= 100) %>% arrange(cv)
+ind <- stab[1, ]
+rang_an <- L %>% filter(sexe == ind$sexe) %>% group_by(annee) %>% mutate(r = rank(-n, ties.method = "min")) %>%
+  ungroup() %>% filter(prenom == ind$prenom)
+d_ind <- bind_rows(L %>% filter(prenom == ind$prenom, sexe == ind$sexe) %>% mutate(sexe = "M"),
+                   L %>% filter(prenom == "JULIE", sexe == "F") %>% mutate(sexe = "F")) %>% select(sexe, annee, n)
+ajouter("indemodable",
+  sprintf("%s, l'indémodable : de tous les prénoms courants, c'est celui dont la popularité a le moins bougé depuis %d. Entre %s et %s bébés chaque année, toujours entre le %de et le %de rang, pendant que Julie passait de %s naissances à presque rien.",
+          propre(ind$prenom), A0, nbr(ind$mn), nbr(ind$mx), min(rang_an$r), max(rang_an$r),
+          nbr(L$n[L$prenom == "JULIE" & L$sexe == "F" & L$annee == A0])),
+  serie(d_ind, "n", nom_f = "Julie", nom_m = propre(ind$prenom), unite = "naissances"),
+  sprintf("Naissances par année, %d-%d. Prénoms donnés en moyenne au moins 100 fois par année; stabilité mesurée par le coefficient de variation.", A0, A1))
+
+# Des prénoms de parents donnés à des bébés
+RES <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
+ref <- as.integer(format(Sys.Date(), "%Y"))
+par <- RES %>% filter(n_dernier >= 10, !str_detect(prenom, "[- ']")) %>% arrange(annee_mediane, desc(n_dernier)) %>% head(6)
+ajouter("prenoms_parents",
+  sprintf("Certains bébés de %d portent des prénoms de parents : %s ont un âge médian d'environ %d ans au Québec, et pourtant chacun a encore été donné au moins 10 fois en %d.",
+          A1, paste(propre(par$prenom), collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .), ref - max(par$annee_mediane), A1),
+  barres(propre(par$prenom), par$n_dernier, par$sexe),
+  sprintf("Naissances en %d. Âge médian : âge aujourd'hui de la moitié des personnes nées depuis %d qui portent ce prénom.", A1, A0))
+
+# Les prénoms anciens qui ne sont plus donnés n'ont pas été enrichis : avant 1990, la couverture
+# tombe sous 90 % et les moyennes seraient biaisées. On ne garde que les années bien couvertes.
+f_ia <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), decreasing = TRUE)
+if (length(f_ia) > 0) {
+  E <- read_csv(f_ia[1], col_types = cols(.default = "c")) %>%
+    mutate(across(c(son_dur, quebecitude, risque_moquerie), as.numeric),
+           origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
+  couv <- simple(L) %>% group_by(annee) %>% summarise(c = sum(n[prenom %in% E$prenom]) / sum(n))
+  AN_IA <- couv$annee[couv$c >= .9]; B0 <- min(AN_IA)
+  LE <- simple(L) %>% filter(annee %in% AN_IA) %>% inner_join(E, by = "prenom")
+  serie_ia <- function(d, var, unite = "points") {
+    g <- serie(d, var, unite = unite); g$x <- AN_IA
+    g$series <- map(g$series, function(t) { t$y <- t$y[AN %in% AN_IA]; t }); g
+  }
+  if (length(AN_IA) >= 10 && max(AN_IA) == A1) {
+    sdi <- LE %>% group_by(sexe, annee) %>%
+      summarise(son = weighted.mean(son_dur, n), qc = weighted.mean(quebecitude, n), .groups = "drop")
+    i0 <- filter(sdi, annee == B0); i1 <- filter(sdi, annee == A1)
+    ajouter("sonorite_ia",
+      sprintf("Les prénoms de filles sont de plus en plus doux à l'oreille : selon la sonorité estimée par IA (de -10, très doux, à +10, très dur), leur moyenne est passée de %s en %d à %s en %d. Ceux des garçons restent neutres (%s à %s) : l'écart entre les deux se creuse.",
+              fr(i0$son[i0$sexe == "F"]), B0, fr(i1$son[i1$sexe == "F"]), A1, fr(i0$son[i0$sexe == "M"]), fr(i1$son[i1$sexe == "M"])),
+      serie_ia(sdi, "son"), sprintf("Moyenne pondérée par les naissances, %d-%d; jugements d'un modèle de langue.", B0, A1))
+    ajouter("quebecitude_ia",
+      sprintf("Les prénoms traditionnels québécois reculent : leur « québécitude » moyenne, estimée par IA de -10 à +10, est passée de %s en %d à %s en %d chez les filles, et de %s à %s chez les garçons.",
+              fr(i0$qc[i0$sexe == "F"]), B0, fr(i1$qc[i1$sexe == "F"]), A1, fr(i0$qc[i0$sexe == "M"]), fr(i1$qc[i1$sexe == "M"])),
+      serie_ia(sdi, "qc"), sprintf("Moyenne pondérée par les naissances, %d-%d; jugements d'un modèle de langue.", B0, A1))
+
+    # Les plus et les moins traditionnels parmi les prénoms courants
+    tq <- LE %>% filter(annee == A1) %>% group_by(prenom) %>% summarise(n = sum(n), qc = first(quebecitude), .groups = "drop") %>% filter(n >= 100)
+    haut <- tq %>% arrange(desc(qc), desc(n)) %>% head(4); bas <- tq %>% arrange(qc, desc(n)) %>% head(3)
+    ajouter("traditionnels_ia",
+      sprintf("Les prénoms traditionnels n'ont pas dit leur dernier mot : parmi les prénoms donnés au moins 100 fois en %d, %s sont jugés parmi les plus traditionnels du Québec, alors que %s, %s et %s sont parmi les moins traditionnels.",
+              A1, paste(propre(haut$prenom), collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .), propre(bas$prenom[1]), propre(bas$prenom[2]), propre(bas$prenom[3])),
+      barres(propre(c(haut$prenom, bas$prenom)), c(haut$n, bas$n), c(rep("s4", nrow(haut)), rep("s2", nrow(bas)))),
+      sprintf("Naissances en %d. En vert : québécitude de +9 ou +10; en rose : -7 ou moins (estimations par IA).", A1))
+
+    # Origines
+    o <- LE %>% group_by(annee, origine_categorie) %>% summarise(n = sum(n), .groups = "drop") %>%
+      group_by(annee) %>% mutate(p = n / sum(n)) %>% ungroup()
+    cats <- c("Hébraïque", "Arabe, persane ou turque", "Création moderne", "Française")
+    po <- function(cc, a) o$p[o$origine_categorie == cc & o$annee == a]
+    g_or <- list(type = "ligne", x = AN_IA, unite = "%", series = map2(cats, c("s1", "s2", "s3", "s4"), function(cc, sx)
+      list(nom = cc, sexe = sx, y = round(100 * map_dbl(AN_IA, ~ { v <- po(cc, .x); if (length(v)) v else 0 }), 1))))
+    ajouter("origines_ia",
+      sprintf("Les prénoms d'origine hébraïque (Noah, Gabriel, Élie...) restent les plus donnés, mais ils reculent : %s des bébés en %d, %s en %d. Les prénoms d'origine arabe, persane ou turque sont passés de %s à %s, et les créations modernes de %s à %s.",
+              pct(po("Hébraïque", B0)), B0, pct(po("Hébraïque", A1)), A1, pct(po("Arabe, persane ou turque", B0)), pct(po("Arabe, persane ou turque", A1)),
+              pct(po("Création moderne", B0)), pct(po("Création moderne", A1))),
+      g_or, "Origine estimée par IA, pondérée par les naissances (prénoms simples).")
+
+    # Sens : thèmes repérés par mots-clés dans la signification fournie par l'IA
+    theme <- function(x) case_when(
+      str_detect(x, regex("dieu|divin|seigneur|yahv|sacr|béni|saint", ignore_case = TRUE)) ~ "Religieux",
+      str_detect(x, regex("lumi|lune|soleil|étoile|ciel|aube", ignore_case = TRUE)) ~ "Lumière et astres",
+      str_detect(x, regex("fleur|rose|olivier|laurier|lys|violette|plante|arbre|jade|pierre", ignore_case = TRUE)) ~ "Nature",
+      TRUE ~ "Autre")
+    se <- LE %>% mutate(t = theme(coalesce(signification, ""))) %>% group_by(annee, t) %>% summarise(n = sum(n), .groups = "drop") %>%
+      group_by(annee) %>% mutate(p = n / sum(n)) %>% ungroup()
+    ps <- function(tt, a) { v <- se$p[se$t == tt & se$annee == a]; if (length(v)) v else 0 }
+    themes <- c("Religieux", "Nature", "Lumière et astres")
+    g_se <- list(type = "ligne", x = AN_IA, unite = "%", series = map2(themes, c("s1", "s4", "s3"), function(tt, sx)
+      list(nom = tt, sexe = sx, y = round(100 * map_dbl(AN_IA, ~ ps(tt, .x)), 1))))
+    ajouter("sens_ia",
+      sprintf("Le sens des prénoms change aussi : ceux qui évoquent Dieu ou le sacré sont passés de %s des bébés en %d à %s en %d, tandis que ceux qui évoquent la nature (fleurs, plantes, pierres) ont grimpé de %s à %s, et la lumière ou les astres de %s à %s.",
+              pct(ps("Religieux", B0)), B0, pct(ps("Religieux", A1)), A1, pct(ps("Nature", B0)), pct(ps("Nature", A1)),
+              fr(100 * ps("Lumière et astres", B0)), fr(100 * ps("Lumière et astres", A1))) %>%
+        sub("astres de ([0-9,]+) à ([0-9,]+)\\.$", "astres de \\1 % à \\2 %.", .),
+      g_se, "Thèmes repérés par mots-clés dans le sens fourni par l'IA; approximation.")
+
+    # Moquerie
+    mq <- E %>% filter(risque_moquerie >= 7, !is.na(moquerie_detail), moquerie_detail != "") %>% arrange(desc(risque_moquerie))
+    calie <- mq %>% filter(prenom == "CALIE")
+    if (nrow(calie) == 1) ajouter("moquerie_ia",
+      sprintf("Le modèle d'IA a repéré quelques prénoms à risque de moquerie. Le plus québécois : %s, jugé trop proche d'un sacre bien connu. Le plus donné : %s, qui a un sens coquin en anglais. Rassurez-vous, ces prénoms sont rares : %s des bébés de %d portent un prénom au risque jugé moyen ou élevé.",
+              propre("CALIE"), propre("FANNY"), fr(100 * (LE %>% filter(annee == A1) %>% summarise(p = sum(n[risque_moquerie >= 4]) / sum(n)) %>% pull(p))) %>% paste0(" %"), A1),
+      { mq6 <- L %>% filter(prenom %in% mq$prenom) %>% group_by(prenom, sexe) %>% summarise(n = sum(n), .groups = "drop") %>%
+          group_by(prenom) %>% summarise(sexe = sexe[which.max(n)], n = sum(n)) %>% arrange(desc(n)) %>% head(6)
+        barres(propre(mq6$prenom), mq6$n, mq6$sexe) },
+      sprintf("Naissances %d-%d des prénoms au risque de moquerie jugé élevé (7 ou plus sur 10, estimation par IA).", A0, A1))
+
+    # Superlatifs IA parmi les prénoms donnés au moins 10 fois l'an dernier
+    d1 <- LE %>% filter(annee == A1) %>% group_by(prenom) %>%
+      summarise(n = sum(n), sexe = sexe[which.max(n)], across(c(son_dur, facilite_multi, risque_moquerie), first),
+                moq = first(moquerie_detail), .groups = "drop") %>%
+      mutate(facilite_multi = as.numeric(facilite_multi)) %>% filter(n >= 10)
+    dur <- d1 %>% arrange(desc(son_dur), desc(n)) %>% head(3); doux <- d1 %>% arrange(son_dur, desc(n)) %>% head(3)
+    et <- function(x) paste(x, collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .)
+    ajouter("sons_extremes",
+      sprintf("Les plus durs à l'oreille, selon l'IA : %s. Les plus doux : %s.%s",
+              et(propre(dur$prenom)), et(propre(doux$prenom)), {
+                rg <- L %>% filter(annee == A1, sexe == "M") %>% mutate(r = rank(-n, ties.method = "min")) %>% filter(prenom %in% doux$prenom, r <= 10)
+                if (nrow(rg)) sprintf(" Surprise : %s, %de prénom le plus donné aux garçons, est l'un des plus doux du palmarès.", propre(rg$prenom[1]), rg$r[1]) else ""
+              }),
+      barres(propre(c(dur$prenom, doux$prenom)), c(dur$n, doux$n), c(rep("s1", 3), rep("s2", 3))),
+      sprintf("Naissances en %d. En bleu : les plus durs; en rose : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10.", A1))
+    fac <- d1 %>% arrange(desc(facilite_multi), desc(n)) %>% head(4); dif <- d1 %>% arrange(facilite_multi, desc(n)) %>% head(3)
+    ajouter("passe_partout",
+      sprintf("Les passe-partout : %s se prononcent sans difficulté dans à peu près toutes les langues. À l'inverse, %s sont jugés parmi les plus difficiles à prononcer hors du français.",
+              et(propre(fac$prenom)), et(propre(dif$prenom))),
+      barres(propre(c(fac$prenom, dif$prenom)), c(fac$n, dif$n), c(rep("s4", 4), rep("s2", 3))),
+      sprintf("Naissances en %d. En vert : les plus faciles; en rose : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10.", A1))
+    fa <- d1 %>% filter(risque_moquerie >= 3, str_detect(coalesce(moq, ""), "anglais"), prenom %in% c("LOAN", "MEO", "JOHN", "LOU"))
+    if (nrow(fa) >= 3) ajouter("faux_amis",
+      sprintf("Gare aux voyages : certains prénoms ont un double sens en anglais. Selon l'IA, %s rappelle « loan » (un prêt), %s le « meow » du chat, et %s le « loo » des toilettes britanniques. Ils restent donnés à %s bébés en %d.",
+              propre("LOAN"), propre("MEO"), propre("LOU"), nbr(sum(fa$n[fa$prenom %in% c("LOAN", "MEO", "LOU")])), A1),
+      { f3 <- fa %>% filter(prenom %in% c("LOU", "LOAN", "MEO")) %>% arrange(desc(n)); barres(propre(f3$prenom), f3$n, f3$sexe) },
+      sprintf("Naissances en %d. Risque de moquerie et double sens estimés par IA.", A1))
+  } else {
+    message("Faits IA non produits : couverture insuffisante de l'enrichissement.")
+  }
+}
+
+write_json(faits, file.path("donnees", paste0(Sys.Date(), "_faits.json")), auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
+cat(length(faits), "faits écrits.\n")
+walk(faits, ~ cat("-", .x$texte, "\n\n"))

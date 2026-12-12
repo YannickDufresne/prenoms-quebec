@@ -1,0 +1,35 @@
+#### 00. Tout rouler, dans l'ordre ####
+# 02 enrichissement IA (long : ~3100 prénoms, environ 160 appels; reprend où il était en cas d'arrêt)
+# 04 popularité en France, en Ontario et aux États-Unis
+# 05 faits saillants du carrousel (les faits IA s'ajoutent si l'enrichissement couvre 80 % des naissances)
+# 03 construction du site (site/index.html)
+# Ensuite : vérifications rapides de l'enrichissement, affichées à la fin.
+
+racine <- path.expand("~/Desktop/IA_BabyNames")
+Sys.setenv(RACINE_BABYNAMES = racine)
+stopifnot("Clé ANTHROPIC_API_KEY absente de ~/.Renviron" = nchar(Sys.getenv("ANTHROPIC_API_KEY")) > 0)
+
+etapes <- c("2026-12-10_02_enrichir_claude.R", "2026-12-11_04_sources_externes.R",
+            "2026-12-11_05_faits_saillants.R", "2026-12-10_03_construire_site.R")
+for (f in etapes) {
+  cat("\n=====", f, "=====\n")
+  t0 <- Sys.time()
+  source(file.path(racine, "code", f), local = new.env(), encoding = "UTF-8")
+  cat("Durée :", round(difftime(Sys.time(), t0, units = "mins"), 1), "min\n")
+}
+
+#### Vérifications ####
+library(dplyr); library(readr)
+setwd(racine)
+S <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
+attendus <- unique(S$prenom[S$a_enrichir])
+f_e <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), decreasing = TRUE)[1]
+E <- read_csv(f_e, col_types = cols(.default = "c"))
+num <- c("quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr")
+hors <- sapply(num, function(v) { x <- suppressWarnings(as.numeric(E[[v]])); sum(is.na(x) | x < -10 | x > 10) })
+cat("\n===== Vérifications =====\n")
+cat("Prénoms attendus :", length(attendus), "| enrichis :", sum(attendus %in% E$prenom),
+    "| manquants :", sum(!attendus %in% E$prenom), "\n")
+cat("Valeurs manquantes ou hors échelle par variable :\n"); print(hors)
+cat("Confiance :\n"); print(table(E$confiance, useNA = "ifany"))
+cat("\nSi des prénoms manquent, relancer ce fichier : seuls les manquants seront refaits.\n")
