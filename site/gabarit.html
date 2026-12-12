@@ -167,13 +167,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,3
 .pal button:hover{color:var(--accent)}
 .pal button .pastille{flex-shrink:0}
 .pal .v{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--encre);background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap}
-.pal .rail{position:relative;height:4px;border-radius:9px;background:var(--bg);margin:10px 4px 2px}
-.pal .rail i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);opacity:.75}
-.pal .rail i.bas{background:var(--bg);border:2px solid var(--accent);width:8px;height:8px}
+.pal .distrib{display:flex;align-items:flex-end;gap:2px;height:34px;margin:12px 0 4px}
+.pal .distrib span{flex:1;background:var(--bg);border-radius:3px 3px 1px 1px;position:relative;opacity:.95}
+.pal .distrib span.ici{background:var(--encre)}
+.pal .distrib b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:14px;line-height:1.1;color:var(--encre)}
+.pal .bornes{display:flex;justify-content:space-between;font-size:12px;color:var(--sourdine)}
 .pal li.moi button,.pal .l.moi button{color:var(--accent)}
 .pal .l.moi{border-top:1px dashed var(--bg);border-bottom:1px dashed var(--bg);padding:4px 0;margin:6px 0}
 .pal .l.moi .tag{color:var(--accent);font-weight:600}
-.pal .rail i.etoile{background:none;width:auto;height:auto;top:-10px;margin-left:-7px;font-style:normal;font-size:15px;line-height:1;color:var(--encre);opacity:1}
 .pal .det{font-size:13px;color:var(--sourdine);margin:6px 0 0}
 .def{font-size:13px;color:var(--sourdine);margin:4px 0 10px;max-width:900px}
 .def b{color:var(--encre);font-weight:600}
@@ -215,7 +216,7 @@ td.nom{font-weight:500}
       <div class="f">Axe vertical<select id="ay"></select></div>
       <div class="f">Taille des points<select id="taille"><option value="frequents">Plus fréquents en gros</option><option value="rares">Plus rares en gros</option><option value="egale">Taille égale</option></select></div>
       <div class="f">Couleur<select id="coul"><option value="sexe">Sexe</option><option value="tendance">Tendance</option></select></div>
-      <div class="f">Prénoms affichés<select id="topn"><option value="">Tous</option><option value="25">Les 25 plus donnés</option><option value="50">Les 50 plus donnés</option><option value="100">Les 100 plus donnés</option><option value="-25">Les 25 moins donnés</option><option value="-50">Les 50 moins donnés</option><option value="-100">Les 100 moins donnés</option></select></div>
+      <div class="f">Prénoms affichés<select id="topn"><option value="">Tous</option><option value="25">Les 25 plus donnés</option><option value="50">Les 50 plus donnés</option><option value="100" selected>Les 100 plus donnés</option><option value="-25">Les 25 moins donnés</option><option value="-50">Les 50 moins donnés</option><option value="-100">Les 100 moins donnés</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> Noms visibles</label>
     </div>
     <p class="def" id="def-axes"></p>
@@ -416,16 +417,24 @@ function dessinerPalmares(L) {
   const carte = (crit, f, tags, val, borne) => {
     const x = extremes(L, f); if (!x) return "";
     const moi = position(x, f, val, [...x.haut, ...x.bas]);
-    const pts = (ds, c) => ds.map(d => `<i class="${c}" style="left:${pos(f(d), ...borne)}%"></i>`).join("");
-    const rail = borne ? `<div class="rail">${pts(x.bas, "bas")}${pts(x.haut, "")}</div>` : "";
-    const etoile = borne ? V.filter(d => x.ordre.includes(d)).map(d => `<i class="etoile" style="left:${pos(f(d), ...borne)}%">★</i>`).join("") : "";
-    return `<div><span class="crit">${crit}</span>${groupe(tags[0], x.haut, f, val)}${moi}${groupe(tags[1], x.bas, f, val)}${rail.replace("</div>", etoile + "</div>")}</div>`;
+    // Mini-histogramme : combien de prénoms de la sélection à chaque valeur de -10 à +10,
+    // bornes nommées aux extrémités; la valeur du prénom cherché est en couleur, avec une étoile.
+    let distrib = "";
+    if (borne) {
+      const vs = V.filter(d => x.ordre.includes(d)).map(f), n = Array(21).fill(0);
+      x.ordre.forEach(d => { const v = Math.round(f(d)); if (v >= -10 && v <= 10) n[v + 10]++; });
+      const mx = Math.max(...n);
+      distrib = `<div class="distrib" title="Nombre de prénoms de la sélection à chaque valeur">${n.map((k, i) =>
+        `<span class="${vs.includes(i - 10) ? "ici" : ""}" style="height:${k ? Math.max(8, 100 * k / mx) : 0}%">${vs.includes(i - 10) ? "<b>★</b>" : ""}</span>`).join("")}</div>
+        <div class="bornes"><span>${VARS[borne].bornes[0]}</span><span>${VARS[borne].bornes[1]}</span></div>`;
+    }
+    return `<div><span class="crit">${crit}</span>${groupe(tags[0], x.haut, f, val)}${moi}${groupe(tags[1], x.bas, f, val)}${distrib}</div>`;
   };
   const ia = k => d => d.e && d.e[k] != null ? +d.e[k] : null;
   let h = carte(`Popularité, ${PER}`, d => d.c > 0 ? d.c : null, ["les plus donnés", "les moins donnés"], v => fmt(v) + (v > 1 ? " bébés" : " bébé"), null);
-  h += carte("Tradition québécoise", ia("quebecitude"), ["les plus traditionnels", "les moins traditionnels"], signe, [-10, 10]);
-  h += carte("Sonorité", ia("son_dur"), ["les plus durs", "les plus doux"], signe, [-10, 10]);
-  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["les plus faciles", "les plus difficiles"], signe, [-10, 10]);
+  h += carte("Tradition québécoise", ia("quebecitude"), ["les plus traditionnels", "les moins traditionnels"], signe, "quebecitude");
+  h += carte("Sonorité", ia("son_dur"), ["les plus durs", "les plus doux"], signe, "son_dur");
+  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["les plus faciles", "les plus difficiles"], signe, "facilite_multi");
   h += carte("Longueur", d => d.l, ["les plus longs", "les plus courts"], v => v + " lettres", null);
   const mq = extremes(L.filter(d => d.e && +d.e.risque_moquerie >= 3), ia("risque_moquerie"), 6);
   if (mq) { const tous = [...mq.haut, ...mq.bas.reverse()].slice(0, 3);
