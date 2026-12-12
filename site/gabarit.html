@@ -144,6 +144,25 @@ nav button.actif{color:var(--encre);background:var(--rose)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,32px);padding-block:18px 48px}
 .vue{display:none}.vue.active{display:block}
 .controles{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+#palmares{margin:6px 0 22px}
+#palmares h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;margin:0 0 2px}
+#palmares .sous{font-size:13px;color:var(--sourdine);margin:0 0 12px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pal>div{border-radius:20px;padding:14px 16px 12px;background:var(--rose)}
+.pal>div:nth-child(6n+2){background:var(--ciel)}.pal>div:nth-child(6n+3){background:var(--menthe)}
+.pal>div:nth-child(6n+4){background:var(--beurre)}.pal>div:nth-child(6n+5){background:var(--ciel)}.pal>div:nth-child(6n+6){background:var(--menthe)}
+.pal .crit{font-size:13px;color:var(--sourdine);display:block;margin-bottom:6px}
+.pal .l{margin:4px 0 6px}
+.pal .tag{display:block;font-size:13px;color:var(--sourdine)}
+.pal .nv{display:flex;align-items:center;gap:8px}
+.pal button{display:inline-flex;align-items:center;line-height:1.15;border:0;background:none;padding:0;cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;color:var(--encre);text-align:left}
+.pal button:hover{color:var(--accent)}
+.pal button .pastille{flex-shrink:0}
+.pal .v{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--encre);background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pal .rail{position:relative;height:4px;border-radius:9px;background:var(--bg);margin:10px 4px 2px}
+.pal .rail i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent)}
+.pal .rail i.bas{background:var(--bg);border:2px solid var(--accent);width:8px;height:8px}
+.pal .det{font-size:13px;color:var(--sourdine);margin:6px 0 0}
 .def{font-size:13px;color:var(--sourdine);margin:4px 0 10px;max-width:900px}
 .def b{color:var(--encre);font-weight:600}
 .carte{background:transparent;border-top:2px dotted var(--ligne);padding:12px 0 0}
@@ -178,11 +197,13 @@ td.nom{font-weight:500}
 <main class="g">
 <div>
   <section class="vue active" id="v-nuage">
+    <div id="palmares" aria-live="polite"></div>
     <div class="controles">
       <div class="f">Axe horizontal<select id="ax"></select></div>
       <div class="f">Axe vertical<select id="ay"></select></div>
       <div class="f">Taille des points<select id="taille"><option value="frequents">Plus fréquents en gros</option><option value="rares">Plus rares en gros</option><option value="egale">Taille égale</option></select></div>
       <div class="f">Couleur<select id="coul"><option value="sexe">Sexe</option><option value="tendance">Tendance</option></select></div>
+      <div class="f">Prénoms affichés<select id="topn"><option value="">Tous</option><option value="25">Les 25 plus donnés</option><option value="50">Les 50 plus donnés</option><option value="100">Les 100 plus donnés</option><option value="-25">Les 25 moins donnés</option><option value="-50">Les 50 moins donnés</option><option value="-100">Les 100 moins donnés</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> Noms visibles</label>
     </div>
     <p class="def" id="def-axes"></p>
@@ -272,7 +293,7 @@ function periode() {
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const fmt = n => n == null ? "n.d." : (n >= 10000 ? n.toLocaleString("fr-CA") : String(n));
-const propre = n => n.charAt(0) + n.slice(1).toLowerCase();
+const propre = n => n.toLowerCase().replace(/(^|[-\s'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const nomAff = d => esc((d.e && d.e.graphie_usuelle) || (E[d.n] && E[d.n].graphie_usuelle) || propre(d.n));
 
 /* Facteurs : libellé court, bornes et définition (une phrase) */
@@ -306,7 +327,8 @@ if (innerWidth < 600) sel("etiquettes").checked = false;
 [...new Set(Object.values(E).map(e => e.origine_categorie))].sort().forEach(o => sel("origine").add(new Option(o, o)));
 
 const nPrenoms = new Set(P.map(d => d.n)).size;
-sel("chiffres").innerHTML = `<div><b>${fmt(nPrenoms)}</b>prénoms distincts</div><div><b>1980-${DER}</b>46 années de naissances</div><div><b>${fmt(DONNEES.meta.n_enrichis)}</b>prénoms enrichis par IA</div>`;
+const no1 = sx => nomAff(P.filter(d => d.s === sx).sort((a, b) => (b.d || 0) - (a.d || 0))[0]);
+sel("chiffres").innerHTML = `<div><b>${fmt(nPrenoms)}</b>prénoms distincts</div><div><b>1980-${DER}</b>46 années de naissances</div><div><b>${no1("F")} et ${no1("M")}</b>les plus donnés en ${DER}</div>`;
 if (String(DONNEES.meta.enrichissement || "").startsWith("Pilote")) {
   sel("avis-pilote").hidden = false;
   sel("avis-pilote").textContent = `Version pilote : ${DONNEES.meta.n_enrichis} prénoms seulement ont leurs facteurs IA pour l'instant; les autres sont dans la liste, mais pas encore dans le nuage.`;
@@ -337,12 +359,56 @@ const fond = {paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", fon
 const axeBase = () => ({tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
 const bulle = () => ({bgcolor: css("--bg"), bordercolor: css("--ligne"), font: {color: css("--encre"), family: "Nunito, sans-serif"}});
 
+/* ---------- Palmarès de la sélection ---------- */
+// Pour chaque critère, le prénom le plus haut et le plus bas parmi les prénoms filtrés.
+// Égalités : le prénom le plus donné pendant la période l'emporte.
+function extremes(L, f) {
+  const ok = L.filter(d => f(d) != null);
+  if (!ok.length) return null;
+  const tri = s => [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c)[0];
+  return {haut: tri(1), bas: tri(-1)};
+}
+function dessinerPalmares(L) {
+  const el = sel("palmares");
+  if (!L.length) { el.innerHTML = ""; return; }
+  const signe = v => v > 0 ? "+" + v : String(v);
+  const btn = d => `<button data-cle="${esc(d.n)}|${d.s}"><span class="pastille p${d.s}"></span>${nomAff(d)}</button>`;
+  const pos = (v, a, b) => Math.max(0, Math.min(100, 100 * (v - a) / (b - a)));
+  const carte = (crit, f, tags, val, borne) => {
+    const x = extremes(L, f); if (!x || x.haut === x.bas) return "";
+    const rail = borne ? `<div class="rail"><i class="bas" style="left:${pos(f(x.bas), ...borne)}%"></i><i style="left:${pos(f(x.haut), ...borne)}%"></i></div>` : "";
+    return `<div><span class="crit">${crit}</span>
+      <div class="l"><span class="tag">${tags[0]}</span><div class="nv">${btn(x.haut)}<span class="v">${val(f(x.haut))}</span></div></div>
+      <div class="l"><span class="tag">${tags[1]}</span><div class="nv">${btn(x.bas)}<span class="v">${val(f(x.bas))}</span></div></div>${rail}</div>`;
+  };
+  const ia = k => d => d.e && d.e[k] != null ? +d.e[k] : null;
+  const pop = extremes(L.filter(d => d.c > 0), d => d.c);
+  let h = pop && pop.haut !== pop.bas ? `<div><span class="crit">Popularité, ${PER}</span>
+      <div class="l"><span class="tag">le plus donné</span><div class="nv">${btn(pop.haut)}<span class="v">${fmt(pop.haut.c)} bébés</span></div></div>
+      <div class="l"><span class="tag">le moins donné</span><div class="nv">${btn(pop.bas)}<span class="v">${fmt(pop.bas.c)} bébés</span></div></div></div>` : "";
+  h += carte("Québécitude", ia("quebecitude"), ["le plus", "le moins"], signe, [-10, 10]);
+  h += carte("Sonorité", ia("son_dur"), ["le plus dur", "le plus doux"], signe, [-10, 10]);
+  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["le plus facile", "le plus difficile"], signe, [-10, 10]);
+  h += carte("Longueur", d => d.l, ["le plus long", "le plus court"], v => v + " lettres", null);
+  const mq = extremes(L, ia("risque_moquerie"));
+  if (mq && +mq.haut.e.risque_moquerie >= 3) h += `<div><span class="crit">Risque de moquerie</span>
+      <div class="l"><span class="tag">le plus risqué</span><div class="nv">${btn(mq.haut)}<span class="v">${mq.haut.e.risque_moquerie} sur 10</span></div></div>
+      <p class="det">${esc(mq.haut.e.moquerie_detail || "")}</p></div>`;
+  const sx = {F: "Filles", M: "Garçons"}[sel("sexe").value] || "Filles et garçons";
+  const autres = ["q", "lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value) || sel("enrichis").checked;
+  el.innerHTML = `<h3>Palmarès de la sélection</h3><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte.</p><div class="pal">${h}</div>`;
+  el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => ouvrirFiche(b.dataset.cle));
+}
+
 /* ---------- Nuage ---------- */
 function dessinerNuage(L) {
+  dessinerPalmares(L);
   const kx = sel("ax").value, ky = sel("ay").value, vx = VARS[kx], vy = VARS[ky], mode = sel("coul").value, mt = sel("taille").value;
   sel("def-axes").innerHTML = `<b>${vx.lab}</b> : ${vx.def}. <b>${vy.lab}</b> : ${vy.def}.`;
   const ok = (v, d) => v.f(d) != null && (!v.log || v.f(d) > 0);
-  const pts = L.filter(d => ok(vx, d) && ok(vy, d));
+  let pts = L.filter(d => ok(vx, d) && ok(vy, d));
+  const tn = +sel("topn").value;
+  if (tn) pts = [...pts].sort((a, b) => tn > 0 ? b.c - a.c : a.c - b.c).slice(0, Math.abs(tn));
   const labels = sel("etiquettes").checked && pts.length <= 200;
   const jit = (d, k) => { let h = k === "x" ? 2166136261 : 374761393; for (const ch of d.n + d.s) { h ^= ch.charCodeAt(0); h = Math.imul(h, k === "x" ? 16777619 : 668265263); h ^= h >>> 13; }
     return ((h >>> 0) / 4294967296 - .5) * .8; };
@@ -366,7 +432,7 @@ function dessinerNuage(L) {
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
     legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle()}, fond), {displaylogo: false, responsive: true});
   const tl = {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
-  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; forme et couleur codent la même information.`;
+  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; forme et couleur codent la même information.`;
 }
 
 /* ---------- Liste ---------- */
