@@ -34,8 +34,14 @@ E <- read_csv(fichier_ia, col_types = cols(.default = "c")) %>%
   mutate(
     # Garde-fou : si la graphie proposée par l'IA ne correspond pas au prénom (ex. CLEA -> « Léa »),
     # on revient au prénom de la banque, en casse normale.
-    graphie_usuelle = if_else(toupper(stringi::stri_trans_general(graphie_usuelle, "Latin-ASCII")) == prenom,
+    # Les traits d'union, espaces et points ajoutés aux composés (JULIEN PIERRE -> Julien-Pierre) sont acceptés.
+    graphie_usuelle = if_else(gsub("[- .']", "", toupper(stringi::stri_trans_general(graphie_usuelle, "Latin-ASCII"))) == gsub("[- .']", "", prenom),
                               graphie_usuelle, stringr::str_to_title(stringr::str_to_lower(prenom))),
+    # La banque distingue CHARLES-ALEXANDRE et CHARLES ALEXANDRE : on garde le séparateur d'origine.
+    graphie_usuelle = case_when(grepl(" ", prenom) & !grepl("-", prenom) ~ gsub("-", " ", graphie_usuelle),
+                                grepl("-", prenom) & !grepl(" ", prenom) ~ gsub(" ", "-", graphie_usuelle),
+                                TRUE ~ graphie_usuelle),
+    origine_categorie = stringr::str_to_upper(substr(origine_categorie, 1, 1)) %>% paste0(substring(origine_categorie, 2)),
     origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
 cat("Enrichissement :", fichier_ia, "(", nrow(E), "prénoms )\n")
 

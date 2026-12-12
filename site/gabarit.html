@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prénoms du Québec, 1980-2025</title>
-<meta name="claude:search" content="Explorateur interactif des prénoms donnés au Québec de 1980 à 2025, d'après la banque de Retraite Québec. On filtre les prénoms par sexe, longueur, origine, tendance et mixité, on les place dans un nuage de points selon des caractéristiques estimées par IA (québécitude, sonorité, facilité de prononciation, risque de moquerie), on compare leurs courbes et leur popularité en France, en Ontario et aux États-Unis. Style doux et épuré, d'inspiration kawaii japonaise : pastels (rose, menthe, ciel), coins arrondis, petit lapin dessiné.">
+<meta name="claude:search" content="Explorateur interactif des prénoms donnés au Québec de 1980 à 2025, d'après la banque de Retraite Québec. On filtre les prénoms par sexe, longueur, origine, tendance et mixité, on les place dans un nuage de points selon des caractéristiques estimées par IA (tradition québécoise, sonorité, facilité de prononciation, risque de moquerie), on compare leurs courbes et leur popularité en France, en Ontario et aux États-Unis. Style doux et épuré, d'inspiration kawaii japonaise : pastels (rose, menthe, ciel), coins arrondis, petit lapin dessiné.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -300,8 +300,8 @@ const nomAff = d => esc((d.e && d.e.graphie_usuelle) || (E[d.n] && E[d.n].graphi
 
 /* Facteurs : libellé court, bornes et définition (une phrase) */
 const VARS = {
-  quebecitude: {lab: "Québécitude", f: d => d.e && d.e.quebecitude, min: -10, max: 10, bornes: ["étranger à la tradition", "très québécois"],
-    def: "proximité avec les prénoms traditionnels du Québec, selon le modèle d'IA"},
+  quebecitude: {lab: "Tradition québécoise", f: d => d.e && d.e.quebecitude, min: -10, max: 10, bornes: ["prénom nouveau ici", "très traditionnel"],
+    def: "ancienneté du prénom au Québec, selon le modèle d'IA : proche des prénoms donnés ici depuis des générations (Jeanne, Gérard) ou arrivé récemment. Ça décrit le prénom, pas les personnes qui le portent"},
   son_dur: {lab: "Sonorité", f: d => d.e && d.e.son_dur, min: -10, max: 10, bornes: ["douce (s, l, m)", "dure (k, t, r)"],
     def: "impression sonore du prénom, de doux (sons s, l, m) à dur (sons k, t, r)"},
   facilite_fr_en: {lab: "Facilité en français et en anglais", f: d => d.e && d.e.facilite_fr_en, min: -10, max: 10, bornes: ["difficile", "facile"],
@@ -386,7 +386,7 @@ function dessinerPalmares(L) {
   };
   const ia = k => d => d.e && d.e[k] != null ? +d.e[k] : null;
   let h = carte(`Popularité, ${PER}`, d => d.c > 0 ? d.c : null, ["les plus donnés", "les moins donnés"], v => fmt(v) + (v > 1 ? " bébés" : " bébé"), null);
-  h += carte("Québécitude", ia("quebecitude"), ["les plus québécois", "les moins québécois"], signe, [-10, 10]);
+  h += carte("Tradition québécoise", ia("quebecitude"), ["les plus traditionnels", "les moins traditionnels"], signe, [-10, 10]);
   h += carte("Sonorité", ia("son_dur"), ["les plus durs", "les plus doux"], signe, [-10, 10]);
   h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["les plus faciles", "les plus difficiles"], signe, [-10, 10]);
   h += carte("Longueur", d => d.l, ["les plus longs", "les plus courts"], v => v + " lettres", null);
@@ -521,7 +521,7 @@ sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La 
 <h3>Popularité ailleurs</h3><p>France : INSEE, Fichier des prénoms (État civil), édition de juillet 2026, naissances de ${DONNEES.meta.annee_fr}. Ontario : gouvernement de l'Ontario, Ontario top baby names, naissances de ${DONNEES.meta.annee_on}. États-Unis : Social Security Administration, prénoms des demandes de carte de sécurité sociale, naissances de ${DONNEES.meta.annee_us}. Les prénoms sont appariés sans accents et par sexe; en France, les graphies qui ne diffèrent que par les accents (Léa, Lea) sont additionnées avant le classement.</p>
 <h3>Sélection</h3><p>${fmt(P.length)} combinaisons prénom et sexe : prénoms simples (sans trait d'union, espace ni apostrophe) donnés à au moins 5 enfants d'un même sexe une même année entre ${DER - 9} et ${DER}. La source écrit les prénoms en majuscules sans accents; la graphie accentuée vient de l'IA.</p>
 <h3>Facteurs</h3><dl>${["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr", "c", "son", "am", "pf", "frn", "onn", "usn"].map(k => `<dt>${VARS[k].lab}</dt><dd>${VARS[k].def[0].toUpperCase() + VARS[k].def.slice(1)}.</dd>`).join("")}</dl>
-<p>Les facteurs de québécitude, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>`;
+<p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>`;
 
 /* ---------- Carrousel « Saviez-vous que » ---------- */
 const FAITS = DONNEES.faits || [];

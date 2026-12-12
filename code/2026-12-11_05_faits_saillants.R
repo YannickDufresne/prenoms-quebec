@@ -211,6 +211,7 @@ f_ia <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.na
 if (length(f_ia) > 0) {
   E <- read_csv(f_ia[1], col_types = cols(.default = "c")) %>%
     mutate(across(c(son_dur, quebecitude, risque_moquerie), as.numeric),
+           origine_categorie = paste0(toupper(substr(origine_categorie, 1, 1)), substring(origine_categorie, 2)),
            origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
   couv <- simple(L) %>% group_by(annee) %>% summarise(c = sum(n[prenom %in% E$prenom]) / sum(n))
   AN_IA <- couv$annee[couv$c >= .9]; B0 <- min(AN_IA)
@@ -228,7 +229,7 @@ if (length(f_ia) > 0) {
               fr(i0$son[i0$sexe == "F"]), B0, fr(i1$son[i1$sexe == "F"]), A1, fr(i0$son[i0$sexe == "M"]), fr(i1$son[i1$sexe == "M"])),
       serie_ia(sdi, "son"), sprintf("Moyenne pondérée par les naissances, %d-%d; jugements d'un modèle de langue.", B0, A1))
     ajouter("quebecitude_ia",
-      sprintf("Les prénoms traditionnels québécois reculent : leur « québécitude » moyenne, estimée par IA de -10 à +10, est passée de %s en %d à %s en %d chez les filles, et de %s à %s chez les garçons.",
+      sprintf("Les prénoms traditionnels québécois reculent : sur une échelle de tradition québécoise estimée par IA (de -10 à +10), la moyenne est passée de %s en %d à %s en %d chez les filles, et de %s à %s chez les garçons.",
               fr(i0$qc[i0$sexe == "F"]), B0, fr(i1$qc[i1$sexe == "F"]), A1, fr(i0$qc[i0$sexe == "M"]), fr(i1$qc[i1$sexe == "M"])),
       serie_ia(sdi, "qc"), sprintf("Moyenne pondérée par les naissances, %d-%d; jugements d'un modèle de langue.", B0, A1))
 
@@ -239,7 +240,7 @@ if (length(f_ia) > 0) {
       sprintf("Les prénoms traditionnels n'ont pas dit leur dernier mot : parmi les prénoms donnés au moins 100 fois en %d, %s sont jugés parmi les plus traditionnels du Québec, alors que %s, %s et %s sont parmi les moins traditionnels.",
               A1, paste(propre(haut$prenom), collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .), propre(bas$prenom[1]), propre(bas$prenom[2]), propre(bas$prenom[3])),
       barres(propre(c(haut$prenom, bas$prenom)), c(haut$n, bas$n), c(rep("s4", nrow(haut)), rep("s2", nrow(bas)))),
-      sprintf("Naissances en %d. En vert : québécitude de +9 ou +10; en rose : -7 ou moins (estimations par IA).", A1))
+      sprintf("Naissances en %d. En vert : tradition québécoise de +9 ou +10; en rose : -7 ou moins (estimations par IA).", A1))
 
     # Origines
     o <- LE %>% group_by(annee, origine_categorie) %>% summarise(n = sum(n), .groups = "drop") %>%

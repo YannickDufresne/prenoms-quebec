@@ -7,7 +7,7 @@ On peut choisir la période, filtrer, comparer des prénoms et ouvrir la fiche d
 
 Les naissances viennent de la Banque de prénoms de Retraite Québec (Données Québec, CC-BY 4.0).
 La popularité ailleurs vient de l'INSEE (France), du gouvernement de l'Ontario et de la Social Security Administration (États-Unis).
-Les facteurs comme la québécitude, la sonorité ou le risque de moquerie ont été estimés par un modèle de langue (Claude Sonnet 5.5) pour 3114 prénoms.
+Les facteurs comme la tradition québécoise, la sonorité ou le risque de moquerie ont été estimés par un modèle de langue (Claude Sonnet 5.5) pour les 5754 prénoms du site.
 Ce sont des jugements de modèle, pas des mesures. Ils servent à explorer, pas à trancher.
 
 ## Refaire le site
