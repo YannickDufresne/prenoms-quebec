@@ -63,9 +63,14 @@ button,select,input{font:inherit;color:inherit}
 #q-fiche .reperes span{background:var(--bg);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--encre)}
 #q-fiche .reperes span i{font-style:normal;color:var(--sourdine)}
 #q-fiche details{margin-top:12px;background:var(--bg);border-radius:18px;padding:4px 16px}
-#q-fiche summary{cursor:pointer;padding:9px 0;font-size:14px;color:var(--encre);list-style:none}
+#q-fiche summary{cursor:pointer;padding:12px 0;color:var(--encre);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#q-fiche summary b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}
+#q-fiche summary small{display:block;font-size:13px;color:var(--sourdine);margin-top:2px}
+#q-fiche summary i{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--encre);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:24px;line-height:1;transition:transform .2s}
+#q-fiche summary:hover i{background:var(--accent)}
+#q-fiche details[open] summary i{transform:rotate(45deg)}
+#q-fiche details{transition:box-shadow .2s}#q-fiche details:hover{box-shadow:0 0 0 2px var(--m)}
 #q-fiche summary::-webkit-details-marker{display:none}
-#q-fiche summary::after{content:" ↓";color:var(--sourdine)}#q-fiche details[open] summary::after{content:" ↑"}
 #q-fiche .grille{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:12px}
 @media (max-width:600px){#q-fiche .grille{grid-template-columns:1fr}}
 #q-fiche .rang{font-size:14px;margin:6px 0;gap:3px 12px}
@@ -539,7 +544,7 @@ function ouvrirFiche(cle) {
     <span><i>pointe</i> ${d.pk || "n.d."}</span>
     ${d.am ? `<span><i>âge médian</i> ${ANNEE_REF - d.am} ans</span>` : ""}
     ${e ? `<span><i>tradition québécoise</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
-    <details><summary>Prononciation, sonorité, ailleurs dans le monde…</summary><div class="grille"><div>
+    <details><summary><span><b>Toutes ses caractéristiques</b><small>prononciation, sonorité, diminutifs, rang en France et aux États-Unis…</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>Part de filles</dt><dd>${d.pf == null ? "n.d." : Math.round(d.pf * 100) + " %"}</dd>`;
   if (e) {
     h += `<dt>Origine</dt><dd>${esc(e.origine_detail)}</dd>
