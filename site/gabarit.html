@@ -90,8 +90,7 @@ button,select,input{font:inherit;color:inherit}
 #q-res .voir{background:var(--encre);color:var(--bg)}#q-res .voir:hover{background:var(--accent)}
 .tab-fait{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 0}
 .tab-fait th{font-weight:500;color:var(--sourdine);text-align:left;font-size:13px;padding:2px 6px}
-.tab-fait td{padding:3px 6px;border-top:1px solid var(--ligne)}
-.tab-fait td:first-child{color:var(--sourdine)}
+.tab-fait .tab-fait td:first-child{color:var(--sourdine)}
 .chiffres{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .chiffres div{font-size:13px;color:var(--sourdine);background:var(--bg);border-radius:18px;padding:10px 18px}
 .chiffres div:nth-child(2){background:var(--menthe)}.chiffres div:nth-child(3){background:var(--ciel)}
@@ -148,7 +147,7 @@ button,select,input{font:inherit;color:inherit}
 </header>
 
 <style>
-#filtres{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;padding-block:24px 18px}
+#filtres{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
 .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sourdine)}
 .f select,.f input[type=text],.f input[type=number]{border:0;background:var(--gris);padding:7px 12px;font-size:16px;border-radius:12px}
 .f input[type=number]{width:64px}
@@ -156,7 +155,7 @@ button,select,input{font:inherit;color:inherit}
 .duo{display:flex;gap:6px;align-items:center}
 .periode b{font-weight:600;color:var(--encre)}
 .glis{position:relative;display:block;width:230px;height:30px;margin-top:4px;--a:0%;--b:100%}
-.glis::before{content:"";position:absolute;left:0;right:0;top:13px;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--gris) var(--a),var(--accent) var(--a),var(--accent) var(--b),var(--gris) var(--b))}
+.glis::before{content:"";position:absolute;left:0;right:0;top:13px;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--bg) var(--a),var(--accent) var(--a),var(--accent) var(--b),var(--bg) var(--b))}
 .glis input{position:absolute;left:0;top:4px;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:22px}
 .glis input::-webkit-slider-runnable-track{background:none;height:22px}
 .glis input::-moz-range-track{background:none}
@@ -167,20 +166,16 @@ button,select,input{font:inherit;color:inherit}
 .case input{accent-color:var(--accent);width:16px;height:16px}
 .lien{border:0;background:var(--rose);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--encre)}
 .lien:hover{background:var(--accent);color:#fff}
-#compte{margin-left:auto;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px}
+#compte{font-size:14px;color:var(--sourdine)}
+.expl-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.expl-tete h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:clamp(26px,3vw,34px);margin:0}
+.intro-nuage{font-size:14px;color:var(--sourdine);margin:4px 0 8px;max-width:760px}
+.reglages{background:var(--gris);border-radius:24px;padding:16px 20px 20px;margin:6px 0 10px}
+.reglages h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:17px;margin:0 0 10px}
+.reglages .controles{margin-bottom:18px}
+.reglages .f select,.reglages .f input[type=number]{background:var(--bg)}
 </style>
-<section id="filtres" class="g" aria-label="Filtres">
-  <div class="f">Sexe<select id="sexe"><option value="">Tous</option><option value="F">Filles</option><option value="M">Garçons</option></select></div>
-  <div class="f">Lettres<span class="duo"><input type="number" id="lmin" min="1" max="20"> à <input type="number" id="lmax" min="1" max="20"></span></div>
-  <div class="f">Syllabes<span class="duo"><input type="number" id="smin" min="1" max="8"> à <input type="number" id="smax" min="1" max="8"></span></div>
-  <div class="f">Origine<select id="origine"><option value="">Toutes</option></select></div>
-  <div class="f">Tendance<select id="tendance"><option value="">Toutes</option><option>en hausse</option><option>stable</option><option>en baisse</option><option>trop rare</option></select></div>
-  <div class="f">Mixité<select id="mixite"><option value="">Toutes</option><option value="epi">Épicène (20 à 80 % de filles)</option><option value="f">Surtout féminin</option><option value="m">Surtout masculin</option></select></div>
-  <div class="f periode"><span>Période : <b id="per-lab"></b></span><span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span></div>
-  <div class="f"><span>Naissances <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> à <input type="number" id="cmax" min="0"></span></div>
-  <button class="lien" id="reinit">Réinitialiser →</button>
-  <div id="compte" aria-live="polite"></div>
-</section>
+
 
 <style>
 main{display:block;padding-block:18px 48px}
@@ -225,24 +220,22 @@ main{display:block;padding-block:18px 48px}
 #nuage{height:620px}
 .note{font-size:13px;color:var(--sourdine);border-top:1px solid var(--ligne);margin-top:10px;padding-top:8px}
 .note b{color:var(--encre);font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:16px}
-th{text-align:left;font-weight:400;font-size:13px;color:var(--sourdine);border-bottom:1px solid var(--ligne);padding:8px;cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--bg)}
 td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tr.ligne{cursor:pointer}tr.ligne:hover td{background:var(--gris)}
-td.nom{font-weight:500}
 .pastille{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle;border-radius:3px}
 .pF{background:var(--f);border-radius:50%}.pM{background:var(--m);transform:rotate(45deg)}
-.puce{display:inline-flex;gap:6px;align-items:center;background:var(--rose);border-radius:20px;padding:3px 6px 3px 12px;font-size:16px}
-.puce button{border:0;background:none;cursor:pointer;color:var(--sourdine);font-size:16px;line-height:1}
 .prose{max-width:720px}.prose h3{font-size:20px;margin:30px 0 8px}.prose dt{font-weight:600;margin-top:10px}.prose dd{margin:2px 0 0;color:var(--sourdine)}
 @media (max-width:980px){#nuage{height:460px}}
-@media (max-width:600px){nav{gap:4px}nav button{font-size:16px;padding:6px 12px}}
 </style>
 <main class="g">
 <div>
   <section class="vue active" id="v-nuage">
-    <div class="controles">
+    <div class="expl-tete"><h2>Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
+    <p class="intro-nuage">Chaque point est un prénom. Cliquez sur un point pour le voir dans l'encadré bleu; changez les axes ou filtrez sous le graphique.</p>
+    <div class="carte"><div id="nuage"></div></div>
+    <p class="def" id="def-axes"></p>
+    <div class="reglages">
+      <h3>Changer le graphique</h3>
+      <div class="controles">
       <div class="f">Axe horizontal<select id="ax"></select></div>
       <div class="f">Axe vertical<select id="ay"></select></div>
       <div class="f">Taille des points<select id="taille"><option value="frequents">Plus fréquents en gros</option><option value="rares">Plus rares en gros</option><option value="egale">Taille égale</option></select></div>
@@ -250,8 +243,19 @@ td.nom{font-weight:500}
       <div class="f">Prénoms affichés<select id="topn"><option value="">Tous</option><option value="25">Les 25 plus donnés</option><option value="50">Les 50 plus donnés</option><option value="100" selected>Les 100 plus donnés</option><option value="-25">Les 25 moins donnés</option><option value="-50">Les 50 moins donnés</option><option value="-100">Les 100 moins donnés</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> Noms visibles</label>
     </div>
-    <p class="def" id="def-axes"></p>
-    <div class="carte"><div id="nuage"></div></div>
+      <h3>Filtrer les prénoms</h3>
+<div id="filtres" aria-label="Filtres">
+  <div class="f">Sexe<select id="sexe"><option value="">Tous</option><option value="F">Filles</option><option value="M">Garçons</option></select></div>
+  <div class="f">Lettres<span class="duo"><input type="number" id="lmin" min="1" max="20"> à <input type="number" id="lmax" min="1" max="20"></span></div>
+  <div class="f">Syllabes<span class="duo"><input type="number" id="smin" min="1" max="8"> à <input type="number" id="smax" min="1" max="8"></span></div>
+  <div class="f">Origine<select id="origine"><option value="">Toutes</option></select></div>
+  <div class="f">Tendance<select id="tendance"><option value="">Toutes</option><option>en hausse</option><option>stable</option><option>en baisse</option><option>trop rare</option></select></div>
+  <div class="f">Mixité<select id="mixite"><option value="">Toutes</option><option value="epi">Épicène (20 à 80 % de filles)</option><option value="f">Surtout féminin</option><option value="m">Surtout masculin</option></select></div>
+  <div class="f periode"><span>Période : <b id="per-lab"></b></span><span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span></div>
+  <div class="f"><span>Naissances <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> à <input type="number" id="cmax" min="0"></span></div>
+  <button class="lien" id="reinit">Réinitialiser →</button>
+</div>
+    </div>
     <div class="note" id="note-nuage"></div>
     <div id="palmares" aria-live="polite"></div>
   </section>
@@ -347,7 +351,7 @@ const FACTEURS = ["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", 
 
 for (const [k, v] of Object.entries(VARS)) { sel("ax").add(new Option(v.lab, k)); sel("ay").add(new Option(v.lab, k)); }
 sel("ax").value = "quebecitude"; sel("ay").value = "son_dur";
-if (innerWidth < 600) sel("etiquettes").checked = false;
+if (innerWidth < 600) sel("topn").value = "25";   // sur téléphone : moins de prénoms, mais nommés
 [...new Set(Object.values(E).map(e => e.origine_categorie))].sort().forEach(o => sel("origine").add(new Option(o, o)));
 
 const nPrenoms = new Set(P.map(d => d.n)).size;
