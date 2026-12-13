@@ -60,6 +60,20 @@ ajouter <- function(id, texte, graphique = NULL, note = NULL) {
 top1 <- L %>% group_by(sexe, annee) %>% slice_max(n, n = 1, with_ties = FALSE) %>% ungroup()
 t0F <- filter(top1, sexe == "F", annee == A0); t1F <- filter(top1, sexe == "F", annee == A1)
 t0M <- filter(top1, sexe == "M", annee == A0); t1M <- filter(top1, sexe == "M", annee == A1)
+# Les nos 1 d'une époque à l'autre (premier fait du carrousel)
+ans_no1 <- unique(c(seq(A0, A1, by = 10), A1))
+no1 <- top1 %>% filter(annee %in% ans_no1) %>% select(annee, sexe, prenom, n) %>%
+  tidyr::pivot_wider(names_from = sexe, values_from = c(prenom, n)) %>% arrange(annee)
+ajouter("numeros_un",
+  sprintf("Les prénoms no 1 au Québec ont bien changé : %s et %s en %d, %s et %s en %d. Ils sont aussi beaucoup moins dominants : %s a été donné à %d filles en %d, %s à %d en %d.",
+          propre(no1$prenom_F[1]), propre(no1$prenom_M[1]), no1$annee[1],
+          propre(no1$prenom_F[nrow(no1)]), propre(no1$prenom_M[nrow(no1)]), no1$annee[nrow(no1)],
+          propre(no1$prenom_F[1]), no1$n_F[1], no1$annee[1], propre(no1$prenom_F[nrow(no1)]), no1$n_F[nrow(no1)], no1$annee[nrow(no1)]),
+  list(type = "tableau", colonnes = c("Année", "Filles", "Garçons"),
+       lignes = lapply(seq_len(nrow(no1)), function(i) list(no1$annee[i],
+         sprintf("%s (%s)", propre(no1$prenom_F[i]), nbr(no1$n_F[i])), sprintf("%s (%s)", propre(no1$prenom_M[i]), nbr(no1$n_M[i]))))),
+  "Prénom le plus donné de l'année, par sexe; naissances entre parenthèses.")
+
 conc <- L %>% group_by(sexe, annee) %>% arrange(desc(n)) %>%
   summarise(top10 = sum(head(n, 10)) / sum(n), .groups = "drop")
 c0 <- filter(conc, sexe == "F", annee == A0)$top10; c1 <- filter(conc, sexe == "F", annee == A1)$top10

@@ -51,6 +51,21 @@ button,select,input{font:inherit;color:inherit}
 @media (min-width:1100px){.tete{grid-template-columns:minmax(0,1fr) minmax(0,600px)}}
 .tete h1{font-size:clamp(40px,6vw,76px);text-wrap:balance}
 .tete p{max-width:560px;margin:16px 0 0;color:var(--sourdine);font-size:16px}
+.cherche{margin-top:26px;background:var(--ciel);border-radius:26px;padding:20px 22px 18px;max-width:560px}
+.cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
+.cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
+.cherche input:focus-visible{box-shadow:0 0 0 3px var(--m)}
+#q-res{margin-top:12px;font-size:16px;color:var(--encre);min-height:24px}
+#q-res .res{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+#q-res .gros{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:500}
+#q-res .petit{font-size:13px;color:var(--sourdine)}
+#q-res button{border:0;background:var(--bg);border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font:inherit;font-size:14px;color:var(--encre);cursor:pointer}
+#q-res button:hover{background:var(--rose)}
+#q-res .voir{background:var(--encre);color:var(--bg)}#q-res .voir:hover{background:var(--accent)}
+.tab-fait{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 0}
+.tab-fait th{font-weight:500;color:var(--sourdine);text-align:left;font-size:13px;padding:2px 6px}
+.tab-fait td{padding:3px 6px;border-top:1px solid var(--ligne)}
+.tab-fait td:first-child{color:var(--sourdine)}
 .chiffres{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .chiffres div{font-size:13px;color:var(--sourdine);background:var(--bg);border-radius:18px;padding:10px 18px}
 .chiffres div:nth-child(2){background:var(--menthe)}.chiffres div:nth-child(3){background:var(--ciel)}
@@ -76,8 +91,12 @@ button,select,input{font:inherit;color:inherit}
 <header class="tete g">
   <div class="tete-texte">
   <h1>Prénoms du Québec</h1>
-  <p>Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
-  <div class="chiffres" id="chiffres"></div>
+  <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
+  <div class="cherche" role="search">
+    <label for="q">Chercher un prénom</label>
+    <input type="search" id="q" placeholder="ex. Jeanne" autocomplete="off" spellcheck="false">
+    <div id="q-res" aria-live="polite"></div>
+  </div>
   <p class="pilote" id="avis-pilote" hidden></p>
   </div>
   <section class="faits" id="faits" aria-roledescription="carrousel" aria-label="Saviez-vous que" tabindex="0" hidden>
@@ -123,7 +142,6 @@ button,select,input{font:inherit;color:inherit}
 #compte{margin-left:auto;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px}
 </style>
 <section id="filtres" class="g" aria-label="Filtres">
-  <div class="f">Chercher un prénom<input type="text" id="q" placeholder="ex. Luce" size="11" autocomplete="off"></div>
   <div class="f">Sexe<select id="sexe"><option value="">Tous</option><option value="F">Filles</option><option value="M">Garçons</option></select></div>
   <div class="f">Lettres<span class="duo"><input type="number" id="lmin" min="1" max="20"> à <input type="number" id="lmax" min="1" max="20"></span></div>
   <div class="f">Syllabes<span class="duo"><input type="number" id="smin" min="1" max="8"> à <input type="number" id="smax" min="1" max="8"></span></div>
@@ -340,8 +358,8 @@ if (innerWidth < 600) sel("etiquettes").checked = false;
 [...new Set(Object.values(E).map(e => e.origine_categorie))].sort().forEach(o => sel("origine").add(new Option(o, o)));
 
 const nPrenoms = new Set(P.map(d => d.n)).size;
-const no1 = sx => nomAff(P.filter(d => d.s === sx).sort((a, b) => (b.d || 0) - (a.d || 0))[0]);
-sel("chiffres").innerHTML = `<div><b>${fmt(nPrenoms)}</b>prénoms distincts</div><div><b>1980-${DER}</b>46 années de naissances</div><div><b>${no1("F")} et ${no1("M")}</b>les plus donnés en ${DER}</div>`;
+sel("intro").textContent = `Les ${fmt(nPrenoms)} prénoms donnés aux enfants du Québec de ${AN[0]} à ${DER} : leur fréquence, et tout ce qui les distingue.`;
+
 if (String(DONNEES.meta.enrichissement || "").startsWith("Pilote")) {
   sel("avis-pilote").hidden = false;
   sel("avis-pilote").textContent = `Version pilote : ${DONNEES.meta.n_enrichis} prénoms seulement ont leurs facteurs IA pour l'instant; les autres sont dans la liste, mais pas encore dans le nuage.`;
@@ -358,6 +376,23 @@ function vedettes() {
   return P.filter(d => d.n === q && (!sx || d.s === sx)).sort((a, b) => b.t - a.t);
 }
 let derniereVedette = "";
+const EXEMPLES = ["JEANNE", "NOAH", "ALICE", "FELIX"];
+function resumeRecherche() {
+  const el = sel("q-res"), q = normaliser(sel("q").value), V = vedettes();
+  const puce = d => `<button data-q="${esc(d.n)}">${nomAff(d)}</button>`;
+  if (!q) { el.innerHTML = `<span class="petit">Essayez : </span>${EXEMPLES.map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
+  else if (V.length) {
+    el.innerHTML = V.map(d => `<div class="res"><span class="gros"><span class="pastille p${d.s}"></span>${nomAff(d)}</span>
+      <span>${d.d ? `<b>${fmt(d.d)}</b> ${d.s === "F" ? "filles" : "garçons"} en ${DER}, rang ${d.r}` : `moins de 5 ${d.s === "F" ? "filles" : "garçons"} en ${DER}`}</span>
+      <span class="petit">${fmt(d.t)} depuis 1980; ${d.tr === "trop rare" ? "trop peu de naissances pour dégager une tendance" : "tendance : " + d.tr}</span></div>`).join("") + `<button class="voir" id="voir-fiche">Voir sa fiche et ses comparaisons ↓</button>`;
+    sel("voir-fiche").onclick = () => sel("fiche").scrollIntoView({behavior: "smooth", block: "start"});
+  } else {
+    const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
+    el.innerHTML = sug.length ? `<span class="petit">Vouliez-vous dire : </span>${sug.map(puce).join("")}`
+      : `<span class="petit">Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.</span>`;
+  }
+  el.querySelectorAll("button[data-q]").forEach(b => b.onclick = () => { sel("q").value = nomAff(parCle[b.dataset.q + "|F"] || parCle[b.dataset.q + "|M"]); page = 0; rafraichir(); });
+}
 function filtrer(avecRecherche) {
   const q = avecRecherche ? normaliser(sel("q").value) : "", sx = sel("sexe").value, o = sel("origine").value,
         t = sel("tendance").value, mx = sel("mixite").value;
@@ -581,7 +616,7 @@ function dessinerComparaison() {
 /* ---------- À propos ---------- */
 sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La banque recense les enfants admissibles à l'Allocation famille, ce qui inclut les enfants arrivés au Québec après leur naissance : les années récentes peuvent encore augmenter.</p>
 <h3>Popularité ailleurs</h3><p>France : INSEE, Fichier des prénoms (État civil), édition de juillet 2026, naissances de ${DONNEES.meta.annee_fr}. Ontario : gouvernement de l'Ontario, Ontario top baby names, naissances de ${DONNEES.meta.annee_on}. États-Unis : Social Security Administration, prénoms des demandes de carte de sécurité sociale, naissances de ${DONNEES.meta.annee_us}. Les prénoms sont appariés sans accents et par sexe; en France, les graphies qui ne diffèrent que par les accents (Léa, Lea) sont additionnées avant le classement.</p>
-<h3>Sélection</h3><p>${fmt(P.length)} combinaisons prénom et sexe : prénoms simples (sans trait d'union, espace ni apostrophe) donnés à au moins 5 enfants d'un même sexe une même année entre ${DER - 9} et ${DER}. La source écrit les prénoms en majuscules sans accents; la graphie accentuée vient de l'IA.</p>
+<h3>Sélection</h3><p>${fmt(P.length)} combinaisons prénom et sexe : prénoms, simples ou composés, donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}. La source écrit les prénoms en majuscules sans accents; la graphie accentuée vient de l'IA.</p>
 <h3>Facteurs</h3><dl>${["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr", "c", "son", "am", "pf", "frn", "onn", "usn"].map(k => `<dt>${VARS[k].lab}</dt><dd>${VARS[k].def[0].toUpperCase() + VARS[k].def.slice(1)}.</dd>`).join("")}</dl>
 <p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>`;
 
@@ -631,8 +666,8 @@ function dessinerFait(svg, g) {
 }
 if (FAITS.length) {
   const piste = sel("faits-piste"); sel("faits").hidden = false;
-  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1} sur ${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique ? `<svg data-i="${i}" role="img" aria-label="Graphique"></svg>` : ""}${f.note ? `<p class="note-fait">${esc(f.note)}</p>` : ""}</article>`).join("");
-  let cur = Math.floor(Math.random() * FAITS.length), largeur = 0;
+  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1} sur ${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique && f.graphique.type === "tableau" ? `<table class="tab-fait"><tr>${f.graphique.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${f.graphique.lignes.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>` : f.graphique ? `<svg data-i="${i}" role="img" aria-label="Graphique"></svg>` : ""}${f.note ? `<p class="note-fait">${esc(f.note)}</p>` : ""}</article>`).join("");
+  let cur = 0, largeur = 0;
   const pos = () => cur;
   const maj = () => sel("f-pos").textContent = `${cur + 1} / ${FAITS.length}`;
   const aller = (i, instant) => { cur = (i + FAITS.length) % FAITS.length; piste.scrollTo({left: cur * piste.clientWidth, behavior: instant ? "instant" : "smooth"}); maj(); };
@@ -664,6 +699,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => montrer(b
 function rafraichir() {
   const v = document.querySelector(".vue.active").id, L = filtrer(v === "v-liste");
   sel("compte").textContent = fmt(L.length) + (L.length > 1 ? " prénoms" : " prénom");
+  resumeRecherche();
   const V = vedettes(), cleV = V.length ? V[0].n + "|" + V[0].s : "";
   if (cleV && cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
@@ -672,6 +708,8 @@ function rafraichir() {
   if (v === "v-comparer") dessinerComparaison();
   setTimeout(() => document.querySelectorAll(".vue.active .js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
 }
+sel("q").addEventListener("input", () => { page = 0; rafraichir(); });
+sel("q").addEventListener("keydown", e => { if (e.key === "Enter" && vedettes().length) sel("fiche").scrollIntoView({behavior: "smooth", block: "start"}); });
 ["pa", "pb"].forEach(id => { const el = sel(id); el.min = AN[0]; el.max = DER; el.step = 1; el.value = id === "pa" ? DER - 4 : DER;
   el.addEventListener("input", () => lirePeriode(id)); });
 lirePeriode();
