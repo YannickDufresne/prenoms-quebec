@@ -18,7 +18,7 @@
   color-scheme: light;
   --bg:#fffaf7; --surface:#ffffff; --gris:#f7efed; --ligne:#efe2df;
   --encre:#3a3640; --sourdine:#6d6670; --accent:#d0567f;
-  --rose:#fbe3e9; --menthe:#dff2e9; --ciel:#e1eefa; --beurre:#fbf1d0;
+  --rose:#fbe3e9; --menthe:#dff2e9; --ciel:#e1eefa; --beurre:#fbf1d0; --jaune:#fde58a;
   --f:#d0567f; --m:#3b78bd; --stable:#a59ea6;
   --s1:#3b78bd; --s2:#d0567f; --s3:#b98400; --s4:#1f9273; --s5:#8461c4;
 }
@@ -47,11 +47,32 @@ button,select,input{font:inherit;color:inherit}
 <body>
 
 <style>
-.tete{position:relative;background:var(--rose);border-radius:0 0 36px 36px;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:end}
+.tete{position:relative;background:var(--rose);border-radius:0 0 36px 36px;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:start}
 @media (min-width:1100px){.tete{grid-template-columns:minmax(0,1fr) minmax(0,600px)}}
+.apropos-lien{position:absolute;top:18px;right:clamp(16px,4vw,48px);border:0;background:var(--bg);border-radius:999px;padding:6px 16px;font:inherit;font-size:14px;color:var(--encre);cursor:pointer;z-index:3}
+@media (max-width:700px){.tete{padding-top:64px}}
+.apropos-lien:hover{background:var(--accent);color:#fff}
+#apropos{max-width:760px;width:calc(100% - 32px);border:0;border-radius:28px;padding:28px 32px;background:var(--bg);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.18)}
+#apropos::backdrop{background:rgba(58,54,64,.35)}
+#apropos .fermer{position:sticky;top:0;float:right;border:0;background:var(--rose);border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
 .tete h1{font-size:clamp(40px,6vw,76px);text-wrap:balance}
 .tete p{max-width:560px;margin:16px 0 0;color:var(--sourdine);font-size:16px}
-.cherche{margin-top:26px;background:var(--ciel);border-radius:26px;padding:20px 22px 18px;max-width:560px}
+.cherche{margin-top:26px;background:var(--ciel);border-radius:26px;padding:20px 22px 18px;max-width:600px}
+#q-fiche #courbe{height:190px;margin:10px -4px 0}
+#q-fiche .reperes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#q-fiche .reperes span{background:var(--bg);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--encre)}
+#q-fiche .reperes span i{font-style:normal;color:var(--sourdine)}
+#q-fiche details{margin-top:12px;background:var(--bg);border-radius:18px;padding:4px 16px}
+#q-fiche summary{cursor:pointer;padding:9px 0;font-size:14px;color:var(--encre);list-style:none}
+#q-fiche summary::-webkit-details-marker{display:none}
+#q-fiche summary::after{content:" ↓";color:var(--sourdine)}#q-fiche details[open] summary::after{content:" ↑"}
+#q-fiche .grille{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:12px}
+@media (max-width:600px){#q-fiche .grille{grid-template-columns:1fr}}
+#q-fiche .rang{font-size:14px;margin:6px 0;gap:3px 12px}
+#q-fiche .facteurs{margin:6px 0 0;border-top:0;padding-top:4px}
+#q-fiche .facteurs h3{font-size:13px;margin-bottom:4px}
+#q-fiche .fct{margin:6px 0}#q-fiche .fct .lib{font-size:14px}#q-fiche .bornes{font-size:12px}
+#q-fiche .note{font-size:12px;padding-bottom:10px}
 .cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
 .cherche input:focus-visible{box-shadow:0 0 0 3px var(--m)}
@@ -72,7 +93,7 @@ button,select,input{font:inherit;color:inherit}
 .chiffres b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:32px;font-weight:500;color:var(--encre)}
 .tete .pilote{margin:14px 0 0;font-size:13px;color:var(--sourdine);max-width:560px}
 .faits{position:relative;margin-top:64px;max-width:720px;background:var(--bg);border-radius:24px;padding:16px 20px 14px}
-@media (min-width:1100px){.faits{margin-top:0}}
+@media (min-width:1100px){.faits{margin-top:96px}}
 .faits-tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .etiquette{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:16px;color:var(--accent)}
 .nav-faits{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sourdine)}
@@ -89,6 +110,7 @@ button,select,input{font:inherit;color:inherit}
 @media (max-width:600px){.lapin{width:72px;right:140px}}
 </style>
 <header class="tete g">
+  <button class="apropos-lien" id="ouvrir-apropos">À propos</button>
   <div class="tete-texte">
   <h1>Prénoms du Québec</h1>
   <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
@@ -96,6 +118,7 @@ button,select,input{font:inherit;color:inherit}
     <label for="q">Chercher un prénom</label>
     <input type="search" id="q" placeholder="ex. Jeanne" autocomplete="off" spellcheck="false">
     <div id="q-res" aria-live="polite"></div>
+    <div id="q-fiche"></div>
   </div>
   <p class="pilote" id="avis-pilote" hidden></p>
   </div>
@@ -155,13 +178,10 @@ button,select,input{font:inherit;color:inherit}
 </section>
 
 <style>
-nav{display:flex;gap:8px;padding-top:6px;flex-wrap:wrap}
-nav button{border:0;background:none;padding:8px 18px;border-radius:999px;cursor:pointer;color:var(--sourdine);font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px}
-nav button.actif{color:var(--encre);background:var(--rose)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,32px);padding-block:18px 48px}
+main{display:block;padding-block:18px 48px}
 .vue{display:none}.vue.active{display:block}
 .controles{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
-#palmares{margin:6px 0 22px}
+#palmares{margin:34px 0 8px}
 #palmares h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;margin:0 0 2px}
 #palmares .sous{font-size:13px;color:var(--sourdine);margin:0 0 12px}
 .pal-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -187,7 +207,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(16px,2vw,3
 .pal .v{margin-left:auto;flex-shrink:0;font-size:13px;color:var(--encre);background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap}
 .pal .distrib{display:flex;align-items:flex-end;gap:2px;height:34px;margin:12px 0 4px}
 .pal .distrib span{flex:1;background:var(--bg);border-radius:3px 3px 1px 1px;position:relative;opacity:.95}
-.pal .distrib span.ici{background:var(--encre)}
+.pal .distrib span.ici{background:var(--jaune);box-shadow:inset 0 0 0 1.5px var(--encre)}
 .pal .distrib b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:14px;line-height:1.1;color:var(--encre)}
 .pal .bornes{display:flex;justify-content:space-between;font-size:12px;color:var(--sourdine)}
 .pal li.moi button,.pal .l.moi button{color:var(--accent)}
@@ -208,27 +228,15 @@ tr.ligne{cursor:pointer}tr.ligne:hover td{background:var(--gris)}
 td.nom{font-weight:500}
 .pastille{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle;border-radius:3px}
 .pF{background:var(--f);border-radius:50%}.pM{background:var(--m);transform:rotate(45deg)}
-#pagination{display:flex;gap:16px;align-items:center;margin-top:12px;font-size:16px}
-#pagination button:disabled{opacity:.3;border-color:transparent;cursor:default}
-#comparaison{height:440px}
-#comparaison-liste{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .puce{display:inline-flex;gap:6px;align-items:center;background:var(--rose);border-radius:20px;padding:3px 6px 3px 12px;font-size:16px}
 .puce button{border:0;background:none;cursor:pointer;color:var(--sourdine);font-size:16px;line-height:1}
 .prose{max-width:720px}.prose h3{font-size:20px;margin:30px 0 8px}.prose dt{font-weight:600;margin-top:10px}.prose dd{margin:2px 0 0;color:var(--sourdine)}
-@media (max-width:980px){main{grid-template-columns:1fr}#nuage{height:460px}aside{position:static}}
+@media (max-width:980px){#nuage{height:460px}}
 @media (max-width:600px){nav{gap:4px}nav button{font-size:16px;padding:6px 12px}}
 </style>
-<nav class="g" aria-label="Vues">
-  <button data-vue="v-nuage" class="actif">Nuage</button>
-  <button data-vue="v-liste">Liste</button>
-  <button data-vue="v-comparer">Comparer</button>
-  <button data-vue="v-apropos">À propos</button>
-</nav>
-
 <main class="g">
 <div>
   <section class="vue active" id="v-nuage">
-    <div id="palmares" aria-live="polite"></div>
     <div class="controles">
       <div class="f">Axe horizontal<select id="ax"></select></div>
       <div class="f">Axe vertical<select id="ay"></select></div>
@@ -240,31 +248,12 @@ td.nom{font-weight:500}
     <p class="def" id="def-axes"></p>
     <div class="carte"><div id="nuage"></div></div>
     <div class="note" id="note-nuage"></div>
+    <div id="palmares" aria-live="polite"></div>
   </section>
 
-  <section class="vue" id="v-liste">
-    <div class="carte" style="max-height:680px;overflow:auto"><table id="tableau"></table></div>
-    <div id="pagination"></div>
-    <div class="note" id="note-liste"></div>
-  </section>
-
-  <section class="vue" id="v-comparer">
-    <div class="controles">
-      <p class="def" style="margin:0">Ajouter un prénom depuis sa fiche (« Comparer → »), jusqu'à 5.</p>
-      <div class="f">Mesure<select id="cmesure"><option value="n">Naissances</option><option value="part">Pour mille naissances du même sexe</option></select></div>
-    </div>
-    <div id="comparaison-liste"></div>
-    <div class="carte"><div id="comparaison"></div></div>
-    <div class="note" id="note-comp"></div>
-  </section>
-
-  <section class="vue prose" id="v-apropos"></section>
 </div>
 
 <style>
-aside{align-self:start;position:sticky;top:12px;padding-left:clamp(0px,2vw,28px)}
-@media (min-width:981px){aside.carte{border-top:0;border-left:1px solid var(--ligne);padding:0 0 0 28px}}
-aside h2{font-size:48px;font-weight:700}
 .sous{color:var(--sourdine);font-size:16px;margin:6px 0 12px}
 #courbe{height:200px;margin:4px -6px 0}
 .rang{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:16px;margin:12px 0}
@@ -280,8 +269,9 @@ aside h2{font-size:48px;font-weight:700}
 .bornes{display:flex;justify-content:space-between;font-size:13px;color:var(--sourdine)}
 .vide{color:var(--sourdine);font-size:16px;padding:24px 0}
 </style>
-<aside id="fiche" class="carte" aria-live="polite"><div class="vide">Cliquer sur un prénom pour afficher sa fiche.</div></aside>
+
 </main>
+<dialog id="apropos" aria-label="À propos"><button class="fermer" id="fermer-apropos" aria-label="Fermer">×</button><div id="v-apropos" class="prose"></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
 <script>
@@ -291,8 +281,6 @@ aside h2{font-size:48px;font-weight:700}
 const AN = DONNEES.meta.annees, E = DONNEES.e, DER = AN[AN.length - 1];
 const TOUS = DONNEES.p, P = TOUS.filter(d => d.ok);
 const parCle = {}; TOUS.forEach(d => parCle[d.n + "|" + d.s] = d);
-const totSexe = {F: AN.map(() => 0), M: AN.map(() => 0)};
-TOUS.forEach(d => d.y.forEach((v, i) => totSexe[d.s][i] += (v || 0)));
 P.forEach(d => { d.e = E[d.n] || null; });
 /* Famille sonore : graphies dont la prononciation française (API) est identique */
 const cleSon = e => e && e.api_fr ? e.api_fr.replace(/[.ˈˌ\s/]/g, "") : null;
@@ -368,7 +356,7 @@ if (String(DONNEES.meta.enrichissement || "").startsWith("Pilote")) {
 /* ---------- Filtres ---------- */
 const num = id => { const v = sel(id).value; return v === "" ? null : +v; };
 /* Recherche : le prénom cherché est mis en vedette (fiche, étoile dans le nuage, rang dans le palmarès).
-   Seule la liste est filtrée par le texte cherché. */
+ */
 const normaliser = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 function vedettes() {
   const q = normaliser(sel("q").value); if (!q) return [];
@@ -382,24 +370,26 @@ function resumeRecherche() {
   const puce = d => `<button data-q="${esc(d.n)}">${nomAff(d)}</button>`;
   if (!q) { el.innerHTML = `<span class="petit">Essayez : </span>${EXEMPLES.map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
   else if (V.length) {
-    el.innerHTML = V.map(d => `<div class="res"><span class="gros"><span class="pastille p${d.s}"></span>${nomAff(d)}</span>
-      <span>${d.d ? `<b>${fmt(d.d)}</b> ${d.s === "F" ? "filles" : "garçons"} en ${DER}, rang ${d.r}` : `moins de 5 ${d.s === "F" ? "filles" : "garçons"} en ${DER}`}</span>
-      <span class="petit">${fmt(d.t)} depuis 1980; ${d.tr === "trop rare" ? "trop peu de naissances pour dégager une tendance" : "tendance : " + d.tr}</span></div>`).join("") + `<button class="voir" id="voir-fiche">Voir sa fiche et ses comparaisons ↓</button>`;
-    sel("voir-fiche").onclick = () => sel("fiche").scrollIntoView({behavior: "smooth", block: "start"});
+    // Le nom est déjà dans la barre : on ne répète que les chiffres. L'autre sexe, s'il existe, en petit.
+    const [p1, p2] = V, gs = d => d.s === "F" ? "filles" : "garçons";
+    el.innerHTML = `<div class="res"><span class="gros"><span class="pastille p${p1.s}"></span>${p1.d ? `${fmt(p1.d)} ${gs(p1)} en ${DER}` : `moins de 5 ${gs(p1)} en ${DER}`}</span>
+      ${p1.r ? `<span>rang ${p1.r}</span>` : ""}<span>${fmt(p1.t)} depuis 1980</span>
+      <span class="petit">${p1.tr === "trop rare" ? "trop peu de naissances pour une tendance" : "tendance : " + p1.tr}</span></div>
+      ${p2 ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>Aussi ${fmt(p2.t)} ${gs(p2)} depuis 1980${p2.d ? `, dont ${fmt(p2.d)} en ${DER}` : ""}.</div>` : ""}`;
   } else {
     const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
     el.innerHTML = sug.length ? `<span class="petit">Vouliez-vous dire : </span>${sug.map(puce).join("")}`
       : `<span class="petit">Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.</span>`;
   }
-  el.querySelectorAll("button[data-q]").forEach(b => b.onclick = () => { sel("q").value = nomAff(parCle[b.dataset.q + "|F"] || parCle[b.dataset.q + "|M"]); page = 0; rafraichir(); });
+  el.querySelectorAll("button[data-q]").forEach(b => b.onclick = () => { choisir(b.dataset.q + "|" + (parCle[b.dataset.q + "|F"] ? "F" : "M"), false); });
 }
-function filtrer(avecRecherche) {
-  const q = avecRecherche ? normaliser(sel("q").value) : "", sx = sel("sexe").value, o = sel("origine").value,
+function filtrer() {
+  const sx = sel("sexe").value, o = sel("origine").value,
         t = sel("tendance").value, mx = sel("mixite").value;
   const lmin = num("lmin"), lmax = num("lmax"), smin = num("smin"), smax = num("smax"), cmin = num("cmin"), cmax = num("cmax");
   periode();
   return P.filter(d => !(
-    !d.pres || (q && !d.n.includes(q)) || (sx && d.s !== sx) ||
+    !d.pres || (sx && d.s !== sx) ||
     (lmin != null && d.l < lmin) || (lmax != null && d.l > lmax) ||
     (smin != null && !(d.e && d.e.syllabes_fr >= smin)) || (smax != null && !(d.e && d.e.syllabes_fr <= smax)) ||
     (o && !(d.e && d.e.origine_categorie === o)) || (t && d.tr !== t) ||
@@ -481,7 +471,7 @@ function dessinerPalmares(L) {
   const sx = {F: "Filles", M: "Garçons"}[sel("sexe").value] || "Filles et garçons";
   const autres = ["lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance", "mixite"].some(id => sel(id).value);
   el.innerHTML = `<div class="pal-tete"><h3>Palmarès de la sélection</h3><div class="nav-faits"><button id="p-prec" aria-label="Palmarès précédent">←</button><button id="p-suiv" aria-label="Palmarès suivant">→</button></div></div><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. ${V.length ? (V.some(d => L.includes(d)) ? ` ★ ${nomAff(V[0])} est situé dans chaque palmarès.` : ` ${nomAff(V[0])} n'a pas été donné pendant cette période ou ne correspond pas aux filtres.`) : ""} Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.</p><div class="pal">${h}</div>`;
-  el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => ouvrirFiche(b.dataset.cle));
+  el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => choisir(b.dataset.cle, true));
   const rang = el.querySelector(".pal"), pas = () => rang.firstElementChild.getBoundingClientRect().width + 12;
   const bornes = () => { sel("p-prec").disabled = rang.scrollLeft < 4; sel("p-suiv").disabled = rang.scrollLeft + rang.clientWidth > rang.scrollWidth - 4; };
   sel("p-prec").onclick = () => rang.scrollBy({left: -pas(), behavior: "smooth"});
@@ -524,7 +514,7 @@ function dessinerNuage(L) {
     text: V.map(d => "<b>" + nomAff(d) + "</b>"), textposition: "top center", textfont: {size: 15, color: css("--encre")},
     customdata: V.map(d => d.n + "|" + d.s),
     hovertemplate: V.map(d => `<b>${nomAff(d)}</b> (${d.s === "F" ? "fille" : "garçon"})<br>${vx.lab} : ${vx.f(d)}<br>${vy.lab} : ${vy.f(d)}<br>Naissances ${PER} : ${fmt(d.c)}<extra></extra>`),
-    marker: {symbol: "star", size: 26, color: css("--encre"), line: {width: 2, color: css("--bg")}}});
+    marker: {symbol: "star", size: 28, color: css("--jaune"), line: {width: 2, color: css("--encre")}}});
   const axe = v => Object.assign(axeBase(), {title: {text: v.lab, standoff: 16, font: {color: css("--encre"), size: 13}}, type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
     legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle()}, fond), {displaylogo: false, responsive: true});
@@ -532,29 +522,6 @@ function dessinerNuage(L) {
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; forme et couleur codent la même information.`;
 }
 
-/* ---------- Liste ---------- */
-let tri = {k: "c", dir: -1}, page = 0;
-const COLS = [
-  ["n", "Prénom", d => nomAff(d)], ["s", "Sexe", d => d.s], ["d", "Naiss. " + DER, d => d.d, 1], ["r", "Rang", d => d.r, 1],
-  ["c", "Période", d => d.c, 1], ["t", "Depuis 1980", d => d.t, 1], ["tr", "Tendance", d => d.tr], ["pk", "Pointe", d => d.pk, 1],
-  ["pf", "% filles", d => d.pf == null ? null : Math.round(d.pf * 100), 1], ["or", "Origine", d => d.e ? esc(d.e.origine_categorie) : ""],
-  ["am", "Âge médian", d => d.am ? ANNEE_REF - d.am : null, 1], ["frr", "Rang France", d => d.frr, 1], ["onr", "Rang Ontario", d => d.onr, 1], ["usr", "Rang É.-U.", d => d.usr, 1]];
-function dessinerListe(L) {
-  const col = COLS.find(c => c[0] === tri.k);
-  const T = [...L].sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * tri.dir; });
-  const nP = Math.max(1, Math.ceil(T.length / 100)); page = Math.min(page, nP - 1);
-  sel("tableau").innerHTML = "<thead><tr>" + COLS.map(c => `<th class="${c[3] ? "num" : ""}" data-k="${c[0]}">${c[0] === "c" ? PER : c[1]}${tri.k === c[0] ? (tri.dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>" +
-    T.slice(page * 100, (page + 1) * 100).map(d => `<tr class="ligne" data-cle="${esc(d.n)}|${d.s}">` + COLS.map(c => {
-      let v = c[2](d); if (c[0] === "s") v = `<span class="pastille p${d.s}"></span>${d.s}`;
-      return `<td class="${c[3] ? "num" : ""}${c[0] === "n" ? " nom" : ""}">${v == null ? "" : (c[3] && c[0] !== "pk" && c[0] !== "am" ? fmt(v) : v)}</td>`; }).join("") + "</tr>").join("") + "</tbody>";
-  sel("pagination").innerHTML = `<button class="lien" ${page ? "" : "disabled"} id="prec">← Précédent</button><span>Page ${page + 1} sur ${nP}</span><button class="lien" ${page < nP - 1 ? "" : "disabled"} id="suiv">Suivant →</button>`;
-  sel("prec").onclick = () => { page--; dessinerListe(L); }; sel("suiv").onclick = () => { page++; dessinerListe(L); };
-  sel("tableau").querySelectorAll("th").forEach(th => th.onclick = () => { tri = {k: th.dataset.k, dir: tri.k === th.dataset.k ? -tri.dir : -1}; dessinerListe(L); });
-  sel("tableau").querySelectorAll("tr.ligne").forEach(tr => tr.onclick = () => ouvrirFiche(tr.dataset.cle));
-  sel("note-liste").innerHTML = N_DONNEES + N_MASQUE;
-}
-
-/* ---------- Fiche ---------- */
 function facteur(k, e) {
   const v = VARS[k], x = e[k]; if (x == null) return "";
   return `<div class="fct" title="${esc(v.def)}"><div class="lib">${v.lab}<span>${x > 0 ? "+" + x : x}</span></div>
@@ -564,22 +531,28 @@ function facteur(k, e) {
 function ouvrirFiche(cle) {
   const d = parCle[cle]; if (!d) return;
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
-  let h = `<h2>${nomAff(d)}</h2><div class="sous">${d.s === "F" ? "Fille" : "Garçon"}${d.r ? `, rang ${d.r} en ${DER}` : ""}; ${fmt(d.t)} enfants depuis 1980; ${d.tr}</div>
-    <button class="lien" id="ajout-comp">Comparer →</button><div id="courbe"></div>
-    <dl class="rang"><dt>Pointe</dt><dd>${d.pk || "n.d."}</dd><dt>Âge médian</dt><dd>${d.am ? (ANNEE_REF - d.am) + " ans (personnes nées depuis 1980)" : "n.d."}</dd><dt>Part de filles</dt><dd>${d.pf == null ? "n.d." : Math.round(d.pf * 100) + " %"}</dd>`;
+  const signe = x => x > 0 ? "+" + x : x;
+  // Quelques repères visibles d'emblée; le reste se déroule au besoin.
+  let h = `<div id="courbe"></div><div class="reperes">
+    ${e ? `<span><i>origine</i> ${esc(e.origine_categorie)}</span>` : ""}
+    ${e && e.signification ? `<span><i>sens</i> ${esc(e.signification)}</span>` : ""}
+    <span><i>pointe</i> ${d.pk || "n.d."}</span>
+    ${d.am ? `<span><i>âge médian</i> ${ANNEE_REF - d.am} ans</span>` : ""}
+    ${e ? `<span><i>tradition québécoise</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
+    <details><summary>Prononciation, sonorité, ailleurs dans le monde…</summary><div class="grille"><div>
+    <dl class="rang"><dt>Part de filles</dt><dd>${d.pf == null ? "n.d." : Math.round(d.pf * 100) + " %"}</dd>`;
   if (e) {
-    h += `<dt>Origine</dt><dd>${esc(e.origine_categorie)} (${esc(e.origine_detail)})</dd><dt>Sens</dt><dd>${esc(e.signification) || "n.d."}</dd>
+    h += `<dt>Origine</dt><dd>${esc(e.origine_detail)}</dd>
       <dt>Se prononce</dt><dd>/${esc(e.api_fr)}/ en français<br>/${esc(e.api_en)}/ par un anglophone</dd>
-      <dt>Syllabes</dt><dd>${esc(e.syllabes_fr)}</dd><dt>Diminutifs</dt><dd>${esc(e.diminutifs) || "aucun"}</dd></dl>
-      <div class="facteurs"><h3>Facteurs (IA, confiance ${esc(e.confiance)})</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0">${esc(e.moquerie_detail)}</p>` : ""}</div>`;
-  } else h += `<dt>Facteurs IA</dt><dd>pas encore enrichi</dd></dl>`;
+      <dt>Syllabes</dt><dd>${esc(e.syllabes_fr)}</dd><dt>Diminutifs</dt><dd>${esc(e.diminutifs) || "aucun"}</dd></dl>`;
+  } else h += `</dl>`;
   const autresSon = d.fam ? d.fam.filter(x => x !== d) : [];
   const rangs = [["Québec", d.r, d.d, DER], ["France", d.frr, d.frn, DONNEES.meta.annee_fr], ["Ontario", d.onr, d.onn, DONNEES.meta.annee_on], ["États-Unis", d.usr, d.usn, DONNEES.meta.annee_us]];
-  h += `<div class="facteurs"><h3>Ici et ailleurs</h3><dl class="rang">${rangs.map(([l, r, n, a]) => `<dt>${l} ${a}</dt><dd>${r ? `rang ${fmt(r)} (${fmt(n)} naissances)` : "absent ou trop rare"}</dd>`).join("")}</dl>
-    ${autresSon.length ? `<p class="sous" style="margin:0">Même prononciation : ${autresSon.map(x => `${nomAff(x)} (${fmt(x.c)})`).join(", ")}; ${fmt(d.son)} naissances pour ce son en ${PER}.</p>` : ""}</div>`;
-  h += `<div class="note">${N_MASQUE} France : seuls les prénoms donnés au moins 3 fois une année sont publiés; Ontario et États-Unis : au moins 5 fois.</div>`;
-  sel("fiche").innerHTML = h;
-  sel("ajout-comp").onclick = () => ajouterComparaison(cle);
+  h += `<div class="facteurs"><h3>Ici et ailleurs</h3><dl class="rang">${rangs.map(([l, r, n, a]) => `<dt>${l} ${a}</dt><dd>${r ? `rang ${fmt(r)} (${fmt(n)})` : "absent ou rare"}</dd>`).join("")}</dl>
+    ${autresSon.length ? `<p class="sous" style="margin:0;font-size:14px">Même prononciation : ${autresSon.map(x => `${nomAff(x)} (${fmt(x.t)})`).join(", ")} (naissances depuis 1980).</p>` : ""}</div></div>`;
+  h += e ? `<div class="facteurs"><h3>Facteurs estimés par IA (confiance ${esc(e.confiance)})</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0;font-size:13px">${esc(e.moquerie_detail)}</p>` : ""}</div>` : "<div></div>";
+  h += `</div><div class="note">${N_MASQUE}</div></details>`;
+  sel("q-fiche").innerHTML = h;
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
   const series = [];
   [d, autre].filter(x => x && x.t > 0).sort((a, b) => a.s < b.s ? -1 : 1).forEach(x => {
@@ -591,26 +564,9 @@ function ouvrirFiche(cle) {
     if (im.length) series.push({type: "scatter", mode: "markers", name: "1 à 4 (masqué)", showlegend: false, hoverinfo: "skip",
       x: im.map(i => AN[i]), y: im.map(() => MID), marker: {symbol: "circle-open", size: 6, color: coul, line: {width: 1}}});
   });
-  Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 38}, showlegend: series.filter(t => t.mode === "lines").length > 1,
+  Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
     hovermode: "x unified", hoverlabel: bulle()}, fond), {displayModeBar: false, responsive: true});
-}
-
-/* ---------- Comparaison ---------- */
-let comp = [];
-function ajouterComparaison(cle) { if (!comp.includes(cle) && comp.length < 5) comp.push(cle); montrer("v-comparer"); }
-function dessinerComparaison() {
-  const pal = ["--s1", "--s2", "--s3", "--s4", "--s5"].map(css), tirets = ["solid", "solid", "solid", "solid", "solid"], part = sel("cmesure").value === "part";
-  sel("comparaison-liste").innerHTML = comp.map((c, i) => `<span class="puce"><span class="pastille" style="background:${pal[i]};${tirets[i] !== "solid" ? "opacity:.45" : ""}"></span>${nomAff(parCle[c])} (${parCle[c].s})<button data-i="${i}" aria-label="Retirer">×</button></span>`).join("")
-    || `<span class="def">Aucun prénom pour l'instant.</span>`;
-  sel("comparaison-liste").querySelectorAll("button").forEach(b => b.onclick = () => { comp.splice(+b.dataset.i, 1); dessinerComparaison(); });
-  const tr = comp.map((c, i) => { const d = parCle[c]; return {type: "scatter", mode: "lines", name: nomAff(d) + " (" + d.s + ")", x: AN,
-    y: d.y.map((v, j) => { const w = v == null ? 2.5 : v; return part ? +(1000 * w / totSexe[d.s][j]).toFixed(2) : w; }), text: d.y.map(v => v == null ? " (1 à 4, masqué)" : ""), hovertemplate: "%{y}%{text}", line: {color: pal[i], width: 1.75, dash: tirets[i]}}; });
-  Plotly.react("comparaison", tr, Object.assign({margin: {t: 10, r: 10, b: 52, l: 70},
-    xaxis: Object.assign(axeBase(), {title: {text: "Année", standoff: 14, font: {color: css("--encre"), size: 13}}}),
-    yaxis: Object.assign(axeBase(), {rangemode: "tozero", title: {text: part ? "Pour mille naissances du même sexe" : "Naissances", standoff: 16, font: {color: css("--encre"), size: 13}}}),
-    legend: {orientation: "h", y: 1.1, font: {color: css("--encre")}}, hovermode: "x unified", hoverlabel: bulle()}, fond), {displaylogo: false, responsive: true});
-  sel("note-comp").innerHTML = N_DONNEES + N_MASQUE + (part ? " La part pour mille est calculée sur les prénoms retenus dans ce site, pas sur toutes les naissances." : "");
 }
 
 /* ---------- À propos ---------- */
@@ -690,36 +646,38 @@ if (FAITS.length) {
 }
 
 /* ---------- Orchestration ---------- */
-function montrer(id) {
-  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === id));
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("actif", b.dataset.vue === id));
+// Choisir un prénom (clic dans le nuage ou le palmarès) : il devient la recherche, et l'encadré bleu le présente.
+function choisir(cle, remonter) {
+  const d = parCle[cle]; if (!d) return;
+  if (!sel("sexe").value || sel("sexe").value === d.s) sel("q").value = nomAff(d);
+  else { sel("sexe").value = ""; sel("q").value = nomAff(d); }
   rafraichir();
+  if (remonter) document.querySelector(".cherche").scrollIntoView({behavior: "smooth", block: "start"});
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => montrer(b.dataset.vue));
 function rafraichir() {
-  const v = document.querySelector(".vue.active").id, L = filtrer(v === "v-liste");
+  const L = filtrer();
   sel("compte").textContent = fmt(L.length) + (L.length > 1 ? " prénoms" : " prénom");
   resumeRecherche();
   const V = vedettes(), cleV = V.length ? V[0].n + "|" + V[0].s : "";
-  if (cleV && cleV !== derniereVedette) ouvrirFiche(cleV);
+  if (!cleV) sel("q-fiche").innerHTML = "";
+  else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
-  if (v === "v-nuage") dessinerNuage(L);
-  if (v === "v-liste") dessinerListe(L);
-  if (v === "v-comparer") dessinerComparaison();
-  setTimeout(() => document.querySelectorAll(".vue.active .js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
+  dessinerNuage(L);
+  setTimeout(() => document.querySelectorAll(".js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
 }
-sel("q").addEventListener("input", () => { page = 0; rafraichir(); });
-sel("q").addEventListener("keydown", e => { if (e.key === "Enter" && vedettes().length) sel("fiche").scrollIntoView({behavior: "smooth", block: "start"}); });
+sel("q").addEventListener("input", rafraichir);
 ["pa", "pb"].forEach(id => { const el = sel(id); el.min = AN[0]; el.max = DER; el.step = 1; el.value = id === "pa" ? DER - 4 : DER;
   el.addEventListener("input", () => lirePeriode(id)); });
 lirePeriode();
 document.querySelectorAll("#filtres input, #filtres select, .controles select, .controles input").forEach(el =>
-  el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", () => { page = 0; rafraichir(); }));
+  el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", rafraichir));
 sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=text], #filtres input[type=number]").forEach(i => i.value = ""); sel("pa").value = DER - 4; sel("pb").value = DER;
   document.querySelectorAll("#filtres select").forEach(s => s.value = ""); rafraichir(); };
 rafraichir();
-sel("nuage").on("plotly_click", ev => ouvrirFiche(ev.points[0].customdata));
-{ const top = [...P].sort((a, b) => b.c - a.c)[0]; ouvrirFiche(top.n + "|" + top.s); }
+sel("nuage").on("plotly_click", ev => choisir(ev.points[0].customdata, true));
+sel("ouvrir-apropos").onclick = () => sel("apropos").showModal();
+sel("fermer-apropos").onclick = () => sel("apropos").close();
+sel("apropos").addEventListener("click", e => { if (e.target === sel("apropos")) sel("apropos").close(); });
 }
 </script>
 </body>
