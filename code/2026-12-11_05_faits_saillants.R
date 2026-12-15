@@ -267,7 +267,7 @@ if (length(f_ia) > 0) {
       sprintf("Les prénoms d'origine hébraïque (Noah, Gabriel, Élie...) restent les plus donnés, mais ils reculent : %s des bébés en %d, %s en %d. Les prénoms d'origine arabe, persane ou turque sont passés de %s à %s, et les créations modernes de %s à %s.",
               pct(po("Hébraïque", B0)), B0, pct(po("Hébraïque", A1)), A1, pct(po("Arabe, persane ou turque", B0)), pct(po("Arabe, persane ou turque", A1)),
               pct(po("Création moderne", B0)), pct(po("Création moderne", A1))),
-      g_or, "Origine estimée par IA, pondérée par les naissances (prénoms simples).")
+      g_or, "Origine estimée par IA, pondérée par les naissances (prénoms simples et composés).")
 
     # Sens : thèmes repérés par mots-clés dans la signification fournie par l'IA
     theme <- function(x) case_when(

@@ -335,7 +335,7 @@
         }
       ]
     },
-    "note": "Origine estimée par IA, pondérée par les naissances (prénoms simples)."
+    "note": "Origine estimée par IA, pondérée par les naissances (prénoms simples et composés)."
   },
   {
     "id": "sens_ia",
