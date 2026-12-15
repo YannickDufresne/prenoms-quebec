@@ -45,6 +45,17 @@ E <- read_csv(fichier_ia, col_types = cols(.default = "c")) %>%
     origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
 cat("Enrichissement :", fichier_ia, "(", nrow(E), "prénoms )\n")
 
+# Traduction anglaise du texte de l'IA (script 06), si disponible : version anglaise du site.
+# Un prénom sans traduction garde son texte français.
+f_trad <- sort(list.files("donnees", pattern = "_prenoms_traduits\\.csv$", full.names = TRUE), decreasing = TRUE)
+if (length(f_trad) > 0) {
+  TR <- read_csv(f_trad[1], col_types = cols(.default = "c")) %>%
+    mutate(across(everything(), ~ gsub("\uFFFD", "", .x, fixed = TRUE))) %>%
+    select(prenom, any_of(c("origine_detail_en", "signification_en", "moquerie_detail_en")))
+  E <- left_join(E, TR, by = "prenom")
+  cat("Traduction :", f_trad[1], "(", sum(E$prenom %in% TR$prenom), "prénoms )\n")
+}
+
 annees <- 1980:max(L$annee)
 
 # Séries annuelles : null = « <5 » (masqué par Retraite Québec)
@@ -85,6 +96,7 @@ FAITS <- if (length(f_faits) > 0) fromJSON(f_faits[1], simplifyVector = FALSE) e
 donnees <- list(
   meta = list(annees = annees,
               source = "Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0, mise à jour du 4 novembre 2026",
+              source_en = "Retraite Québec, Banque de prénoms (Girls, Boys), Données Québec, CC-BY 4.0, updated November 4, 2026",
               enrichissement = unique(E$source)[1],
               n_enrichis = length(E_liste),
               annee_fr = if ("fr_annee" %in% names(AIL)) max(AIL$fr_annee, na.rm = TRUE) else NA,

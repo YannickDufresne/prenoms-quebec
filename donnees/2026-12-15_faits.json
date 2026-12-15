@@ -5,6 +5,7 @@
     "graphique": {
       "type": "tableau",
       "colonnes": ["Année", "Filles", "Garçons"],
+      "colonnes_en": ["Year", "Girls", "Boys"],
       "lignes": [
         [
           1980,
@@ -38,7 +39,9 @@
         ]
       ]
     },
-    "note": "Prénom le plus donné de l'année, par sexe; naissances entre parenthèses."
+    "note": "Prénom le plus donné de l'année, par sexe; naissances entre parenthèses.",
+    "texte_en": "Quebec's no. 1 names have changed a lot: Julie and Éric in 1980, Emma and Noah in 2025. They are also far less dominant: Julie was given to 2135 girls in 1980, Emma to 485 in 2025.",
+    "note_en": "Most popular name of the year, by sex; births in parentheses."
   },
   {
     "id": "concentration",
@@ -51,16 +54,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [33.6, 31.4, 30, 28.2, 26.2, 24.8, 23.3, 24.5, 24.7, 25.3, 24.8, 22.1, 21, 20.6, 19.2, 18, 17.9, 16.9, 16.3, 15.6, 14.8, 14.3, 13.2, 11.8, 12.1, 11.6, 11.2, 11, 10.4, 10.3, 10.6, 11.3, 11.7, 12.6, 13.4, 13.3, 13.8, 14.3, 14.2, 14.6, 14.7, 14.7, 14.6, 14.7, 14.8, 14.4]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [28.5, 28.6, 27.6, 27.2, 27.8, 28.4, 28.9, 28.9, 28.7, 28.5, 28.3, 27.5, 26.7, 26.4, 25.6, 25.3, 25.9, 25, 24.8, 24.7, 23.9, 23.2, 22.2, 21.4, 20.6, 19.6, 19.3, 19.5, 19.6, 19.4, 18.9, 19.3, 18.9, 18, 17.2, 16.7, 16.7, 16.2, 16.5, 16.4, 16.6, 16.7, 16.5, 16.7, 16.2, 16.2]
         }
       ]
     },
-    "note": "Part des naissances portant l'un des 10 prénoms les plus donnés de l'année."
+    "note": "Part des naissances portant l'un des 10 prénoms les plus donnés de l'année.",
+    "texte_en": "In 1980, the most popular name, Julie, was given to 2135 girls, and Éric to 1634 boys. In 2025, the no. 1, Emma, was given to only 485 girls. The 10 most popular names covered 34% of girls in 1980, compared with 14% today: parents choose far more varied names.",
+    "note_en": "Share of births with one of the year's 10 most popular names."
   },
   {
     "id": "regnes",
@@ -72,7 +79,9 @@
       "sexes": ["M", "F", "F", "M", "F"],
       "avant": null
     },
-    "note": "Nombre d'années au premier rang, de 1980 à aujourd'hui."
+    "note": "Nombre d'années au premier rang, de 1980 à aujourd'hui.",
+    "texte_en": "William was the most popular boy's name for 13 years between 2002 and 2018, a record since 1980. For girls, Emma held first place 11 times since 2011.",
+    "note_en": "Number of years at no. 1, from 1980 to today."
   },
   {
     "id": "composes",
@@ -85,16 +94,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [8.8, 9.3, 10.2, 10.1, 10.3, null, 10.8, 10.3, 9.7, 10.2, 9.3, null, 8.4, 7.7, 7.1, 6.8, 6.2, 5.6, 5.8, 5.6, 5.1, 5.3, 5.3, 5.1, 4.8, 4.5, 4.4, 4.3, 4.2, 4.4, 3.8, 3.8, 3.2, 3, 2.8, 2.5, 2.5, 2.5, 2, 2, 1.9, 2, 1.9, 1.6, 1.5, 1.3]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [9, 9.3, 9.5, 9.9, 9.4, 10.2, 10.7, 10.4, 9.7, 9.5, 10.2, 10.1, 9.3, 8.5, 7.4, 6.9, 6, 5.5, 5.6, 5.1, 4.4, 4.2, 4.2, 3.6, 3.3, 3.1, 3.1, 2.9, 2.7, 2.7, 2.5, 2.1, 2, 1.8, 1.6, 1.4, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.7, 0.7, 0.7, 0.6]
         }
       ]
     },
-    "note": "Part des naissances avec un prénom à trait d'union ou à deux mots."
+    "note": "Part des naissances avec un prénom à trait d'union ou à deux mots.",
+    "texte_en": "Compound names have almost disappeared: about 9% of babies had one in 1980, compared with 1.3% of girls and 0.6% of boys in 2025. \"Marie-something\" names alone accounted for 7% of girls in 1980.",
+    "note_en": "Share of births with a hyphenated or two-word name."
   },
   {
     "id": "finale_a",
@@ -107,11 +120,14 @@
         {
           "nom": "Finale en a",
           "sexe": "F",
+          "nom_en": "Ending in a",
           "y": [15.4, 16.4, 18, 18.7, 20.4, 21.7, 23.4, 26.7, 28.6, 30.1, 29.9, 29, 29, 28.8, 29.2, 28.7, 28.6, 29, 28.1, 28, 28.5, 28.4, 29.3, 30.3, 31.7, 33, 33.3, 34, 34.6, 35, 35.7, 35.7, 36.3, 37.2, 37.2, 37.8, 37.9, 38.8, 39.2, 38.8, 39.2, 39.5, 40, 40.5, 41.4, 41.5]
         }
       ]
     },
-    "note": "Prénoms simples de filles terminés par la lettre a."
+    "note": "Prénoms simples de filles terminés par la lettre a.",
+    "texte_en": "The final \"a\" has taken over girls' names: 41% of girls had one in 2025 (like Olivia or Emma), compared with 15% in 1980. Endings in \"ie\", like Mélanie or Stéphanie, went from 27% to 12%.",
+    "note_en": "Single girls' names ending in the letter a."
   },
   {
     "id": "longueur",
@@ -124,16 +140,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [6.67, 6.69, 6.7, 6.75, 6.74, 6.77, 6.77, 6.82, 6.83, 6.86, 6.86, 6.81, 6.81, 6.79, 6.73, 6.7, 6.67, 6.62, 6.54, 6.5, 6.45, 6.4, 6.3, 6.22, 6.15, 6.11, 6.08, 6.08, 6.08, 6.03, 5.99, 5.95, 5.92, 5.89, 5.85, 5.84, 5.82, 5.81, 5.78, 5.8, 5.76, 5.75, 5.76, 5.74, 5.77, 5.74]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [6.33, 6.35, 6.38, 6.37, 6.37, 6.39, 6.41, 6.43, 6.44, 6.42, 6.47, 6.44, 6.45, 6.45, 6.44, 6.41, 6.41, 6.36, 6.35, 6.34, 6.29, 6.26, 6.21, 6.17, 6.12, 6.06, 6.04, 6, 5.97, 5.92, 5.88, 5.83, 5.8, 5.76, 5.72, 5.7, 5.66, 5.61, 5.61, 5.59, 5.55, 5.54, 5.52, 5.52, 5.5, 5.49]
         }
       ]
     },
-    "note": "Nombre moyen de lettres, pondéré par les naissances (prénoms simples)."
+    "note": "Nombre moyen de lettres, pondéré par les naissances (prénoms simples).",
+    "texte_en": "Names are getting shorter: 5.7 letters on average for girls in 2025, compared with 6.7 in 1980. For boys, from 6.3 to 5.5 letters.",
+    "note_en": "Average number of letters, weighted by births (single names)."
   },
   {
     "id": "sons_durs",
@@ -146,16 +166,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [24.6, 23.5, 23, 24.4, 24, 24.9, 24.2, 25.2, 26, 26.1, 28.3, 29.4, 29.8, 30.4, 29.5, 28.1, 27.2, 26, 24.4, 22.7, 21.5, 20.5, 18.9, 17.6, 17.5, 16.9, 16.1, 16.3, 15.5, 15.6, 14.9, 14.3, 13.2, 13, 13.3, 12.5, 11.7, 11.4, 11.3, 10.8, 11, 10, 9.5, 9, 9.3, 8.3]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [30.3, 29.8, 29.2, 29.3, 29.3, 30.1, 30.1, 30.1, 30.7, 31.9, 31, 31.2, 31, 31.1, 30.9, 29.6, 28.4, 27.4, 27.1, 26.4, 26, 25.5, 25.4, 24.6, 25.6, 25.7, 25.9, 26.1, 26.9, 27.1, 27.4, 26.8, 26, 25.4, 25.1, 23.8, 23.4, 22.6, 22.6, 21.7, 21.7, 21.1, 20.4, 19.8, 19.1, 17.9]
         }
       ]
     },
-    "note": "Approximation par l'orthographe (k, q, x, c dur). Voir aussi la sonorité estimée par IA."
+    "note": "Approximation par l'orthographe (k, q, x, c dur). Voir aussi la sonorité estimée par IA.",
+    "texte_en": "Contrary to what one might think, hard sounds like \"k\" are declining among girls: 25% of them had a name with this sound in 1980, compared with 8% in 2025. For boys, the drop is smaller (30% to 18%).",
+    "note_en": "Approximated from spelling (k, q, x, hard c). See also the AI-estimated sound."
   },
   {
     "id": "quebec_france",
@@ -168,16 +192,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [53.8, 53, 52.6, 51.2, 50.2, 49.8, 51, 49.2, 46.3, 44.9, 43.5, 40.8, 39.9, 39.3, 37.3, 35.5, 35.5, 33.9, 31.2, 31.4, 32, 31.4, 32.3, 29.5, 30.5, 30.1, 30.4, 30.6, 30.1, 30.1, 31, 31.4, 31.7, 34.4, 36.9, 35.7, 37.5, 37.2, 36.5, 38.8, 38.4, 39.5, 39.7, 39.5, 39.9, 40.3]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [63.1, 64.9, 64.8, 65.4, 65.3, 65.9, 64.1, 63.6, 63.1, 63, 63.9, 64.7, 61.6, 61.2, 60.8, 59.6, 59, 57.9, 55.1, 54.6, 53.5, 49.9, 48.9, 48.7, 47.6, 45.5, 46.1, 44.6, 42.3, 40, 38.4, 38.3, 38.2, 37.5, 37.2, 37.2, 37.9, 39.7, 38.7, 38.8, 37.6, 36, 35, 36.1, 36.6, 36.6]
         }
       ]
     },
-    "note": "Part des bébés du Québec dont le prénom figure parmi les 100 plus donnés en France la même année (INSEE)."
+    "note": "Part des bébés du Québec dont le prénom figure parmi les 100 plus donnés en France la même année (INSEE).",
+    "texte_en": "Quebec names are not becoming more like those in France, quite the opposite: in 1980, 58% of Quebec babies had a name from that year's French top 100, compared with 38% in 2025.",
+    "note_en": "Share of Quebec babies whose name is among the 100 most given in France the same year (INSEE)."
   },
   {
     "id": "montees",
@@ -189,7 +217,9 @@
       "sexes": ["M", "M", "F", "F", "F"],
       "avant": [7, 6, 16, 10, 9]
     },
-    "note": "Naissances en 2025 (et en 2015, entre parenthèses), parmi les prénoms donnés au moins 60 fois en 2025."
+    "note": "Naissances en 2025 (et en 2015, entre parenthèses), parmi les prénoms donnés au moins 60 fois en 2025.",
+    "texte_en": "Some names have soared in ten years: Zayn went from 7 births in 2015 to 108 in 2025, and Arlo from 6 to 67.",
+    "note_en": "Births in 2025 (and in 2015, in parentheses), among names given at least 60 times in 2025."
   },
   {
     "id": "vedettes_1990",
@@ -201,7 +231,9 @@
       "sexes": ["M", "M", "F", "M", "F", "F"],
       "avant": null
     },
-    "note": "Naissances en 1990. Les années à moins de 5 naissances sont masquées par Retraite Québec."
+    "note": "Naissances en 1990. Les années à moins de 5 naissances sont masquées par Retraite Québec.",
+    "texte_en": "In 1990, Stéphanie was the most popular girl's name (1551 births) and Maxime the most popular boy's name (2088). In 2025: fewer than 5 babies for Stéphanie, and 28 babies for Maxime.",
+    "note_en": "Births in 1990. Years with fewer than 5 births are masked by Retraite Québec."
   },
   {
     "id": "epicenes",
@@ -213,7 +245,9 @@
       "sexes": ["X", "X", "X", "X", "X"],
       "avant": null
     },
-    "note": "Naissances en 2025 (filles et garçons). Épicène : entre 20 % et 80 % de filles parmi les porteurs depuis 1980."
+    "note": "Naissances en 2025 (filles et garçons). Épicène : entre 20 % et 80 % de filles parmi les porteurs depuis 1980.",
+    "texte_en": "Lou is the most popular gender-neutral name in 2025: 48% of those given it since 1980 are girls. Next come Éden and Jamie.",
+    "note_en": "Births in 2025 (girls and boys). Gender-neutral: 20% to 80% girls among those given the name since 1980."
   },
   {
     "id": "indemodable",
@@ -226,16 +260,20 @@
         {
           "nom": "Julie",
           "sexe": "F",
+          "nom_en": "Julie",
           "y": [2135, 1875, 1686, 1392, 1245, 1122, 934, 779, 627, 585, 526, 494, 433, 376, 316, 241, 174, 140, 122, 116, 56, 51, 52, 46, 36, 31, 29, 32, 21, 18, 21, 12, 16, 16, 12, 21, 12, 12, 6, 9, 9, 10, 10, 10, 7, 5]
         },
         {
           "nom": "Charles",
           "sexe": "M",
+          "nom_en": "Charles",
           "y": [319, 316, 340, 321, 312, 294, 283, 264, 318, 388, 390, 416, 426, 410, 388, 381, 336, 370, 355, 360, 372, 335, 271, 285, 300, 287, 312, 364, 352, 382, 362, 381, 398, 406, 412, 436, 388, 391, 395, 420, 375, 412, 413, 370, 349, 329]
         }
       ]
     },
-    "note": "Naissances par année, 1980-2025. Prénoms donnés en moyenne au moins 100 fois par année; stabilité mesurée par le coefficient de variation."
+    "note": "Naissances par année, 1980-2025. Prénoms donnés en moyenne au moins 100 fois par année; stabilité mesurée par le coefficient de variation.",
+    "texte_en": "Charles, the timeless one: of all common names, its popularity has moved the least since 1980. Between 264 and 436 babies every year, always between 12th and 39th place, while Julie went from 2135 births to almost none.",
+    "note_en": "Births per year, 1980-2025. Names given at least 100 times a year on average; stability measured by the coefficient of variation."
   },
   {
     "id": "prenoms_parents",
@@ -247,7 +285,9 @@
       "sexes": ["M", "F", "F", "M", "F", "M"],
       "avant": null
     },
-    "note": "Naissances en 2025. Âge médian : âge aujourd'hui de la moitié des personnes nées depuis 1980 qui portent ce prénom."
+    "note": "Naissances en 2025. Âge médian : âge aujourd'hui de la moitié des personnes nées depuis 1980 qui portent ce prénom.",
+    "texte_en": "Some babies born in 2025 have their parents' generation's names: Éric, Isabelle, Lyne, Marc, Édith and Benoît have a median age of about 40 in Quebec, yet each was still given at least 10 times in 2025.",
+    "note_en": "Births in 2025. Median age: today's age of half the people born since 1980 who have this name."
   },
   {
     "id": "sonorite_ia",
@@ -260,16 +300,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [-1.59, -1.61, -1.58, -1.49, -1.45, -1.25, -1.28, -1.16, -1.1, -1.2, -1, -0.84, -0.71, -0.68, -0.78, -0.77, -0.83, -0.86, -0.89, -1.04, -1.14, -1.31, -1.53, -1.69, -1.86, -1.97, -2.08, -2.14, -2.27, -2.34, -2.52, -2.58, -2.68, -2.74, -2.72, -2.76, -2.78, -2.84, -2.89, -2.92, -2.93, -3.06, -3.07, -3.13, -3.09, -3.28]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [1.82, 1.72, 1.66, 1.65, 1.69, 1.66, 1.6, 1.6, 1.52, 1.52, 1.48, 1.49, 1.49, 1.51, 1.51, 1.42, 1.32, 1.24, 1.22, 1.16, 1.19, 1.15, 1.07, 0.96, 0.93, 0.9, 0.91, 0.87, 0.91, 0.83, 0.86, 0.82, 0.7, 0.63, 0.62, 0.57, 0.56, 0.51, 0.48, 0.41, 0.38, 0.41, 0.35, 0.31, 0.25, 0.2]
         }
       ]
     },
-    "note": "Moyenne pondérée par les naissances, 1980-2025; jugements d'un modèle de langue."
+    "note": "Moyenne pondérée par les naissances, 1980-2025; jugements d'un modèle de langue.",
+    "texte_en": "Girls' names sound softer and softer: on the AI-estimated sound scale (from -10, very soft, to +10, very hard), their average went from -1.6 in 1980 to -3.3 in 2025. Boys' names stay neutral (1.8 to 0.2): the gap between the two is widening.",
+    "note_en": "Average weighted by births, 1980-2025; judgments of a language model."
   },
   {
     "id": "quebecitude_ia",
@@ -282,16 +326,20 @@
         {
           "nom": "Filles",
           "sexe": "F",
+          "nom_en": "Girls",
           "y": [6.49, 6.39, 6.15, 6.01, 5.84, 5.61, 5.46, 5.29, 5.1, 5.03, 4.96, 4.76, 4.7, 4.61, 4.41, 4.33, 4.22, 4.05, 3.94, 3.81, 3.58, 3.46, 3.27, 2.99, 2.85, 2.64, 2.57, 2.43, 2.29, 2.19, 2.04, 2.02, 1.92, 1.86, 1.87, 1.82, 1.72, 1.73, 1.58, 1.59, 1.47, 1.52, 1.49, 1.38, 1.38, 1.39]
         },
         {
           "nom": "Garçons",
           "sexe": "M",
+          "nom_en": "Boys",
           "y": [6.5, 6.39, 6.27, 6.17, 6.06, 5.85, 5.68, 5.58, 5.55, 5.48, 5.52, 5.42, 5.3, 5.22, 4.91, 4.79, 4.7, 4.47, 4.33, 4.18, 3.81, 3.7, 3.44, 3.34, 3.23, 2.99, 2.9, 2.67, 2.51, 2.31, 2.12, 1.87, 1.79, 1.5, 1.33, 1.21, 1.04, 0.83, 0.81, 0.76, 0.7, 0.78, 0.75, 0.67, 0.64, 0.65]
         }
       ]
     },
-    "note": "Moyenne pondérée par les naissances, 1980-2025; jugements d'un modèle de langue."
+    "note": "Moyenne pondérée par les naissances, 1980-2025; jugements d'un modèle de langue.",
+    "texte_en": "Traditional Quebec names are declining: on an AI-estimated Quebec tradition scale (from -10 to +10), the average went from 6.5 in 1980 to 1.4 in 2025 for girls, and from 6.5 to 0.6 for boys.",
+    "note_en": "Average weighted by births, 1980-2025; judgments of a language model."
   },
   {
     "id": "traditionnels_ia",
@@ -303,7 +351,9 @@
       "sexes": ["s4", "s4", "s4", "s4", "s3", "s3", "s3"],
       "avant": null
     },
-    "note": "Naissances en 2025. En vert : tradition québécoise de +9 ou +10; en jaune : -7 ou moins (estimations par IA)."
+    "note": "Naissances en 2025. En vert : tradition québécoise de +9 ou +10; en jaune : -7 ou moins (estimations par IA).",
+    "texte_en": "Traditional names are not done yet: among names given at least 100 times in 2025, Louis, Charles, Jeanne and Marguerite are judged among the most traditional in Quebec, while Jayden, Jackson and Zayn are among the least traditional.",
+    "note_en": "Births in 2025. Green: Quebec tradition of +9 or +10; yellow: -7 or less (AI estimates)."
   },
   {
     "id": "origines_ia",
@@ -315,27 +365,33 @@
       "series": [
         {
           "nom": "Hébraïque",
+          "nom_en": "Hebrew",
           "sexe": "s1",
           "y": [20.6, 21.8, 22.2, 22.6, 22.9, 22.9, 23.8, 24.3, 24.2, 24.1, 23.9, 24.3, 23.9, 23.7, 24.5, 24.8, 25.1, 25.4, 25.8, 25.6, 26.5, 27, 26.7, 26.6, 26.6, 26, 25.9, 25.2, 24.9, 24.5, 24.9, 24.5, 24.6, 24, 23.5, 23.1, 23.1, 21.9, 21.9, 21.7, 21.1, 20.8, 20.1, 19.7, 19.6, 19.2]
         },
         {
           "nom": "Arabe, persane ou turque",
+          "nom_en": "Arabic, Persian or Turkish",
           "sexe": "s2",
           "y": [0.5, 0.5, 0.6, 0.6, 0.7, 0.7, 1, 1, 1, 1.1, 1.1, 1.3, 1.5, 1.7, 2.1, 2.2, 2.4, 2.9, 2.9, 3.2, 3.7, 4, 4.1, 4.7, 5, 5.4, 5.8, 6.4, 6.7, 6.8, 7.2, 7.3, 7.6, 7.4, 7.4, 7.3, 7.2, 6.9, 6.7, 6.4, 6.2, 5.6, 5.9, 6.5, 6.7, 7.7]
         },
         {
           "nom": "Création moderne",
+          "nom_en": "Modern creation",
           "sexe": "s3",
           "y": [0.8, 1, 1.2, 1.2, 1.6, 2.1, 2.1, 2.5, 2.5, 3.3, 3.7, 3.2, 3.1, 2.9, 2.8, 2.7, 2.7, 2.4, 2.4, 2.5, 2.5, 2.6, 2.7, 3, 3, 3.5, 3.7, 4, 4.6, 4.7, 5.2, 5.3, 5.2, 5.4, 5.5, 5.4, 5.7, 5.9, 6, 6, 6.2, 6.1, 5.8, 5.7, 5.5, 5.1]
         },
         {
           "nom": "Française",
+          "nom_en": "French",
           "sexe": "s4",
           "y": [14.9, 13.9, 12.9, 12.6, 11.5, 11, 10.4, 9.6, 9.1, 9, 9, 8.7, 8.3, 7.9, 7.4, 7.2, 7.3, 7.2, 7.3, 7.3, 7.4, 7.5, 7.6, 7.4, 7.6, 7.4, 7.5, 7.4, 7.2, 7.2, 7.1, 7, 6.9, 6.4, 6.1, 5.8, 5.6, 5.8, 5.5, 5.5, 5.2, 5.4, 5.4, 5.3, 5.2, 5.6]
         }
       ]
     },
-    "note": "Origine estimée par IA, pondérée par les naissances (prénoms simples et composés)."
+    "note": "Origine estimée par IA, pondérée par les naissances (prénoms simples et composés).",
+    "texte_en": "Names of Hebrew origin (Noah, Gabriel, Élie...) remain the most common, but they are declining: 21% of babies in 1980, 19% in 2025. Names of Arabic, Persian or Turkish origin went from 1% to 8%, and modern creations from 1% to 5%.",
+    "note_en": "Origin estimated by AI, weighted by births (single and compound names)."
   },
   {
     "id": "sens_ia",
@@ -347,22 +403,27 @@
       "series": [
         {
           "nom": "Religieux",
+          "nom_en": "Religious",
           "sexe": "s1",
           "y": [23.3, 23.9, 23.5, 23.2, 23.4, 23.1, 23.5, 23.1, 22.6, 21.8, 21.8, 21.8, 21.7, 21.2, 21.1, 21.2, 21.3, 20.7, 21.4, 21, 21.4, 21.6, 21.1, 20.9, 20.6, 20.1, 19.6, 19.3, 18.8, 18.5, 18.6, 18.5, 18.1, 17.5, 16.7, 16.8, 16.4, 16, 15.8, 15.6, 15.6, 15.6, 15.2, 15.1, 15.4, 15.6]
         },
         {
           "nom": "Nature",
+          "nom_en": "Nature",
           "sexe": "s4",
           "y": [3, 3.1, 3.3, 3.2, 3.2, 3, 3.2, 3.3, 3.4, 3.5, 3.8, 4.2, 4.6, 4.9, 5.2, 5.6, 6.4, 6.8, 7.2, 7.7, 7.9, 8, 8.4, 8.5, 8.3, 8.5, 8.7, 8.7, 8.9, 9.1, 9.3, 9.5, 9.9, 10, 9.9, 10.4, 10.7, 10.8, 10.6, 10.8, 10.7, 11.2, 10.8, 11.3, 11, 11.1]
         },
         {
           "nom": "Lumière et astres",
+          "nom_en": "Light and stars",
           "sexe": "s3",
           "y": [1.4, 1.4, 1.3, 1.2, 1.1, 1.1, 1, 1, 1.1, 1.1, 1.5, 1.5, 1.5, 1.7, 1.6, 1.4, 1.3, 1.3, 1.3, 1.3, 1.5, 1.4, 1.5, 1.6, 1.6, 2, 2, 2.3, 2.3, 2.4, 2.5, 2.4, 2.5, 2.3, 2.5, 2.4, 2.5, 2.6, 2.8, 2.8, 3.1, 3.3, 3.6, 3.7, 3.9, 4]
         }
       ]
     },
-    "note": "Thèmes repérés par mots-clés dans le sens fourni par l'IA; approximation."
+    "note": "Thèmes repérés par mots-clés dans le sens fourni par l'IA; approximation.",
+    "texte_en": "The meaning of names is changing too: those evoking God or the sacred went from 23% of babies in 1980 to 16% in 2025, while those evoking nature (flowers, plants, stones) rose from 3% to 11%, and light or the stars from 1.4% to 4.0%.",
+    "note_en": "Themes found by keywords in the meaning provided by the AI; an approximation."
   },
   {
     "id": "moquerie_ia",
@@ -374,7 +435,9 @@
       "sexes": ["F", "M", "F", "F", "M", "F"],
       "avant": null
     },
-    "note": "Naissances 1980-2025 des prénoms au risque de moquerie jugé élevé (7 ou plus sur 10, estimation par IA)."
+    "note": "Naissances 1980-2025 des prénoms au risque de moquerie jugé élevé (7 ou plus sur 10, estimation par IA).",
+    "texte_en": "The AI model flagged a few names at risk of teasing. The most Québécois: Calie, judged too close to a well-known Quebec swear word. The most common: Fanny, which has a naughty meaning in British English. Rest assured, these names are rare: 0.2% of babies in 2025 have a name with a medium or high risk.",
+    "note_en": "Births 1980-2025 of names with a high risk of teasing (7 or more out of 10, AI estimate)."
   },
   {
     "id": "sons_extremes",
@@ -386,7 +449,9 @@
       "sexes": ["s3", "s3", "s3", "s4", "s4", "s4"],
       "avant": null
     },
-    "note": "Naissances en 2025. En jaune : les plus durs; en vert : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10."
+    "note": "Naissances en 2025. En jaune : les plus durs; en vert : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10.",
+    "texte_en": "The hardest-sounding names, according to the AI: Zack, Jack and Blake. The softest: Lola, Liam and Alice. Surprise: Liam, the 3rd most popular boy's name, is one of the softest on the list.",
+    "note_en": "Births in 2025. Yellow: the hardest; green: the softest. Names given at least 10 times; sound estimated by AI, from -10 to +10."
   },
   {
     "id": "passe_partout",
@@ -398,7 +463,9 @@
       "sexes": ["s4", "s4", "s4", "s4", "s3", "s3", "s3"],
       "avant": null
     },
-    "note": "Naissances en 2025. En vert : les plus faciles; en jaune : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10."
+    "note": "Naissances en 2025. En vert : les plus faciles; en jaune : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10.",
+    "texte_en": "The all-rounders: Mia, Eva, Lou and Anna are easy to pronounce in just about any language. Conversely, Émeraude, Loan and Abygaël are judged among the hardest to pronounce outside French.",
+    "note_en": "Births in 2025. Green: the easiest; yellow: the hardest. Names given at least 10 times; ease estimated by AI, from -10 to +10."
   },
   {
     "id": "faux_amis",
@@ -410,6 +477,8 @@
       "sexes": ["F", "F", "M"],
       "avant": null
     },
-    "note": "Naissances en 2025. Risque de moquerie et double sens estimés par IA."
+    "note": "Naissances en 2025. Risque de moquerie et double sens estimés par IA.",
+    "texte_en": "Watch out when travelling: some names have a double meaning in English. According to the AI, Loan sounds like \"loan\", Méo like a cat's \"meow\", and Lou like the British \"loo\". They were still given to 193 babies in 2025.",
+    "note_en": "Births in 2025. Risk of teasing and double meanings estimated by AI."
   }
 ]

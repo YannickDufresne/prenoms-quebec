@@ -54,7 +54,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .tete,.cherche{transition:background-color .35s}
 .tete{position:relative;background:var(--t);border-radius:0 0 36px 36px;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:start}
 @media (min-width:1100px){.tete{grid-template-columns:minmax(0,1fr) minmax(0,600px)}}
-.apropos-lien{position:absolute;top:18px;right:clamp(16px,4vw,48px);border:0;background:var(--bg);border-radius:999px;padding:6px 16px;font:inherit;font-size:14px;color:var(--encre);cursor:pointer;z-index:3}
+.coin{position:absolute;top:18px;right:clamp(16px,4vw,48px);display:flex;gap:8px;z-index:3}
+.apropos-lien{border:0;background:var(--bg);border-radius:999px;padding:6px 16px;font:inherit;font-size:14px;color:var(--encre);cursor:pointer;z-index:3}
 @media (max-width:700px){.tete{padding-top:64px}}
 .apropos-lien:hover{background:var(--accent);color:#fff}
 #apropos{max-width:760px;width:calc(100% - 32px);border:0;border-radius:28px;padding:28px 32px;background:var(--bg);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.18)}
@@ -124,6 +125,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .chiffres div{font-size:13px;color:var(--sourdine);background:var(--bg);border-radius:18px;padding:10px 18px}
 .chiffres div:nth-child(2){background:var(--menthe)}.chiffres div:nth-child(3){background:var(--ciel)}
 .chiffres b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:32px;font-weight:500;color:var(--encre)}
+.tete .cadeau{display:inline-block;margin:12px 0 0;padding:4px 14px;border-radius:999px;background:var(--bg);font-size:13px;color:var(--sourdine)}
+.tete .cadeau span{color:var(--accent);margin-right:2px}
 .tete .pilote{margin:14px 0 0;font-size:13px;color:var(--sourdine);max-width:560px}
 .faits{position:relative;margin-top:64px;max-width:720px;background:var(--bg);border-radius:24px;padding:16px 20px 14px}
 @media (min-width:1100px){.faits{margin-top:96px}}
@@ -143,23 +146,24 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 @media (max-width:600px){.lapin{width:72px;right:140px}}
 </style>
 <header class="tete g">
-  <button class="apropos-lien" id="ouvrir-apropos">À propos</button>
+  <div class="coin"><button class="apropos-lien" id="langue" lang="en">English</button><button class="apropos-lien" id="ouvrir-apropos" data-en="About">À propos</button></div>
   <div class="tete-texte">
-  <h1>Prénoms du Québec</h1>
+  <h1 data-en="Quebec Baby Names">Prénoms du Québec</h1>
   <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
+  <p class="cadeau" data-en="<span aria-hidden=&quot;true&quot;>♡</span> Free, no ads, no cookies"><span aria-hidden="true">♡</span> Gratuit, sans pub et sans témoins</p>
   <div class="cherche" role="search">
     <select id="sexe" hidden><option value=""></option><option value="F"></option><option value="M"></option></select>
-    <label for="q">Chercher un prénom</label>
-    <input type="search" id="q" placeholder="ex. Jeanne" autocomplete="off" spellcheck="false">
+    <label for="q" data-en="Search a name">Chercher un prénom</label>
+    <input type="search" id="q" placeholder="ex. Jeanne" data-en-ph="e.g. Jeanne" autocomplete="off" spellcheck="false">
     <div id="q-res" aria-live="polite"></div>
     <div id="q-fiche"></div>
     <div id="q-sembl"></div>
   </div>
   <p class="pilote" id="avis-pilote" hidden></p>
   </div>
-  <section class="faits" id="faits" aria-roledescription="carrousel" aria-label="Saviez-vous que" tabindex="0" hidden>
-    <div class="faits-tete"><span class="etiquette">Saviez-vous que…</span>
-      <div class="nav-faits"><button id="f-prec" aria-label="Fait précédent">←</button><span id="f-pos"></span><button id="f-suiv" aria-label="Fait suivant">→</button></div></div>
+  <section class="faits" id="faits" aria-roledescription="carrousel" aria-label="Saviez-vous que" data-en-label="Did you know" tabindex="0" hidden>
+    <div class="faits-tete"><span class="etiquette" data-en="Did you know…">Saviez-vous que…</span>
+      <div class="nav-faits"><button id="f-prec" aria-label="Fait précédent" data-en-label="Previous fact">←</button><span id="f-pos"></span><button id="f-suiv" aria-label="Fait suivant" data-en-label="Next fact">→</button></div></div>
     <div class="faits-piste" id="faits-piste"></div>
     <svg class="lapin" viewBox="0 0 160 130" aria-hidden="true">
     <g fill="#fff" stroke="#3a3640" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -261,40 +265,40 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 <main class="g">
 <div>
   <section class="vue active" id="v-nuage">
-    <div class="expl-tete"><h2>Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
+    <div class="expl-tete"><h2 data-en="Explore the names">Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
   <div class="explorer-ctrl">
-  <div class="genre" role="group" aria-label="Explorer les prénoms de">
-      <button data-g="" aria-pressed="true"><i></i>Tous</button><button data-g="F" aria-pressed="false"><i></i>Filles</button><button data-g="M" aria-pressed="false"><i></i>Garçons</button><button data-g="E" aria-pressed="false"><i></i>Épicènes</button>
+  <div class="genre" role="group" aria-label="Explorer les prénoms de" data-en-label="Explore names for">
+      <button data-g="" aria-pressed="true"><i></i><span data-en="All">Tous</span></button><button data-g="F" aria-pressed="false"><i></i><span data-en="Girls">Filles</span></button><button data-g="M" aria-pressed="false"><i></i><span data-en="Boys">Garçons</span></button><button data-g="E" aria-pressed="false"><i></i><span data-en="Gender-neutral">Épicènes</span></button>
   </div>
-  <div class="annees" role="group" aria-label="Années de naissance">
-    <label for="pa-n">Nés de</label><input type="number" id="pa-n" inputmode="numeric"><label for="pb-n">à</label><input type="number" id="pb-n" inputmode="numeric">
-    <span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span>
+  <div class="annees" role="group" aria-label="Années de naissance" data-en-label="Years of birth">
+    <label for="pa-n" data-en="Born from">Nés de</label><input type="number" id="pa-n" inputmode="numeric"><label for="pb-n" data-en="to">à</label><input type="number" id="pb-n" inputmode="numeric">
+    <span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période" data-en-label="Start of period"><input type="range" id="pb" aria-label="Fin de la période" data-en-label="End of period"></span>
     <span class="petit" id="per-lab" hidden></span>
   </div>
   </div>
 
-    <p class="intro-nuage">Chaque point est un prénom. Choisissez quels prénoms explorer, cliquez sur un point pour le voir en haut, et changez les axes ou filtrez sous le graphique.</p>
+    <p class="intro-nuage" data-en="Each dot is a name. Choose which names to explore, click a dot to see it at the top, and change the axes or filter below the chart.">Chaque point est un prénom. Choisissez quels prénoms explorer, cliquez sur un point pour le voir en haut, et changez les axes ou filtrez sous le graphique.</p>
     <div class="carte"><div id="nuage"></div></div>
     <p class="def" id="def-axes"></p>
     <div class="reglages">
-      <h3>Changer le graphique</h3>
+      <h3 data-en="Change the chart">Changer le graphique</h3>
       <div class="controles">
-      <div class="f">Axe horizontal<select id="ax"></select></div>
-      <div class="f">Axe vertical<select id="ay"></select></div>
-      <div class="f">Taille des points<select id="taille"><option value="frequents">Plus fréquents en gros</option><option value="rares">Plus rares en gros</option><option value="egale">Taille égale</option></select></div>
-      <div class="f">Couleur<select id="coul"><option value="sexe">Sexe</option><option value="tendance">Tendance</option></select></div>
-      <div class="f">Prénoms affichés<select id="topn"><option value="">Tous</option><option value="25">Les 25 plus donnés</option><option value="50">Les 50 plus donnés</option><option value="100" selected>Les 100 plus donnés</option><option value="-25">Les 25 moins donnés</option><option value="-50">Les 50 moins donnés</option><option value="-100">Les 100 moins donnés</option></select></div>
-      <label class="case"><input type="checkbox" id="etiquettes" checked> Noms visibles</label>
+      <div class="f"><span data-en="Horizontal axis">Axe horizontal</span><select id="ax"></select></div>
+      <div class="f"><span data-en="Vertical axis">Axe vertical</span><select id="ay"></select></div>
+      <div class="f"><span data-en="Dot size">Taille des points</span><select id="taille"><option value="frequents" data-en="Most common = biggest">Plus fréquents en gros</option><option value="rares" data-en="Rarest = biggest">Plus rares en gros</option><option value="egale" data-en="Same size">Taille égale</option></select></div>
+      <div class="f"><span data-en="Colour">Couleur</span><select id="coul"><option value="sexe" data-en="Sex">Sexe</option><option value="tendance" data-en="Trend">Tendance</option></select></div>
+      <div class="f"><span data-en="Names shown">Prénoms affichés</span><select id="topn"><option value="" data-en="All">Tous</option><option value="25" data-en="Top 25">Les 25 plus donnés</option><option value="50" data-en="Top 50">Les 50 plus donnés</option><option value="100" selected data-en="Top 100">Les 100 plus donnés</option><option value="-25" data-en="Bottom 25">Les 25 moins donnés</option><option value="-50" data-en="Bottom 50">Les 50 moins donnés</option><option value="-100" data-en="Bottom 100">Les 100 moins donnés</option></select></div>
+      <label class="case"><input type="checkbox" id="etiquettes" checked> <span data-en="Show names">Noms visibles</span></label>
     </div>
-      <h3>Filtrer les prénoms</h3>
-<div id="filtres" aria-label="Filtres">
-  <div class="f">Lettres<span class="duo"><input type="number" id="lmin" min="1" max="20"> à <input type="number" id="lmax" min="1" max="20"></span></div>
-  <div class="f">Syllabes<span class="duo"><input type="number" id="smin" min="1" max="8"> à <input type="number" id="smax" min="1" max="8"></span></div>
-  <div class="f">Origine<select id="origine"><option value="">Toutes</option></select></div>
-  <div class="f">Tendance<select id="tendance"><option value="">Toutes</option><option>en hausse</option><option>stable</option><option>en baisse</option><option>trop rare</option></select></div>
-  <div class="f">Mixité<select id="mixite"><option value="">Toutes</option><option value="epi">Épicène (20 à 80 % de filles)</option><option value="f">Surtout féminin</option><option value="m">Surtout masculin</option></select></div>
-  <div class="f"><span>Naissances <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> à <input type="number" id="cmax" min="0"></span></div>
-  <button class="lien" id="reinit">Réinitialiser →</button>
+      <h3 data-en="Filter the names">Filtrer les prénoms</h3>
+<div id="filtres" aria-label="Filtres" data-en-label="Filters">
+  <div class="f"><span data-en="Letters">Lettres</span><span class="duo"><input type="number" id="lmin" min="1" max="20"> <span data-en="to">à</span> <input type="number" id="lmax" min="1" max="20"></span></div>
+  <div class="f"><span data-en="Syllables">Syllabes</span><span class="duo"><input type="number" id="smin" min="1" max="8"> <span data-en="to">à</span> <input type="number" id="smax" min="1" max="8"></span></div>
+  <div class="f"><span data-en="Origin">Origine</span><select id="origine"><option value="" data-en="All">Toutes</option></select></div>
+  <div class="f"><span data-en="Trend">Tendance</span><select id="tendance"><option value="" data-en="All">Toutes</option><option value="en hausse" data-en="rising">en hausse</option><option value="stable" data-en="stable">stable</option><option value="en baisse" data-en="falling">en baisse</option><option value="trop rare" data-en="too rare">trop rare</option></select></div>
+  <div class="f"><span data-en="Gender mix">Mixité</span><select id="mixite"><option value="" data-en="All">Toutes</option><option value="epi" data-en="Gender-neutral (20 to 80% girls)">Épicène (20 à 80 % de filles)</option><option value="f" data-en="Mostly girls">Surtout féminin</option><option value="m" data-en="Mostly boys">Surtout masculin</option></select></div>
+  <div class="f"><span><span data-en="Births">Naissances</span> <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> <span data-en="to">à</span> <input type="number" id="cmax" min="0"></span></div>
+  <button class="lien" id="reinit" data-en="Reset →">Réinitialiser →</button>
 </div>
     </div>
     <div class="note" id="note-nuage"></div>
@@ -321,16 +325,54 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 </style>
 
 </main>
-<dialog id="apropos" aria-label="À propos"><button class="fermer" id="fermer-apropos" aria-label="Fermer">×</button><div id="v-apropos" class="prose"></div></dialog>
+<dialog id="apropos" aria-label="À propos" data-en-label="About"><button class="fermer" id="fermer-apropos" aria-label="Fermer" data-en-label="Close">×</button><div id="v-apropos" class="prose"></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
 <script>
 /*__DONNEES__*/
 {
+/* ---------- Langue ----------
+   Français par défaut; ?lang=en (ou le bouton English) passe en anglais, et le choix est retenu.
+   Les prénoms ne sont jamais traduits : seulement l'interface et les notes autour. */
+const LANG = (() => { const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "fr") { try { localStorage.setItem("lang", q); } catch (e) {} return q; }
+  try { return localStorage.getItem("lang") === "en" ? "en" : "fr"; } catch (e) { return "fr"; } })();
+const EN = LANG === "en", t = (fr, en) => EN ? en : fr;
+if (EN) {
+  document.documentElement.lang = "en-CA"; document.title = "Quebec Baby Names, 1980-2025";
+  document.querySelectorAll("[data-en]").forEach(el => el.innerHTML = el.dataset.en);
+  document.querySelectorAll("[data-en-label]").forEach(el => el.setAttribute("aria-label", el.dataset.enLabel));
+  document.querySelectorAll("[data-en-ph]").forEach(el => el.placeholder = el.dataset.enPh);
+}
+/* Statistiques de visite (GoatCounter, sans témoins ni données personnelles) : seulement sur le site public.
+   Les prénoms cherchés sont comptés comme des événements, mais seulement s'ils existent dans la banque
+   (jamais le texte libre tapé), une fois par prénom et par visite. */
+const PUBLIC = /(^|\.)(github\.io|prenoms\.quebec)$/.test(location.hostname);
+if (PUBLIC) { const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+  sc.dataset.goatcounter = "https://ydufresne.goatcounter.com/count"; document.head.appendChild(sc); }
+const comptes = new Set();
+let minuteur = null;
+const compterRecherche = n => { if (!PUBLIC || !n || comptes.has(n)) return; clearTimeout(minuteur);
+  minuteur = setTimeout(() => { if (window.goatcounter && window.goatcounter.count) { comptes.add(n);
+    window.goatcounter.count({path: "prenom/" + n, title: n, event: true}); } }, 1500); };
+const bLangue = document.getElementById("langue");
+bLangue.textContent = EN ? "Français" : "English"; bLangue.lang = EN ? "fr" : "en";
+bLangue.onclick = () => { const u = new URL(location.href); u.searchParams.set("lang", EN ? "fr" : "en"); location.href = u.toString(); };
+// Catégories produites en français par l'IA : traduites à l'affichage seulement (les filtres gardent la valeur française).
+const ORIG_EN = {"Française": "French", "Latine": "Latin", "Grecque": "Greek", "Germanique": "Germanic", "Anglo-saxonne ou celtique": "Anglo-Saxon or Celtic",
+  "Hébraïque": "Hebrew", "Arabe, persane ou turque": "Arabic, Persian or Turkish", "Hispanique ou portugaise": "Spanish or Portuguese", "Italienne": "Italian",
+  "Slave": "Slavic", "Scandinave": "Scandinavian", "Africaine": "African", "Asie de l'Est": "East Asian", "Asie du Sud": "South Asian",
+  "Autochtone": "Indigenous", "Création moderne": "Modern creation", "Incertaine": "Uncertain"};
+const orig = o => EN ? ORIG_EN[o] || o : o;
+const tend = k => EN ? ({"en hausse": "rising", "stable": "stable", "en baisse": "falling", "trop rare": "too rare"}[k] || k) : k;
+const conf = k => EN ? ({"faible": "low", "moyenne": "medium", "élevée": "high"}[k] || k) : k;
+const ordinal = r => EN ? r + (r % 100 >= 11 && r % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][r % 10] || "th") : (r === 1 ? "1<sup>er</sup>" : r + "<sup>e</sup>");
+const gsx = s => s === "F" ? t("filles", "girls") : t("garçons", "boys");
 /* ---------- Préparation ---------- */
 const AN = DONNEES.meta.annees, E = DONNEES.e, DER = AN[AN.length - 1];
 const TOUS = DONNEES.p, P = TOUS.filter(d => d.ok);
 const parCle = {}; TOUS.forEach(d => parCle[d.n + "|" + d.s] = d);
+if (EN) Object.values(E).forEach(e => ["origine_detail", "signification", "moquerie_detail"].forEach(k => { if (e[k + "_en"]) e[k] = e[k + "_en"]; }));
 P.forEach(d => { d.e = E[d.n] || null; });
 /* Famille sonore : graphies dont la prononciation française (API) est identique */
 const cleSon = e => e && e.api_fr ? e.api_fr.replace(/[.ˈˌ\s/]/g, "") : null;
@@ -364,42 +406,46 @@ function periode() {
 }
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const fmt = n => n == null ? "n.d." : (n >= 10000 ? n.toLocaleString("fr-CA") : String(n));
+const fmt = n => n == null ? t("n.d.", "n/a") : (n >= 10000 ? n.toLocaleString(t("fr-CA", "en-CA")) : String(n));
+const perTxt = () => PER.includes("-") ? t("de ", "from ") + PER.replace("-", t(" à ", " to ")) : t("en ", "in ") + PER;
 const propre = n => n.toLowerCase().replace(/(^|[-\s'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const nomAff = d => esc((d.e && d.e.graphie_usuelle) || (E[d.n] && E[d.n].graphie_usuelle) || propre(d.n));
 
 /* Facteurs : libellé court, bornes et définition (une phrase) */
 const VARS = {
-  quebecitude: {lab: "Tradition québécoise", f: d => d.e && d.e.quebecitude, min: -10, max: 10, bornes: ["prénom nouveau ici", "très traditionnel"],
-    def: "ancienneté du prénom au Québec, selon le modèle d'IA : proche des prénoms donnés ici depuis des générations (Jeanne, Gérard) ou arrivé récemment. Ça décrit le prénom, pas les personnes qui le portent"},
-  son_dur: {lab: "Sonorité", f: d => d.e && d.e.son_dur, min: -10, max: 10, bornes: ["douce (s, l, m)", "dure (k, t, r)"],
-    def: "impression sonore du prénom, de doux (sons s, l, m) à dur (sons k, t, r)"},
-  facilite_fr_en: {lab: "Facilité en français et en anglais", f: d => d.e && d.e.facilite_fr_en, min: -10, max: 10, bornes: ["difficile", "facile"],
-    def: "facilité à lire et prononcer le prénom de la même façon en français et en anglais (la langue où c'est le plus difficile l'emporte)"},
-  facilite_multi: {lab: "Facilité dans toutes les langues", f: d => d.e && d.e.facilite_multi, min: -10, max: 10, bornes: ["difficile", "facile"],
-    def: "facilité de prononciation dans toutes les langues, du français et de l'anglais à l'espagnol, l'arabe ou le mandarin"},
-  risque_moquerie: {lab: "Risque de moquerie", f: d => d.e && d.e.risque_moquerie, min: 0, max: 10, bornes: ["aucun", "élevé"], sansMilieu: true,
-    def: "risque de rimes faciles, de jeux de mots ou de sens fâcheux en anglais ou dans une autre langue, selon le modèle d'IA"},
-  am: {lab: "Âge médian", f: d => d.am ? ANNEE_REF - d.am : null, def: "âge environ qu'ont aujourd'hui les personnes nées au Québec depuis 1980 qui portent ce prénom : la moitié sont plus jeunes, la moitié plus vieilles (naissances seulement, sans tenir compte des décès ni des déménagements)"},
-  son: {get lab() { return "Naissances du même son " + PER; }, f: d => d.son, log: true, get def() { return "naissances de toutes les graphies qui se prononcent pareil (Sofia et Sophia, par exemple), même sexe, " + PER + " (échelle logarithmique)"; }},
-  frn: {lab: "Naissances en France", f: d => d.frn, log: true, def: "naissances en France en " + DONNEES.meta.annee_fr + " pour cette graphie sans accents et ce sexe (INSEE, échelle logarithmique)"},
-  onn: {lab: "Naissances en Ontario", f: d => d.onn, log: true, def: "naissances en Ontario en " + DONNEES.meta.annee_on + " pour cette graphie et ce sexe (gouvernement de l'Ontario, échelle logarithmique)"},
-  usn: {lab: "Naissances aux États-Unis", f: d => d.usn, log: true, def: "naissances aux États-Unis en " + DONNEES.meta.annee_us + " pour cette graphie et ce sexe (Social Security Administration, échelle logarithmique)"},
-  syllabes_fr: {lab: "Syllabes", f: d => d.e && d.e.syllabes_fr, def: "nombre de syllabes prononcées en français québécois (Ju-li-ette : 3)"},
-  c: {get lab() { return "Naissances " + PER; }, f: d => d.c, log: true, get def() { return "enfants ayant reçu ce prénom pendant la période choisie, " + PER + " (échelle logarithmique)"; }},
-  pf: {lab: "Part de filles (%)", f: d => d.pf == null ? null : Math.round(d.pf * 100), def: "part de filles parmi tous les porteurs de cette graphie depuis 1980 (50 % : parfaitement mixte)"},
-  pk: {lab: "Année de pointe", f: d => d.pk, def: "année où le prénom a été le plus donné"},
-  l: {lab: "Lettres", f: d => d.l, def: "nombre de lettres"}
+  quebecitude: {lab: t("Tradition québécoise", "Quebec tradition"), f: d => d.e && d.e.quebecitude, min: -10, max: 10, bornes: t(["prénom nouveau ici", "très traditionnel"], ["new here", "very traditional"]),
+    def: t("ancienneté du prénom au Québec, selon le modèle d'IA : proche des prénoms donnés ici depuis des générations (Jeanne, Gérard) ou arrivé récemment. Ça décrit le prénom, pas les personnes qui le portent",
+           "how long the name has been used in Quebec, according to the AI model: close to names given here for generations (Jeanne, Gérard) or a recent arrival. It describes the name, not the people who have it")},
+  son_dur: {lab: t("Sonorité", "Sound"), f: d => d.e && d.e.son_dur, min: -10, max: 10, bornes: t(["douce (s, l, m)", "dure (k, t, r)"], ["soft (s, l, m)", "hard (k, t, r)"]),
+    def: t("impression sonore du prénom, de doux (sons s, l, m) à dur (sons k, t, r)", "how the name sounds, from soft (s, l, m sounds) to hard (k, t, r sounds)")},
+  facilite_fr_en: {lab: t("Facilité en français et en anglais", "Ease in French and English"), f: d => d.e && d.e.facilite_fr_en, min: -10, max: 10, bornes: t(["difficile", "facile"], ["hard", "easy"]),
+    def: t("facilité à lire et prononcer le prénom de la même façon en français et en anglais (la langue où c'est le plus difficile l'emporte)", "how easily the name is read and pronounced the same way in French and English (the harder language wins)")},
+  facilite_multi: {lab: t("Facilité dans toutes les langues", "Ease in all languages"), f: d => d.e && d.e.facilite_multi, min: -10, max: 10, bornes: t(["difficile", "facile"], ["hard", "easy"]),
+    def: t("facilité de prononciation dans toutes les langues, du français et de l'anglais à l'espagnol, l'arabe ou le mandarin", "ease of pronunciation in all languages, from French and English to Spanish, Arabic or Mandarin")},
+  risque_moquerie: {lab: t("Risque de moquerie", "Risk of teasing"), f: d => d.e && d.e.risque_moquerie, min: 0, max: 10, bornes: t(["aucun", "élevé"], ["none", "high"]), sansMilieu: true,
+    def: t("risque de rimes faciles, de jeux de mots ou de sens fâcheux en anglais ou dans une autre langue, selon le modèle d'IA", "risk of easy rhymes, puns or unfortunate meanings in English or another language, according to the AI model")},
+  am: {lab: t("Âge médian", "Median age"), f: d => d.am ? ANNEE_REF - d.am : null, def: t("âge environ qu'ont aujourd'hui les personnes nées au Québec depuis 1980 qui portent ce prénom : la moitié sont plus jeunes, la moitié plus vieilles (naissances seulement, sans tenir compte des décès ni des déménagements)",
+    "approximate age today of people born in Quebec since 1980 with this name: half are younger, half older (births only, not accounting for deaths or moves)")},
+  son: {get lab() { return t("Naissances du même son ", "Births with the same sound ") + PER; }, f: d => d.son, log: true, get def() { return t("naissances de toutes les graphies qui se prononcent pareil (Sofia et Sophia, par exemple), même sexe, ", "births of all spellings pronounced the same (Sofia and Sophia, for example), same sex, ") + PER + t(" (échelle logarithmique)", " (log scale)"); }},
+  frn: {lab: t("Naissances en France", "Births in France"), f: d => d.frn, log: true, def: t("naissances en France en " + DONNEES.meta.annee_fr + " pour cette graphie sans accents et ce sexe (INSEE, échelle logarithmique)", "births in France in " + DONNEES.meta.annee_fr + " for this spelling without accents and this sex (INSEE, log scale)")},
+  onn: {lab: t("Naissances en Ontario", "Births in Ontario"), f: d => d.onn, log: true, def: t("naissances en Ontario en " + DONNEES.meta.annee_on + " pour cette graphie et ce sexe (gouvernement de l'Ontario, échelle logarithmique)", "births in Ontario in " + DONNEES.meta.annee_on + " for this spelling and this sex (Government of Ontario, log scale)")},
+  usn: {lab: t("Naissances aux États-Unis", "Births in the United States"), f: d => d.usn, log: true, def: t("naissances aux États-Unis en " + DONNEES.meta.annee_us + " pour cette graphie et ce sexe (Social Security Administration, échelle logarithmique)", "births in the United States in " + DONNEES.meta.annee_us + " for this spelling and this sex (Social Security Administration, log scale)")},
+  syllabes_fr: {lab: t("Syllabes", "Syllables"), f: d => d.e && d.e.syllabes_fr, def: t("nombre de syllabes prononcées en français québécois (Ju-li-ette : 3)", "number of syllables pronounced in Quebec French (Ju-li-ette: 3)")},
+  c: {get lab() { return t("Naissances ", "Births ") + PER; }, f: d => d.c, log: true, get def() { return t("enfants ayant reçu ce prénom pendant la période choisie, ", "children given this name during the chosen period, ") + PER + t(" (échelle logarithmique)", " (log scale)"); }},
+  pf: {lab: t("Part de filles (%)", "Share of girls (%)"), f: d => d.pf == null ? null : Math.round(d.pf * 100), def: t("part de filles parmi tous les porteurs de cette graphie depuis 1980 (50 % : parfaitement mixte)", "share of girls among everyone given this spelling since 1980 (50%: perfectly mixed)")},
+  pk: {lab: t("Année de pointe", "Peak year"), f: d => d.pk, def: t("année où le prénom a été le plus donné", "year the name was given most")},
+  l: {lab: t("Lettres", "Letters"), f: d => d.l, def: t("nombre de lettres", "number of letters")}
 };
 const FACTEURS = ["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie"];
 
 for (const [k, v] of Object.entries(VARS)) { sel("ax").add(new Option(v.lab, k)); sel("ay").add(new Option(v.lab, k)); }
 sel("ax").value = "quebecitude"; sel("ay").value = "son_dur";
 if (innerWidth < 600) sel("topn").value = "25";   // sur téléphone : moins de prénoms, mais nommés
-[...new Set(Object.values(E).map(e => e.origine_categorie))].sort().forEach(o => sel("origine").add(new Option(o, o)));
+[...new Set(Object.values(E).map(e => e.origine_categorie))].sort((a, b) => orig(a).localeCompare(orig(b), LANG)).forEach(o => sel("origine").add(new Option(orig(o), o)));
 
 const nPrenoms = new Set(P.map(d => d.n)).size;
-sel("intro").textContent = `Les ${fmt(nPrenoms)} prénoms donnés aux enfants du Québec de ${AN[0]} à ${DER} : leur fréquence, et tout ce qui les distingue.`;
+sel("intro").textContent = t(`Les ${fmt(nPrenoms)} prénoms donnés aux enfants du Québec de ${AN[0]} à ${DER} : leur fréquence, et tout ce qui les distingue.`,
+  `The ${fmt(nPrenoms)} first names given to children in Quebec from ${AN[0]} to ${DER}: how often, and everything that sets them apart.`);
 
 if (String(DONNEES.meta.enrichissement || "").startsWith("Pilote")) {
   sel("avis-pilote").hidden = false;
@@ -469,28 +515,28 @@ function resumeRecherche() {
   const el = sel("q-res"), q = normaliser(sel("q").value), V = vedettes();
   const puce = d => `<button data-q="${esc(d.n)}">${nomAff(d)}</button>`;
   sel("q-sembl").innerHTML = "";
-  if (!q) { el.innerHTML = `<span class="petit">Essayez : </span>${EXEMPLES[genreActuel()].map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
+  if (!q) { el.innerHTML = `<span class="petit">${t("Essayez : ", "Try: ")}</span>${EXEMPLES[genreActuel()].map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
   else if (V.length) {
     // Le nom est déjà dans la barre : on ne répète que les chiffres.
-    const p1 = V[0], p2 = V[1], gs = d => d.s === "F" ? "filles" : "garçons", choix = deuxSexes(V);
-    const bascule = choix ? `<div class="sexe-nom" role="group" aria-label="Afficher pour">${["F", "M"].map(sx => { const d = V.find(x => x.s === sx);
-      return `<button data-sx="${sx}" aria-pressed="${p1.s === sx}"><span class="pastille p${sx}"></span>${sx === "F" ? "Fille" : "Garçon"} <small>${Math.round(100 * d.t / (V[0].t + V[1].t))} %</small></button>`; }).join("")}</div>` : "";
+    const p1 = V[0], p2 = V[1], gs = d => gsx(d.s), choix = deuxSexes(V);
+    const bascule = choix ? `<div class="sexe-nom" role="group" aria-label="${t("Afficher pour", "Show for")}">${["F", "M"].map(sx => { const d = V.find(x => x.s === sx);
+      return `<button data-sx="${sx}" aria-pressed="${p1.s === sx}"><span class="pastille p${sx}"></span>${sx === "F" ? t("Fille", "Girl") : t("Garçon", "Boy")} <small>${Math.round(100 * d.t / (V[0].t + V[1].t))}${t(" %", "%")}</small></button>`; }).join("")}</div>` : "";
     const sem = semblables(p1, 8);
     // Rang dans la période choisie, parmi les prénoms du même sexe (égalités au même rang).
     const rangPer = d => d.c > 0 ? 1 + P.filter(x => x.s === d.s && x.c > d.c).length : null, rp = rangPer(p1);
-    el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${p1.c ? `${fmt(p1.c)} ${gs(p1)} ${p1.s === "F" ? "nées" : "nés"} ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}` : `moins de 5 ${gs(p1)} ${PER.includes("-") ? "par année de " + PER.replace("-", " à ") : "en " + PER}`}</span>
-      <span>${fmt(p1.t)} depuis 1980</span></div>
-      ${rp ? `<div class="rang-clair">${rp === 1 ? "Le prénom le plus donné" : `${rp}<sup>e</sup> prénom le plus donné`} aux ${gs(p1)} ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}</div>` : ""}<div class="res">
-      <span class="petit">${p1.tr === "trop rare" ? "trop peu de naissances pour une tendance" : "tendance : " + p1.tr}</span></div>
-      ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>Aussi ${fmt(p2.t)} ${gs(p2)} depuis 1980${p2.d ? `, dont ${fmt(p2.d)} en ${DER}` : ""}.</div>` : ""}
+    el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${p1.c ? `${fmt(p1.c)} ${gs(p1)} ${t(p1.s === "F" ? "nées" : "nés", "born")} ${perTxt()}` : `${t("moins de 5", "fewer than 5")} ${gs(p1)} ${PER.includes("-") ? t("par année ", "per year ") + perTxt() : perTxt()}`}</span>
+      <span>${fmt(p1.t)} ${t("depuis 1980", "since 1980")}</span></div>
+      ${rp ? `<div class="rang-clair">${EN ? `${rp === 1 ? "The most" : ordinal(rp) + " most"} popular name for ${gs(p1)} ${perTxt()}` : `${rp === 1 ? "Le prénom le plus donné" : `${ordinal(rp)} prénom le plus donné`} aux ${gs(p1)} ${perTxt()}`}</div>` : ""}<div class="res">
+      <span class="petit">${p1.tr === "trop rare" ? t("trop peu de naissances pour une tendance", "too few births for a trend") : t("tendance : ", "trend: ") + tend(p1.tr)}</span></div>
+      ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>${t("Aussi", "Also")} ${fmt(p2.t)} ${gs(p2)} ${t("depuis 1980", "since 1980")}${p2.d ? t(`, dont ${fmt(p2.d)} en ${DER}`, `, including ${fmt(p2.d)} in ${DER}`) : ""}.</div>` : ""}
 `;
-    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>Prénoms qui lui ressemblent</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)} %</small></button>`).join("")}</div>
-        <span class="petit">Ressemblance de son, d'origine, d'époque et de caractère.</span></div>` : "";
+    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${t("Prénoms qui lui ressemblent", "Similar names")}</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div>
+        <span class="petit">${t("Ressemblance de son, d'origine, d'époque et de caractère.", "Similar in sound, origin, era and character.")}</span></div>` : "";
     el.querySelectorAll(".sexe-nom button").forEach(b => b.onclick = () => { choixSexe = b.dataset.sx; rafraichir(); });
   } else {
     const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
-    el.innerHTML = sug.length ? `<span class="petit">Vouliez-vous dire : </span>${sug.map(puce).join("")}`
-      : `<span class="petit">Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.</span>`;
+    el.innerHTML = sug.length ? `<span class="petit">${t("Vouliez-vous dire : ", "Did you mean: ")}</span>${sug.map(puce).join("")}`
+      : `<span class="petit">${t("Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.", "This name is not in the database: it was given to fewer than 5 children every year since 1980, or is spelled differently.")}</span>`;
   }
   document.querySelectorAll("#q-res button[data-q], #q-sembl button[data-q]").forEach(b => b.onclick = () => { const d = P.filter(x => x.n === b.dataset.q).sort((a, b) => b.t - a.t)[0];
     choisir(d.n + "|" + d.s, false); choixSexe = ""; rafraichir(); });
@@ -510,9 +556,12 @@ function filtrer() {
 }
 
 /* ---------- Notes de figure ---------- */
-const N_DONNEES = "<b>Données</b> : " + esc(DONNEES.meta.source) + ". ";
-const N_METHODO = `<b>Méthodologie</b> : prénoms (simples ou composés) donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}, et présents pendant la période choisie.${P.some(d => !d.e) ? " Les prénoms sans facteurs IA n'apparaissent pas sur les axes IA." : ""} Facteurs : ${esc(DONNEES.meta.enrichissement || "aucun")}; ce sont des jugements de modèle, pas des mesures. `;
-const N_MASQUE = "<b>Notes</b> : les années où un prénom est donné à 1 à 4 enfants sont masquées par Retraite Québec; les courbes les placent à 2,5 (milieu de la fourchette, petit cercle vide) et les totaux les comptent à 0.";
+const SOURCE = EN && DONNEES.meta.source_en ? DONNEES.meta.source_en : DONNEES.meta.source;
+const N_DONNEES = t("<b>Données</b> : ", "<b>Data</b>: ") + esc(SOURCE) + ". ";
+const N_METHODO = t(`<b>Méthodologie</b> : prénoms (simples ou composés) donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}, et présents pendant la période choisie.${P.some(d => !d.e) ? " Les prénoms sans facteurs IA n'apparaissent pas sur les axes IA." : ""} Facteurs : ${esc(DONNEES.meta.enrichissement || "aucun")}; ce sont des jugements de modèle, pas des mesures. `,
+  `<b>Methodology</b>: names (single or compound) given to at least 5 children of the same sex in the same year between ${AN[0]} and ${DER}, and present during the chosen period. Factors: ${esc(DONNEES.meta.enrichissement || "none")}; these are model judgments, not measurements. `);
+const N_MASQUE = t("<b>Notes</b> : les années où un prénom est donné à 1 à 4 enfants sont masquées par Retraite Québec; les courbes les placent à 2,5 (milieu de la fourchette, petit cercle vide) et les totaux les comptent à 0.",
+  "<b>Notes</b>: years when a name was given to 1 to 4 children are masked by Retraite Québec; the curves place them at 2.5 (middle of the range, small open circle) and the totals count them as 0.");
 const fond = {paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {family: "Nunito, system-ui, sans-serif"}};
 // Axes fixes : pas de zoom ni de déplacement au glisser (seuls le survol et les clics servent).
 const axeBase = () => ({fixedrange: true, tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
@@ -545,10 +594,9 @@ function dessinerPalmares(L) {
   const V = vedettes(), estV = d => V.includes(d);
   const groupe = (tag, ds, f, val) => `<div class="l"><span class="tag">${tag}</span><ol>${ds.map(d =>
     `<li${estV(d) ? ' class="moi"' : ""}><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></li>`).join("")}</ol></div>`;
-  const ordinal = r => r === 1 ? "1er" : r + "e";
   // Rang avec égalités (comme aux Olympiques) : 1 + nombre de prénoms strictement au-dessus.
   const rangDe = (x, f, d) => { const v = f(d), r = x.ordre.filter(y => f(y) > v).length + 1, eg = x.ordre.filter(y => f(y) === v).length;
-    return ordinal(r) + (eg > 1 ? " ex æquo" : "") + " sur " + fmt(x.ordre.length); };
+    return ordinal(r) + (eg > 1 ? t(" ex æquo", " (tie)") : "") + t(" sur ", " of ") + fmt(x.ordre.length); };
   // Le prénom cherché, à sa position, s'il n'est pas déjà dans les listes affichées.
   const position = (x, f, val, deja) => V.filter(d => !deja.includes(d) && x.ordre.includes(d)).map(d =>
     `<div class="l moi"><span class="tag">★ ${rangDe(x, f, d)}</span><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></div>`).join("");
@@ -562,28 +610,28 @@ function dessinerPalmares(L) {
       const vs = V.filter(d => x.ordre.includes(d)).map(f), n = Array(21).fill(0);
       x.ordre.forEach(d => { const v = Math.round(f(d)); if (v >= -10 && v <= 10) n[v + 10]++; });
       const mx = Math.max(...n);
-      distrib = `<div class="distrib" title="Nombre de prénoms de la sélection à chaque valeur">${n.map((k, i) =>
+      distrib = `<div class="distrib" title="${t("Nombre de prénoms de la sélection à chaque valeur", "Number of names in the selection at each value")}">${n.map((k, i) =>
         `<span class="${vs.includes(i - 10) ? "ici" : ""}" style="height:${k ? Math.max(8, 100 * k / mx) : 0}%">${vs.includes(i - 10) ? "<b>★</b>" : ""}</span>`).join("")}</div>
         <div class="bornes"><span>${VARS[borne].bornes[0]}</span><span>${VARS[borne].bornes[1]}</span></div>`;
     }
     return `<div><span class="crit">${crit}</span>${groupe(tags[0], x.haut, f, val)}${moi}${groupe(tags[1], x.bas, f, val)}${distrib}</div>`;
   };
   const ia = k => d => d.e && d.e[k] != null ? +d.e[k] : null;
-  let h = carte(`Popularité, ${PER}`, d => d.c > 0 ? d.c : null, ["les plus donnés", "les moins donnés"], v => fmt(v) + (v > 1 ? " bébés" : " bébé"), null);
-  h += carte("Tradition québécoise", ia("quebecitude"), ["les plus traditionnels", "les moins traditionnels"], signe, "quebecitude");
-  h += carte("Sonorité", ia("son_dur"), ["les plus durs", "les plus doux"], signe, "son_dur");
-  h += carte("Facilité dans toutes les langues", ia("facilite_multi"), ["les plus faciles", "les plus difficiles"], signe, "facilite_multi");
-  h += carte("Longueur", d => d.l, ["les plus longs", "les plus courts"], v => v + " lettres", null);
+  let h = carte(`${t("Popularité", "Popularity")}, ${PER}`, d => d.c > 0 ? d.c : null, t(["les plus donnés", "les moins donnés"], ["most given", "least given"]), v => fmt(v) + (v > 1 ? t(" bébés", " babies") : t(" bébé", " baby")), null);
+  h += carte(VARS.quebecitude.lab, ia("quebecitude"), t(["les plus traditionnels", "les moins traditionnels"], ["most traditional", "least traditional"]), signe, "quebecitude");
+  h += carte(VARS.son_dur.lab, ia("son_dur"), t(["les plus durs", "les plus doux"], ["hardest", "softest"]), signe, "son_dur");
+  h += carte(VARS.facilite_multi.lab, ia("facilite_multi"), t(["les plus faciles", "les plus difficiles"], ["easiest", "hardest"]), signe, "facilite_multi");
+  h += carte(t("Longueur", "Length"), d => d.l, t(["les plus longs", "les plus courts"], ["longest", "shortest"]), v => v + t(" lettres", " letters"), null);
   const mq = extremes(L.filter(d => d.e && +d.e.risque_moquerie >= 3), ia("risque_moquerie"), 6);
   if (mq) { const tous = [...mq.haut, ...mq.bas.reverse()].slice(0, 3);
     const xm = extremes(L, ia("risque_moquerie")), vm = V.find(d => xm && xm.ordre.includes(d));
-    const moi = xm ? position(xm, ia("risque_moquerie"), v => v + " sur 10", tous) : "";
+    const moi = xm ? position(xm, ia("risque_moquerie"), v => v + t(" sur 10", "/10"), tous) : "";
     const det = vm && +vm.e.risque_moquerie >= 3 ? vm : tous[0];
-    h += `<div><span class="crit">Risque de moquerie</span>${groupe("les plus risqués", tous, ia("risque_moquerie"), v => v + " sur 10")}${moi}
+    h += `<div><span class="crit">${VARS.risque_moquerie.lab}</span>${groupe(t("les plus risqués", "highest risk"), tous, ia("risque_moquerie"), v => v + t(" sur 10", "/10"))}${moi}
       <p class="det">${nomAff(det)} : ${esc(det.e.moquerie_detail || "")}</p></div>`; }
-  const sx = {F: "Filles", M: "Garçons", E: "Prénoms épicènes"}[genreActuel()] || "Filles et garçons";
+  const sx = {F: t("Filles", "Girls"), M: t("Garçons", "Boys"), E: t("Prénoms épicènes", "Gender-neutral names")}[genreActuel()] || t("Filles et garçons", "Girls and boys");
   const autres = ["lmin", "lmax", "smin", "smax", "cmin", "cmax"].some(id => sel(id).value) || ["origine", "tendance"].some(id => sel(id).value) || ["f", "m"].includes(sel("mixite").value);
-  el.innerHTML = `<div class="pal-tete"><h3>Palmarès de la sélection</h3><div class="nav-faits"><button id="p-prec" aria-label="Palmarès précédent">←</button><button id="p-suiv" aria-label="Palmarès suivant">→</button></div></div><p class="sous">${sx}, ${PER}${autres ? ", avec les filtres choisis" : ""}. ${fmt(L.length)} prénoms. ${V.length ? (V.some(d => L.includes(d)) ? ` ★ ${nomAff(V[0])} est situé dans chaque palmarès.` : ` ${nomAff(V[0])} n'a pas été donné pendant cette période ou ne correspond pas aux filtres.`) : ""} Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.</p><div class="pal">${h}</div>`;
+  el.innerHTML = `<div class="pal-tete"><h3>${t("Palmarès de la sélection", "Rankings for the selection")}</h3><div class="nav-faits"><button id="p-prec" aria-label="${t("Palmarès précédent", "Previous ranking")}">←</button><button id="p-suiv" aria-label="${t("Palmarès suivant", "Next ranking")}">→</button></div></div><p class="sous">${sx}, ${PER}${autres ? t(", avec les filtres choisis", ", with the chosen filters") : ""}. ${fmt(L.length)} ${t("prénoms", "names")}. ${V.length ? (V.some(d => L.includes(d)) ? ` ★ ${nomAff(V[0])} ${t("est situé dans chaque palmarès.", "is placed in each ranking.")}` : ` ${nomAff(V[0])} ${t("n'a pas été donné pendant cette période ou ne correspond pas aux filtres.", "was not given during this period or does not match the filters.")}`) : ""} ${t("Les facteurs sont estimés par IA; en cas d'égalité, le prénom le plus donné l'emporte, puis le hasard.", "Factors are estimated by AI; ties go to the most given name, then to chance.")}</p><div class="pal">${h}</div>`;
   el.querySelectorAll("button[data-cle]").forEach(b => b.onclick = () => choisir(b.dataset.cle, true));
   const rang = el.querySelector(".pal"), pas = () => rang.firstElementChild.getBoundingClientRect().width + 12;
   const bornes = () => { sel("p-prec").disabled = rang.scrollLeft < 4; sel("p-suiv").disabled = rang.scrollLeft + rang.clientWidth > rang.scrollWidth - 4; };
@@ -596,7 +644,7 @@ function dessinerPalmares(L) {
 function dessinerNuage(L) {
   dessinerPalmares(L);
   const kx = sel("ax").value, ky = sel("ay").value, vx = VARS[kx], vy = VARS[ky], mode = sel("coul").value, mt = sel("taille").value;
-  sel("def-axes").innerHTML = `<b>${vx.lab}</b> : ${vx.def}. <b>${vy.lab}</b> : ${vy.def}.`;
+  sel("def-axes").innerHTML = `<b>${vx.lab}</b>${t(" : ", ": ")}${vx.def}. <b>${vy.lab}</b>${t(" : ", ": ")}${vy.def}.`;
   const ok = (v, d) => v.f(d) != null && (!v.log || v.f(d) > 0);
   // Sans filtre de sexe, un prénom donné aux deux sexes devient un seul point (sinon, deux points et deux étiquettes
   // presque superposés). Le point garde le sexe le plus fréquent depuis 1980 et additionne les naissances.
@@ -619,37 +667,40 @@ function dessinerNuage(L) {
   const taille = d => { if (mt === "egale" || lmx === lmn) return dense ? 6 : 10;
     const z = (Math.log(d.c + 1) - lmn) / (lmx - lmn); return tMin + tEcart * (mt === "rares" ? 1 - z : z); };
   const nomsV = new Set(vedettes().map(d => d.n));   // déjà nommés par l'étoile
-  const groupes = epi && mode === "sexe" ? [{lab: "Prénoms épicènes", epi: true, f: () => true}]
+  const groupes = epi && mode === "sexe" ? [{lab: t("Prénoms épicènes", "Gender-neutral names"), epi: true, f: () => true}]
     : mode === "sexe"
-    ? [["F", "Filles", "--f", "circle"], ["M", "Garçons", "--m", "diamond"]].map(([k, lab, c, sym]) => ({lab, c: css(c), sym, f: d => d.s === k}))
+    ? [["F", t("Filles", "Girls"), "--f", "circle"], ["M", t("Garçons", "Boys"), "--m", "diamond"]].map(([k, lab, c, sym]) => ({lab, c: css(c), sym, f: d => d.s === k}))
     : [["en hausse", "--m", "triangle-up"], ["stable", "--stable", "circle"], ["en baisse", "--f", "triangle-down"], ["trop rare", "--stable", "circle-open"]]
-        .map(([k, c, sym]) => ({lab: k, c: css(c), sym, f: d => d.tr === k}));
+        .map(([k, c, sym]) => ({lab: tend(k), c: css(c), sym, f: d => d.tr === k}));
   const traces = groupes.map(g => { const D = pts.filter(g.f); return {
     type: "scatter", mode: labels ? "markers+text" : "markers", name: g.lab,
     x: D.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: D.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
     text: D.map(d => nomsV.has(d.n) ? "" : nomAff(d)), textposition: "top center", textfont: {size: 12, color: css("--encre")},
     customdata: D.map(d => d.n + "|" + d.s),
-    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.mixte || epi ? Math.round(100 * d.pf) + " % de filles" : d.s === "F" ? "fille" : "garçon"})<br>${vx.lab} : ${vx.f(d)}<br>${vy.lab} : ${vy.f(d)}<br>Naissances ${PER} : ${fmt(d.c)}<extra></extra>`),
+    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.mixte || epi ? Math.round(100 * d.pf) + t(" % de filles", "% girls") : d.s === "F" ? t("fille", "girl") : t("garçon", "boy")})<br>${vx.lab}${t(" : ", ": ")}${vx.f(d)}<br>${vy.lab}${t(" : ", ": ")}${vy.f(d)}<br>${t("Naissances", "Births")} ${PER}${t(" : ", ": ")}${fmt(d.c)}<extra></extra>`),
     showlegend: !g.epi,
     marker: g.epi
       // Épicènes : un seul symbole, couleur graduée du bleu (plus de garçons) au rose (plus de filles).
       ? {color: D.map(d => d.pf), cmin: .2, cmax: .8, colorscale: [[0, css("--m")], [.5, css("--s5")], [1, css("--f")]], symbol: "circle", size: D.map(taille), opacity: .9, line: {width: 1, color: css("--bg")},
-         colorbar: {orientation: "h", x: 0, xanchor: "left", y: 1.04, yanchor: "bottom", len: .25, thickness: 10, outlinewidth: 0, tickvals: [.2, .5, .8], ticktext: ["20 %", "50 %", "80 %"],
-           title: {text: "Part de filles", side: "top", font: {size: 12, color: css("--encre")}}, tickfont: {size: 11, color: css("--sourdine")}}}
+         colorbar: {orientation: "h", x: 0, xanchor: "left", y: 1.04, yanchor: "bottom", len: .25, thickness: 10, outlinewidth: 0, tickvals: [.2, .5, .8], ticktext: t(["20 %", "50 %", "80 %"], ["20%", "50%", "80%"]),
+           title: {text: t("Part de filles", "Share of girls"), side: "top", font: {size: 12, color: css("--encre")}}, tickfont: {size: 11, color: css("--sourdine")}}}
       : {color: g.c, symbol: g.sym, size: D.map(taille), opacity: dense ? .6 : .9, line: {width: dense ? .5 : 1, color: css("--bg")}}}; });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
   const V = vedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
-  if (V.length) traces.push({type: "scatter", mode: "markers+text", name: "Prénom cherché", showlegend: false,
+  if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
     x: V.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: V.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
     text: V.map(d => "<b>" + nomAff(d) + "</b>"), textposition: "top center", textfont: {size: 15, color: css("--encre")},
     customdata: V.map(d => d.n + "|" + d.s),
-    hovertemplate: V.map(d => `<b>${nomAff(d)}</b> (${d.s === "F" ? "fille" : "garçon"})<br>${vx.lab} : ${vx.f(d)}<br>${vy.lab} : ${vy.f(d)}<br>Naissances ${PER} : ${fmt(d.c)}<extra></extra>`),
+    hovertemplate: V.map(d => `<b>${nomAff(d)}</b> (${d.s === "F" ? t("fille", "girl") : t("garçon", "boy")})<br>${vx.lab}${t(" : ", ": ")}${vx.f(d)}<br>${vy.lab}${t(" : ", ": ")}${vy.f(d)}<br>${t("Naissances", "Births")} ${PER}${t(" : ", ": ")}${fmt(d.c)}<extra></extra>`),
     marker: {symbol: "star", size: 28, color: css("--jaune"), line: {width: 2, color: css("--encre")}}});
   const axe = v => Object.assign(axeBase(), {title: {text: v.lab, standoff: 16, font: {color: css("--encre"), size: 13}}, type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
     legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
-  const tl = {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
-  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur codent la même information"}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`;
+  const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
+    : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
+  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
+    ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour encode the same information"}${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
+    : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur codent la même information"}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
 }
 
 function facteur(k, e) {
@@ -667,34 +718,34 @@ function ouvrirFiche(cle) {
   const signe = x => x > 0 ? "+" + x : x;
   // Quelques repères visibles d'emblée; le reste se déroule au besoin.
   let h = `<div id="courbe"></div><div class="reperes">
-    ${e ? `<span><i>origine</i> ${esc(e.origine_categorie)}</span>` : ""}
-    ${e && e.signification ? `<span><i>sens</i> ${esc(e.signification)}</span>` : ""}
-    <span><i>pointe</i> ${d.pk || "n.d."}</span>
-    ${d.am ? `<span${tronque(d) ? ` title="Déjà donné avant 1980 : l'âge réel est sans doute plus élevé."` : ""}><i>âge médian</i> ${ANNEE_REF - d.am} ans${tronque(d) ? " ou plus" : ""}</span>` : ""}
-    ${e ? `<span><i>tradition québécoise</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
-    <details><summary><span><b>Toutes ses caractéristiques</b><small>prononciation, sonorité, diminutifs, rang en France et aux États-Unis…</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
-    <dl class="rang"><dt>Part de filles</dt><dd>${d.pf == null ? "n.d." : Math.round(d.pf * 100) + " %"}</dd>`;
+    ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
+    ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
+    <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
+    ${d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}</span>` : ""}
+    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
+    <details><summary><span><b>${t("Toutes ses caractéristiques", "All its characteristics")}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
+    <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
   if (e) {
-    h += `<dt>Origine</dt><dd>${esc(e.origine_detail)}</dd>
-      <dt>Se prononce</dt><dd>/${esc(e.api_fr)}/ en français<br>/${esc(e.api_en)}/ par un anglophone</dd>
-      <dt>Syllabes</dt><dd>${esc(e.syllabes_fr)}</dd><dt>Diminutifs</dt><dd>${esc(e.diminutifs) || "aucun"}</dd></dl>`;
+    h += `<dt>${t("Origine", "Origin")}</dt><dd>${esc(e.origine_detail)}</dd>
+      <dt>${t("Se prononce", "Pronounced")}</dt><dd>/${esc(e.api_fr)}/ ${t("en français", "in French")}<br>/${esc(e.api_en)}/ ${t("par un anglophone", "by an English speaker")}</dd>
+      <dt>${t("Syllabes", "Syllables")}</dt><dd>${esc(e.syllabes_fr)}</dd><dt>${t("Diminutifs", "Nicknames")}</dt><dd>${esc(e.diminutifs) || t("aucun", "none")}</dd></dl>`;
   } else h += `</dl>`;
   const autresSon = d.fam ? d.fam.filter(x => x !== d) : [];
-  const rangs = [["Québec", d.r, d.d, DER], ["France", d.frr, d.frn, DONNEES.meta.annee_fr], ["Ontario", d.onr, d.onn, DONNEES.meta.annee_on], ["États-Unis", d.usr, d.usn, DONNEES.meta.annee_us]];
-  h += `<div class="facteurs"><h3>Ici et ailleurs</h3><dl class="rang">${rangs.map(([l, r, n, a]) => `<dt>${l} ${a}</dt><dd>${r ? `rang ${fmt(r)} (${fmt(n)})` : "absent ou rare"}</dd>`).join("")}</dl>
-    ${autresSon.length ? `<p class="sous" style="margin:0;font-size:14px">Même prononciation : ${autresSon.map(x => `${nomAff(x)} (${fmt(x.t)})`).join(", ")} (naissances depuis 1980).</p>` : ""}</div></div>`;
-  h += e ? `<div class="facteurs"><h3>Facteurs estimés par IA (confiance ${esc(e.confiance)})</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0;font-size:13px">${esc(e.moquerie_detail)}</p>` : ""}</div>` : "<div></div>";
-  h += `</div><div class="note">${tronque(d) ? `<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. ` : ""}${N_MASQUE}</div></details>`;
+  const rangs = [[t("Québec", "Quebec"), d.r, d.d, DER], ["France", d.frr, d.frn, DONNEES.meta.annee_fr], ["Ontario", d.onr, d.onn, DONNEES.meta.annee_on], [t("États-Unis", "United States"), d.usr, d.usn, DONNEES.meta.annee_us]];
+  h += `<div class="facteurs"><h3>${t("Ici et ailleurs", "Here and elsewhere")}</h3><dl class="rang">${rangs.map(([l, r, n, a]) => `<dt>${l} ${a}</dt><dd>${r ? `${t("rang", "rank")} ${fmt(r)} (${fmt(n)})` : t("absent ou rare", "absent or rare")}</dd>`).join("")}</dl>
+    ${autresSon.length ? `<p class="sous" style="margin:0;font-size:14px">${t("Même prononciation : ", "Same pronunciation: ")}${autresSon.map(x => `${nomAff(x)} (${fmt(x.t)})`).join(", ")} ${t("(naissances depuis 1980).", "(births since 1980).")}</p>` : ""}</div></div>`;
+  h += e ? `<div class="facteurs"><h3>${t("Facteurs estimés par IA (confiance ", "AI-estimated factors (confidence: ")}${esc(conf(e.confiance))})</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0;font-size:13px">${esc(e.moquerie_detail)}</p>` : ""}</div>` : "<div></div>";
+  h += `</div><div class="note">${tronque(d) ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
   const series = [];
   [d, autre].filter(x => x && x.t > 0).sort((a, b) => a.s < b.s ? -1 : 1).forEach(x => {
-    const nom = x.s === "F" ? "Filles" : "Garçons", coul = css(x.s === "F" ? "--f" : "--m");
+    const nom = x.s === "F" ? t("Filles", "Girls") : t("Garçons", "Boys"), coul = css(x.s === "F" ? "--f" : "--m");
     series.push({type: "scatter", mode: "lines", name: nom, x: AN, y: x.y.map(v => v == null ? MID : v),
       line: {color: coul, width: 1.75, dash: x.s === "F" ? "solid" : "dot"},
-      text: x.y.map(v => v == null ? "1 à 4 (masqué)" : String(v)), hovertemplate: "%{x} : %{text}<extra>" + nom + "</extra>"});
+      text: x.y.map(v => v == null ? t("1 à 4 (masqué)", "1 to 4 (masked)") : String(v)), hovertemplate: "%{x} : %{text}<extra>" + nom + "</extra>"});
     const im = x.y.map((v, i) => v == null ? i : -1).filter(i => i >= 0);
-    if (im.length) series.push({type: "scatter", mode: "markers", name: "1 à 4 (masqué)", showlegend: false, hoverinfo: "skip",
+    if (im.length) series.push({type: "scatter", mode: "markers", name: t("1 à 4 (masqué)", "1 to 4 (masked)"), showlegend: false, hoverinfo: "skip",
       x: im.map(i => AN[i]), y: im.map(() => MID), marker: {symbol: "circle-open", size: 6, color: coul, line: {width: 1}}});
   });
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
@@ -703,7 +754,14 @@ function ouvrirFiche(cle) {
 }
 
 /* ---------- À propos ---------- */
-sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La banque recense les enfants admissibles à l'Allocation famille, ce qui inclut les enfants arrivés au Québec après leur naissance : les années récentes peuvent encore augmenter.</p>
+sel("v-apropos").innerHTML = EN ? `<h3>Source</h3><p>${esc(SOURCE)}. The database lists children eligible for Quebec's family allowance (Allocation famille), which includes children who arrived in Quebec after birth: recent years may still increase.</p>
+<h3>Popularity elsewhere</h3><p>France: INSEE, Fichier des prénoms (civil registry), July 2026 edition, births in ${DONNEES.meta.annee_fr}. Ontario: Government of Ontario, Ontario top baby names, births in ${DONNEES.meta.annee_on}. United States: Social Security Administration, names from Social Security card applications, births in ${DONNEES.meta.annee_us}. Names are matched without accents and by sex; in France, spellings that differ only by accents (Léa, Lea) are added together before ranking.</p>
+<h3>Selection</h3><p>${fmt(P.length)} name and sex combinations: first names, single or compound, given to at least 5 children of the same sex in the same year between ${AN[0]} and ${DER}. The source writes names in capitals without accents; the accented spelling comes from the AI.</p>
+<h3>Similar names</h3><p>Below a searched name, the closest names according to a Gower distance (1971), which combines variables of different types by scaling each difference between 0 and 1. Weights: sound (edit distance between French phonetic transcriptions) 3; share of girls 1.5; origin, Quebec tradition, sound and era (median year of birth) 1 each; ease in all languages, syllables, letters and popularity 0.5 each. Spellings pronounced the same are excluded (they appear in the name's card), as are names given to fewer than 30 children since 1980. The percentage is 1 minus the weighted distance.</p>
+<h3>Factors</h3><dl>${["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr", "c", "son", "am", "pf", "frn", "onn", "usn"].map(k => `<dt>${VARS[k].lab}</dt><dd>${VARS[k].def[0].toUpperCase() + VARS[k].def.slice(1)}.</dd>`).join("")}</dl>
+<p>The Quebec tradition, sound and ease factors are judgments by a language model (${esc(DONNEES.meta.enrichissement || "none")}), scored from -10 to +10. They are for exploring, not for settling anything. The AI wrote its notes in French; the English version is a translation. The trend compares births in the last 5 years with the previous 5 (rising if ×1.5 or more, falling if ÷1.5 or more).</p>
+<p class="signe">A small project by Yannick Dufresne, made for fun. A question, an error, an idea? <a href="#" id="ecrire">Write to me</a>. The code and data are on <a href="https://github.com/YannickDufresne/prenoms-quebec" target="_blank" rel="noopener">GitHub</a>.</p>`
+  : `<h3>Source</h3><p>${esc(SOURCE)}. La banque recense les enfants admissibles à l'Allocation famille, ce qui inclut les enfants arrivés au Québec après leur naissance : les années récentes peuvent encore augmenter.</p>
 <h3>Popularité ailleurs</h3><p>France : INSEE, Fichier des prénoms (État civil), édition de juillet 2026, naissances de ${DONNEES.meta.annee_fr}. Ontario : gouvernement de l'Ontario, Ontario top baby names, naissances de ${DONNEES.meta.annee_on}. États-Unis : Social Security Administration, prénoms des demandes de carte de sécurité sociale, naissances de ${DONNEES.meta.annee_us}. Les prénoms sont appariés sans accents et par sexe; en France, les graphies qui ne diffèrent que par les accents (Léa, Lea) sont additionnées avant le classement.</p>
 <h3>Sélection</h3><p>${fmt(P.length)} combinaisons prénom et sexe : prénoms, simples ou composés, donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}. La source écrit les prénoms en majuscules sans accents; la graphie accentuée vient de l'IA.</p>
 <h3>Prénoms semblables</h3><p>Sous un prénom cherché, les prénoms les plus proches selon une distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son (distance d'édition entre les transcriptions phonétiques en français) 3; part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacun; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacun. Les graphies qui se prononcent pareil sont exclues (elles figurent dans la fiche), de même que les prénoms donnés à moins de 30 enfants depuis 1980. Le pourcentage est 1 moins la distance pondérée.</p>
@@ -711,10 +769,14 @@ sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La 
 <p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>
 <p class="signe">Un petit projet de Yannick Dufresne, fait pour le plaisir. Une question, une erreur, une idée? <a href="#" id="ecrire">Écrivez-moi</a>. Le code et les données sont sur <a href="https://github.com/YannickDufresne/prenoms-quebec" target="_blank" rel="noopener">GitHub</a>.</p>`;
 // Adresse assemblée au clic seulement, pour la cacher aux robots qui ramassent les courriels.
-sel("ecrire").addEventListener("click", ev => { ev.preventDefault(); location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent("Prénoms du Québec"); });
+sel("ecrire").addEventListener("click", ev => { ev.preventDefault(); location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent(t("Prénoms du Québec", "Quebec Baby Names")); });
 
 /* ---------- Carrousel « Saviez-vous que » ---------- */
 const FAITS = DONNEES.faits || [];
+// Version anglaise : textes, notes, colonnes et noms de séries traduits par le script 05 (les prénoms restent tels quels).
+const estSexeNom = n => ["Filles", "Garçons", "Girls", "Boys"].includes(n);
+if (EN) FAITS.forEach(f => { if (f.texte_en) f.texte = f.texte_en; if (f.note_en) f.note = f.note_en; const g = f.graphique; if (!g) return;
+  if (g.colonnes_en) g.colonnes = g.colonnes_en; (g.series || []).forEach(s => { if (s.nom_en) s.nom = s.nom_en; }); });
 function dessinerFait(svg, g) {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 120, NS = "http://www.w3.org/2000/svg";
   const coul = s => css(s === "F" ? "--c2" : s === "M" ? "--c1" : /^s[1-5]$/.test(s) ? "--c" + s[1] : "--c5");
@@ -730,7 +792,7 @@ function dessinerFait(svg, g) {
       leg += `<g transform="translate(${lx},${ly})"><rect width="10" height="10" rx="3" fill="${coul(t.sexe)}"/><text x="14" y="9" font-size="12" fill="${css("--encre")}">${esc(t.nom)}</text></g>`;
       lx += lw + 10;
     });
-    const nomsLongs = g.series.every(t => t.sexe === "F" || t.sexe === "M") && g.series.some(t => t.nom !== "Filles" && t.nom !== "Garçons") ? Math.max(...g.series.map(t => t.nom.length)) * 7 : 0;
+    const nomsLongs = g.series.every(t => t.sexe === "F" || t.sexe === "M") && g.series.some(t => !estSexeNom(t.nom)) ? Math.max(...g.series.map(t => t.nom.length)) * 7 : 0;
     const L = 8, R = W - 64 - nomsLongs, T = multi ? ly + 26 : 10, B = H - 20;
     const X = i => L + (R - L) * i / (xs.length - 1), Y = v => B - (B - T) * (v - lo) / (hi - lo);
     h += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="${css("--ligne")}"/>`;
@@ -740,11 +802,11 @@ function dessinerFait(svg, g) {
       const pts = t.y.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
       h += `<polyline points="${pts.join(" ")}" fill="none" stroke="${coul(t.sexe)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
       const k = t.y.length - 1, v = t.y[k];
-      if (v != null) { h += `<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="${coul(t.sexe)}"/>`; fin.push({y: Y(v), txt: `${String(v).replace(".", ",")}${g.unite === "%" ? " %" : ""}`, nom: t.nom}); }
+      if (v != null) { h += `<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="${coul(t.sexe)}"/>`; fin.push({y: Y(v), txt: `${EN ? String(v) : String(v).replace(".", ",")}${g.unite === "%" ? (EN ? "%" : " %") : ""}`, nom: t.nom}); }
     });
     fin.sort((a, b) => a.y - b.y); for (let i = 1; i < fin.length; i++) if (fin[i].y - fin[i - 1].y < 15) fin[i].y = fin[i - 1].y + 15;
     const parSexe = g.series.every(t => t.sexe === "F" || t.sexe === "M");
-    fin.forEach(f => h += `<text x="${R + 8}" y="${f.y + 4}" font-size="12" fill="${css("--encre")}">${f.txt}${g.series.length > 1 && parSexe ? " " + (f.nom === "Filles" || f.nom === "Garçons" ? f.nom.charAt(0) : f.nom) : ""}</text>`);
+    fin.forEach(f => h += `<text x="${R + 8}" y="${f.y + 4}" font-size="12" fill="${css("--encre")}">${f.txt}${g.series.length > 1 && parSexe ? " " + (estSexeNom(f.nom) ? f.nom.charAt(0) : f.nom) : ""}</text>`);
     if (!parSexe && g.series.length > 1) h += leg;
   } else if (g.type === "barres") {
     const n = g.libelles.length, mx = Math.max(...g.valeurs), lab = Math.min(110, W * .28), R = W - 70, hb = Math.min(16, (H - 4) / n - 6);
@@ -759,7 +821,7 @@ function dessinerFait(svg, g) {
 }
 if (FAITS.length) {
   const piste = sel("faits-piste"); sel("faits").hidden = false;
-  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1} sur ${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique && f.graphique.type === "tableau" ? `<table class="tab-fait"><tr>${f.graphique.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${f.graphique.lignes.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>` : f.graphique ? `<svg data-i="${i}" role="img" aria-label="Graphique"></svg>` : ""}${f.note ? `<p class="note-fait">${esc(f.note)}</p>` : ""}</article>`).join("");
+  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1}${t(" sur ", " of ")}${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique && f.graphique.type === "tableau" ? `<table class="tab-fait"><tr>${f.graphique.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${f.graphique.lignes.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>` : f.graphique ? `<svg data-i="${i}" role="img" aria-label="${t("Graphique", "Chart")}"></svg>` : ""}${f.note ? `<p class="note-fait">${esc(f.note)}</p>` : ""}</article>`).join("");
   let cur = 0, largeur = 0;
   const pos = () => cur;
   const maj = () => sel("f-pos").textContent = `${cur + 1} / ${FAITS.length}`;
@@ -795,9 +857,10 @@ function choisir(cle, remonter) {
 function rafraichir() {
   majGenre();
   const L = filtrer();
-  sel("compte").textContent = fmt(L.length) + (L.length > 1 ? " prénoms" : " prénom");
+  sel("compte").textContent = fmt(L.length) + (L.length > 1 ? t(" prénoms", " names") : t(" prénom", " name"));
   resumeRecherche();
   const V = vedettes(), cleV = V.length ? V[0].n + "|" + V[0].s : "";
+  if (V.length) compterRecherche(V[0].n);
   if (!cleV) sel("q-fiche").innerHTML = "";
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
