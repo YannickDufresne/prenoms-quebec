@@ -50,6 +50,7 @@ button,select,input{font:inherit;color:inherit}
 
 <style>
 body{--t:var(--menthe);--t2:var(--s4)}
+body{--accent:var(--t2)}
 body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(--ciel);--t2:var(--m)}body[data-genre="E"]{--t:var(--beurre);--t2:var(--s3)}
 .tete,.cherche{transition:background-color .35s}
 .tete{position:relative;background:var(--t);border-radius:0 0 36px 36px;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:start}
@@ -60,7 +61,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .apropos-lien:hover{background:var(--accent);color:#fff}
 #apropos{max-width:760px;width:calc(100% - 32px);border:0;border-radius:28px;padding:28px 32px;background:var(--bg);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.18)}
 #apropos::backdrop{background:rgba(58,54,64,.35)}
-#apropos .fermer{position:sticky;top:0;float:right;border:0;background:var(--rose);border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+#apropos .fermer{position:sticky;top:0;float:right;border:0;background:var(--t);border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
 .tete h1{font-size:clamp(40px,6vw,76px);text-wrap:balance}
 .tete p{max-width:560px;margin:16px 0 0;color:var(--sourdine);font-size:16px}
 .cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:600px}
@@ -75,7 +76,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-fiche summary i{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--encre);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:24px;line-height:1;transition:transform .2s}
 #q-fiche summary:hover i{background:var(--accent)}
 #q-fiche details[open] summary i{transform:rotate(45deg)}
-#q-fiche details{transition:box-shadow .2s}#q-fiche details:hover{box-shadow:0 0 0 2px var(--m)}
+#q-fiche details{transition:box-shadow .2s}#q-fiche details:hover{box-shadow:0 0 0 2px var(--t2)}
 #q-fiche summary::-webkit-details-marker{display:none}
 #q-fiche .grille{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:12px}
 @media (max-width:600px){#q-fiche .grille{grid-template-columns:1fr}}
@@ -108,7 +109,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 
 .cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
-.cherche input:focus-visible{box-shadow:0 0 0 3px var(--m)}
+.cherche input:focus-visible{box-shadow:0 0 0 3px var(--t2)}
 #q-res{margin-top:12px;font-size:16px;color:var(--encre);min-height:24px}
 #q-res .rang-clair{font-size:15px;margin:2px 0 2px}
 #q-res .rang-clair sup{font-size:.7em}
@@ -116,7 +117,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-res .gros{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:500}
 #q-res .petit{font-size:13px;color:var(--sourdine)}
 #q-res button{border:0;background:var(--bg);border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font:inherit;font-size:14px;color:var(--encre);cursor:pointer}
-#q-res button:hover{background:var(--rose)}
+#q-res button:hover{background:var(--t)}
 #q-res .voir{background:var(--encre);color:var(--bg)}#q-res .voir:hover{background:var(--accent)}
 .tab-fait{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 0}
 .tab-fait th{font-weight:500;color:var(--sourdine);text-align:left;font-size:13px;padding:2px 6px}
@@ -133,7 +134,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .faits-tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .etiquette{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:16px;color:var(--accent)}
 .nav-faits{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sourdine)}
-.nav-faits button{border:0;background:var(--rose);color:var(--encre);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.nav-faits button{border:0;background:var(--t);color:var(--encre);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
 .nav-faits button:hover{background:var(--accent);color:#fff}
 .faits-piste{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
 .faits-piste::-webkit-scrollbar{display:none}
@@ -183,6 +184,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 
 <style>
 #filtres{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
+.f[hidden]{display:none}
 .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sourdine)}
 .f select,.f input[type=text],.f input[type=number]{border:0;background:var(--gris);padding:7px 12px;font-size:16px;border-radius:12px}
 .f input[type=number]{width:64px}
@@ -199,13 +201,13 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .glis input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ciel)}
 .case{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--encre);min-height:36px;cursor:pointer}
 .case input{accent-color:var(--accent);width:16px;height:16px}
-.lien{border:0;background:var(--rose);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--encre)}
+.lien{border:0;background:var(--bg);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--encre)}
 .lien:hover{background:var(--accent);color:#fff}
 #compte{font-size:14px;color:var(--sourdine)}
 .expl-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
 .expl-tete h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:clamp(26px,3vw,34px);margin:0}
 .intro-nuage{font-size:14px;color:var(--sourdine);margin:4px 0 8px;max-width:760px}
-.reglages{background:var(--gris);border-radius:24px;padding:16px 20px 20px;margin:6px 0 10px}
+.reglages{background:color-mix(in srgb,var(--t),var(--t2) 14%);transition:background-color .35s;border-radius:24px;padding:16px 20px 20px;margin:6px 0 10px}
 .reglages h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:17px;margin:0 0 10px}
 .reglages .controles{margin-bottom:18px}
 .reglages .f select,.reglages .f input[type=number]{background:var(--bg)}
@@ -221,15 +223,13 @@ main{display:block;padding-block:18px 48px}
 #palmares h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;margin:0 0 2px}
 #palmares .sous{font-size:13px;color:var(--sourdine);margin:0 0 12px}
 .pal-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nav-faits button:disabled{opacity:.35;cursor:default;background:var(--rose);color:var(--encre)}
+.nav-faits button:disabled{opacity:.35;cursor:default;background:var(--t);color:var(--encre)}
 .pal{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px) / 3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
 .pal::-webkit-scrollbar{display:none}
 .pal>div{scroll-snap-align:start}
 @media (max-width:900px){.pal{grid-auto-columns:calc((100% - 12px) / 2)}}
 @media (max-width:600px){.pal{grid-auto-columns:86%}}
-.pal>div{border-radius:20px;padding:14px 16px 12px;background:var(--rose)}
-.pal>div:nth-child(6n+2){background:var(--ciel)}.pal>div:nth-child(6n+3){background:var(--menthe)}
-.pal>div:nth-child(6n+4){background:var(--beurre)}.pal>div:nth-child(6n+5){background:var(--ciel)}.pal>div:nth-child(6n+6){background:var(--menthe)}
+.pal>div{border-radius:20px;padding:14px 16px 12px;background:color-mix(in srgb,var(--t),var(--t2) 14%);transition:background-color .35s}
 .pal .crit{font-size:13px;color:var(--sourdine);display:block;margin-bottom:6px}
 .pal .l{margin:4px 0 8px}
 .pal ol{list-style:none;margin:2px 0 0;padding:0}
@@ -296,7 +296,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
   <div class="f"><span data-en="Syllables">Syllabes</span><span class="duo"><input type="number" id="smin" min="1" max="8"> <span data-en="to">à</span> <input type="number" id="smax" min="1" max="8"></span></div>
   <div class="f"><span data-en="Origin">Origine</span><select id="origine"><option value="" data-en="All">Toutes</option></select></div>
   <div class="f"><span data-en="Trend">Tendance</span><select id="tendance"><option value="" data-en="All">Toutes</option><option value="en hausse" data-en="rising">en hausse</option><option value="stable" data-en="stable">stable</option><option value="en baisse" data-en="falling">en baisse</option><option value="trop rare" data-en="too rare">trop rare</option></select></div>
-  <div class="f"><span data-en="Gender mix">Mixité</span><select id="mixite"><option value="" data-en="All">Toutes</option><option value="epi" data-en="Gender-neutral (20 to 80% girls)">Épicène (20 à 80 % de filles)</option><option value="f" data-en="Mostly girls">Surtout féminin</option><option value="m" data-en="Mostly boys">Surtout masculin</option></select></div>
+  <div class="f" hidden><span data-en="Gender mix">Mixité</span><select id="mixite"><option value="" data-en="All">Toutes</option><option value="epi" data-en="Gender-neutral (20 to 80% girls)">Épicène (20 à 80 % de filles)</option><option value="f" data-en="Mostly girls">Surtout féminin</option><option value="m" data-en="Mostly boys">Surtout masculin</option></select></div>
   <div class="f"><span><span data-en="Births">Naissances</span> <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> <span data-en="to">à</span> <input type="number" id="cmax" min="0"></span></div>
   <button class="lien" id="reinit" data-en="Reset →">Réinitialiser →</button>
 </div>
@@ -351,9 +351,9 @@ const PUBLIC = /(^|\.)(github\.io|prenoms\.quebec)$/.test(location.hostname);
 if (PUBLIC) { const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
   sc.dataset.goatcounter = "https://ydufresne.goatcounter.com/count"; document.head.appendChild(sc); }
 // Le nombre de visites s'ajoute à la pastille « Gratuit, sans pub » (compteur public de GoatCounter),
-// seulement à partir de 500 visites pour ne pas afficher un petit chiffre au lancement.
+// dès la première visite.
 if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r.json() : null).then(j => {
-  const n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : 0; if (!(n >= 500)) return;
+  const n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : 0; if (!(n >= 1)) return;
   document.querySelector(".cadeau").insertAdjacentHTML("beforeend", t(` · déjà ${fmt(n)} visites`, ` · ${fmt(n)} visits so far`)); }).catch(() => {});
 const comptes = new Set();
 let minuteur = null;
@@ -583,7 +583,8 @@ function extremes(L, f, k = 3) {
   k = Math.min(k, Math.floor(ok.length / 2));
   if (!k) return null;
   // Une seule graphie par prénom : CHARLES ALEXANDRE et CHARLES-ALEXANDRE comptent pour un.
-  const cle = d => nomAff(d).toLowerCase().replace(/[-\s.']/g, "") + d.s;
+  // Sans filtre de sexe (Tous, Épicènes), un prénom donné aux deux sexes n'apparaît qu'une fois.
+  const cle = d => nomAff(d).toLowerCase().replace(/[-\s.']/g, "") + (sel("sexe").value ? d.s : "");
   const tri = s => { const vus = new Set();
     return [...ok].sort((a, b) => s * (f(b) - f(a)) || b.c - a.c || hasard(a) - hasard(b))
       .filter(d => !vus.has(cle(d)) && vus.add(cle(d))).slice(0, k); };
@@ -888,7 +889,7 @@ lirePeriode();
 document.querySelectorAll("#filtres input, #filtres select, .controles select, .controles input").forEach(el =>
   el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", rafraichir));
 sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=text], #filtres input[type=number]").forEach(i => i.value = ""); sel("pa").value = DER - 4; sel("pb").value = DER;
-  document.querySelectorAll("#filtres select").forEach(s => s.value = ""); rafraichir(); };
+  document.querySelectorAll("#filtres select").forEach(s => s.value = ""); poserGenre(""); rafraichir(); };
 rafraichir();
 sel("nuage").on("plotly_click", ev => choisir(ev.points[0].customdata, true));
 sel("ouvrir-apropos").onclick = () => sel("apropos").showModal();
