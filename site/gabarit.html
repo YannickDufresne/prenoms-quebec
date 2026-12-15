@@ -657,6 +657,9 @@ function facteur(k, e) {
     <div class="rail${v.sansMilieu ? "" : " mid"}"><i style="left:${(x - v.min) / (v.max - v.min) * 100}%"></i></div>
     <div class="bornes"><span>${v.bornes[0]}</span><span>${v.bornes[1]}</span></div></div>`;
 }
+// Censure à gauche : un prénom déjà très donné en 1980 (au moins la moitié de son sommet) existait avant
+// le début des données; son âge médian, calculé depuis 1980, est alors une borne inférieure.
+const tronque = d => { const v = d.y.map(x => x == null ? 2.5 : x); return v[0] >= .5 * Math.max(...v); };
 function ouvrirFiche(cle) {
   const d = parCle[cle]; if (!d) return;
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
@@ -666,7 +669,7 @@ function ouvrirFiche(cle) {
     ${e ? `<span><i>origine</i> ${esc(e.origine_categorie)}</span>` : ""}
     ${e && e.signification ? `<span><i>sens</i> ${esc(e.signification)}</span>` : ""}
     <span><i>pointe</i> ${d.pk || "n.d."}</span>
-    ${d.am ? `<span><i>âge médian</i> ${ANNEE_REF - d.am} ans</span>` : ""}
+    ${d.am ? `<span${tronque(d) ? ` title="Déjà donné avant 1980 : l'âge réel est sans doute plus élevé."` : ""}><i>âge médian</i> ${ANNEE_REF - d.am} ans${tronque(d) ? " ou plus" : ""}</span>` : ""}
     ${e ? `<span><i>tradition québécoise</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
     <details><summary><span><b>Toutes ses caractéristiques</b><small>prononciation, sonorité, diminutifs, rang en France et aux États-Unis…</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>Part de filles</dt><dd>${d.pf == null ? "n.d." : Math.round(d.pf * 100) + " %"}</dd>`;
@@ -680,7 +683,7 @@ function ouvrirFiche(cle) {
   h += `<div class="facteurs"><h3>Ici et ailleurs</h3><dl class="rang">${rangs.map(([l, r, n, a]) => `<dt>${l} ${a}</dt><dd>${r ? `rang ${fmt(r)} (${fmt(n)})` : "absent ou rare"}</dd>`).join("")}</dl>
     ${autresSon.length ? `<p class="sous" style="margin:0;font-size:14px">Même prononciation : ${autresSon.map(x => `${nomAff(x)} (${fmt(x.t)})`).join(", ")} (naissances depuis 1980).</p>` : ""}</div></div>`;
   h += e ? `<div class="facteurs"><h3>Facteurs estimés par IA (confiance ${esc(e.confiance)})</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0;font-size:13px">${esc(e.moquerie_detail)}</p>` : ""}</div>` : "<div></div>";
-  h += `</div><div class="note">${N_MASQUE}</div></details>`;
+  h += `</div><div class="note">${tronque(d) ? `<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. ` : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
   const series = [];
