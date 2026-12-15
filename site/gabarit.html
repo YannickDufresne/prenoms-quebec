@@ -207,7 +207,26 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .expl-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
 .expl-tete h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:clamp(26px,3vw,34px);margin:0}
 .intro-nuage{font-size:14px;color:var(--sourdine);margin:4px 0 8px;max-width:760px}
-.reglages{background:color-mix(in srgb,var(--t),var(--t2) 14%);transition:background-color .35s;border-radius:24px;padding:16px 20px 20px;margin:6px 0 10px}
+.carte{position:relative}
+#q-sembl .vers-nuage{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;background:var(--encre);color:var(--bg);font:inherit;font-size:15px;padding:10px 16px;cursor:pointer}
+#q-sembl .vers-nuage:hover{background:var(--accent)}
+.vers-nuage span{display:inline-block;margin-left:4px;animation:vers 1.6s ease-in-out infinite}
+@keyframes vers{50%{transform:translateY(3px)}}
+.carte-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.carte-pied{display:flex;justify-content:center;margin-top:-4px}
+.pilule{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:999px;padding:4px 6px 4px 14px;transition:background-color .35s;cursor:pointer}
+.pilule span{color:var(--t2);font-size:16px}
+.pilule select{border:0;background:transparent;font:inherit;font-size:15px;color:var(--encre);padding:6px 6px;cursor:pointer;max-width:62vw}
+.pilule:hover,.pilule:focus-within{box-shadow:0 0 0 2px var(--t2)}
+.reglages summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reglages summary::-webkit-details-marker{display:none}
+.reglages summary b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:17px}
+.reglages summary small{display:block;font-size:13px;color:var(--sourdine);margin-top:2px}
+.reglages summary i{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--encre);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:22px;line-height:1;transition:transform .2s}
+.reglages summary:hover i{background:var(--accent)}
+.reglages[open] summary i{transform:rotate(45deg)}
+.reglages[open] summary{margin-bottom:14px}
+.reglages{background:color-mix(in srgb,var(--t),var(--t2) 14%);transition:background-color .35s;border-radius:24px;padding:14px 20px;margin:6px 0 10px}
 .reglages h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:17px;margin:0 0 10px}
 .reglages .controles{margin-bottom:18px}
 .reglages .f select,.reglages .f input[type=number]{background:var(--bg)}
@@ -265,7 +284,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 <main class="g">
 <div>
   <section class="vue active" id="v-nuage">
-    <div class="expl-tete"><h2 data-en="Explore the names">Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
+    <div class="expl-tete"><h2 data-en="The name constellation">La constellation des prénoms</h2><span id="compte" aria-live="polite"></span></div>
   <div class="explorer-ctrl">
   <div class="genre" role="group" aria-label="Explorer les prénoms de" data-en-label="Explore names for">
       <button data-g="" aria-pressed="true"><i></i><span data-en="All">Tous</span></button><button data-g="F" aria-pressed="false"><i></i><span data-en="Girls">Filles</span></button><button data-g="M" aria-pressed="false"><i></i><span data-en="Boys">Garçons</span></button><button data-g="E" aria-pressed="false"><i></i><span data-en="Gender-neutral">Épicènes</span></button>
@@ -277,20 +296,22 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
   </div>
   </div>
 
-    <p class="intro-nuage" data-en="Each dot is a name. Choose which names to explore, click a dot to see it at the top, and change the axes or filter below the chart.">Chaque point est un prénom. Choisissez quels prénoms explorer, cliquez sur un point pour le voir en haut, et changez les axes ou filtrez sous le graphique.</p>
-    <div class="carte"><div id="nuage"></div></div>
+    <p class="intro-nuage" data-en="Each dot is a name, placed according to two of its traits. Change the traits on the axes, and click a dot to see it at the top.">Chaque point est un prénom, placé selon deux de ses traits. Changez les traits sur les axes, et cliquez sur un point pour le voir en haut.</p>
+    <div class="carte">
+      <div class="carte-tete">
+        <label class="pilule"><span aria-hidden="true">↕</span><select id="ay" aria-label="Axe vertical" data-en-label="Vertical axis"></select></label>
+        <label class="pilule"><select id="topn" aria-label="Prénoms affichés" data-en-label="Names shown"><option value="" data-en="All names">Tous les prénoms</option><option value="25" data-en="Top 25">Les 25 plus donnés</option><option value="50" data-en="Top 50">Les 50 plus donnés</option><option value="100" selected data-en="Top 100">Les 100 plus donnés</option><option value="-25" data-en="Bottom 25">Les 25 moins donnés</option><option value="-50" data-en="Bottom 50">Les 50 moins donnés</option><option value="-100" data-en="Bottom 100">Les 100 moins donnés</option></select></label>
+      </div>
+      <div id="nuage"></div>
+      <div class="carte-pied"><label class="pilule"><span aria-hidden="true">↔</span><select id="ax" aria-label="Axe horizontal" data-en-label="Horizontal axis"></select></label></div>
+    </div>
     <p class="def" id="def-axes"></p>
-    <div class="reglages">
-      <h3 data-en="Change the chart">Changer le graphique</h3>
+    <details class="reglages">
+      <summary><span><b data-en="Filter and adjust">Filtrer et ajuster</b><small data-en="letters, syllables, origin, trend, dot size…">lettres, syllabes, origine, tendance, taille des points…</small></span><i aria-hidden="true">+</i></summary>
       <div class="controles">
-      <div class="f"><span data-en="Horizontal axis">Axe horizontal</span><select id="ax"></select></div>
-      <div class="f"><span data-en="Vertical axis">Axe vertical</span><select id="ay"></select></div>
       <div class="f"><span data-en="Dot size">Taille des points</span><select id="taille"><option value="frequents" data-en="Most common = biggest">Plus fréquents en gros</option><option value="rares" data-en="Rarest = biggest">Plus rares en gros</option><option value="egale" data-en="Same size">Taille égale</option></select></div>
-      <div class="f"><span data-en="Colour">Couleur</span><select id="coul"><option value="sexe" data-en="Sex">Sexe</option><option value="tendance" data-en="Trend">Tendance</option></select></div>
-      <div class="f"><span data-en="Names shown">Prénoms affichés</span><select id="topn"><option value="" data-en="All">Tous</option><option value="25" data-en="Top 25">Les 25 plus donnés</option><option value="50" data-en="Top 50">Les 50 plus donnés</option><option value="100" selected data-en="Top 100">Les 100 plus donnés</option><option value="-25" data-en="Bottom 25">Les 25 moins donnés</option><option value="-50" data-en="Bottom 50">Les 50 moins donnés</option><option value="-100" data-en="Bottom 100">Les 100 moins donnés</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> <span data-en="Show names">Noms visibles</span></label>
     </div>
-      <h3 data-en="Filter the names">Filtrer les prénoms</h3>
 <div id="filtres" aria-label="Filtres" data-en-label="Filters">
   <div class="f"><span data-en="Letters">Lettres</span><span class="duo"><input type="number" id="lmin" min="1" max="20"> <span data-en="to">à</span> <input type="number" id="lmax" min="1" max="20"></span></div>
   <div class="f"><span data-en="Syllables">Syllabes</span><span class="duo"><input type="number" id="smin" min="1" max="8"> <span data-en="to">à</span> <input type="number" id="smax" min="1" max="8"></span></div>
@@ -300,7 +321,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
   <div class="f"><span><span data-en="Births">Naissances</span> <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> <span data-en="to">à</span> <input type="number" id="cmax" min="0"></span></div>
   <button class="lien" id="reinit" data-en="Reset →">Réinitialiser →</button>
 </div>
-    </div>
+    </details>
     <div class="note" id="note-nuage"></div>
     <div id="palmares" aria-live="polite"></div>
   </section>
@@ -537,6 +558,8 @@ function resumeRecherche() {
 `;
     sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${t("Prénoms qui lui ressemblent", "Similar names")}</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div>
         <span class="petit">${t("Ressemblance de son, d'origine, d'époque et de caractère.", "Similar in sound, origin, era and character.")}</span></div>` : "";
+    sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
+    sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
     el.querySelectorAll(".sexe-nom button").forEach(b => b.onclick = () => { choixSexe = b.dataset.sx; rafraichir(); });
   } else {
     const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
@@ -597,7 +620,8 @@ function dessinerPalmares(L) {
   const signe = v => v > 0 ? "+" + v : String(v);
   const btn = d => `<button data-cle="${esc(d.n)}|${d.s}"><span class="pastille p${d.s}"></span>${nomAff(d)}</button>`;
   const pos = (v, a, b) => Math.max(0, Math.min(100, 100 * (v - a) / (b - a)));
-  const V = vedettes(), estV = d => V.includes(d);
+  // Sans filtre de sexe, le prénom cherché n'est placé qu'une fois (son sexe le plus fréquent).
+  const V = vedettes().filter((d, i, a) => sel("sexe").value || a.findIndex(x => x.n === d.n) === i), estV = d => V.includes(d);
   const groupe = (tag, ds, f, val) => `<div class="l"><span class="tag">${tag}</span><ol>${ds.map(d =>
     `<li${estV(d) ? ' class="moi"' : ""}><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></li>`).join("")}</ol></div>`;
   // Rang avec égalités (comme aux Olympiques) : 1 + nombre de prénoms strictement au-dessus.
@@ -649,7 +673,7 @@ function dessinerPalmares(L) {
 /* ---------- Nuage ---------- */
 function dessinerNuage(L) {
   dessinerPalmares(L);
-  const kx = sel("ax").value, ky = sel("ay").value, vx = VARS[kx], vy = VARS[ky], mode = sel("coul").value, mt = sel("taille").value;
+  const kx = sel("ax").value, ky = sel("ay").value, vx = VARS[kx], vy = VARS[ky], mt = sel("taille").value;
   sel("def-axes").innerHTML = `<b>${vx.lab}</b>${t(" : ", ": ")}${vx.def}. <b>${vy.lab}</b>${t(" : ", ": ")}${vy.def}.`;
   const ok = (v, d) => v.f(d) != null && (!v.log || v.f(d) > 0);
   // Sans filtre de sexe, un prénom donné aux deux sexes devient un seul point (sinon, deux points et deux étiquettes
@@ -673,17 +697,16 @@ function dessinerNuage(L) {
   const taille = d => { if (mt === "egale" || lmx === lmn) return dense ? 6 : 10;
     const z = (Math.log(d.c + 1) - lmn) / (lmx - lmn); return tMin + tEcart * (mt === "rares" ? 1 - z : z); };
   const nomsV = new Set(vedettes().map(d => d.n));   // déjà nommés par l'étoile
-  const groupes = epi && mode === "sexe" ? [{lab: t("Prénoms épicènes", "Gender-neutral names"), epi: true, f: () => true}]
-    : mode === "sexe"
-    ? [["F", t("Filles", "Girls"), "--f", "circle"], ["M", t("Garçons", "Boys"), "--m", "diamond"]].map(([k, lab, c, sym]) => ({lab, c: css(c), sym, f: d => d.s === k}))
-    : [["en hausse", "--m", "triangle-up"], ["stable", "--stable", "circle"], ["en baisse", "--f", "triangle-down"], ["trop rare", "--stable", "circle-open"]]
-        .map(([k, c, sym]) => ({lab: tend(k), c: css(c), sym, f: d => d.tr === k}));
+  // La couleur code toujours le sexe (ou la part de filles en mode Épicènes); la tendance récente est une petite flèche après le nom.
+  const groupes = epi ? [{lab: t("Prénoms épicènes", "Gender-neutral names"), epi: true, f: () => true}]
+    : [["F", t("Filles", "Girls"), "--f", "circle"], ["M", t("Garçons", "Boys"), "--m", "diamond"]].map(([k, lab, c, sym]) => ({lab, c: css(c), sym, f: d => d.s === k}));
+  const fleche = d => d.tr === "en hausse" ? ` <span style="color:${css("--s4")}">↗</span>` : d.tr === "en baisse" ? ` <span style="color:${css("--sourdine")}">↘</span>` : "";
   const traces = groupes.map(g => { const D = pts.filter(g.f); return {
     type: "scatter", mode: labels ? "markers+text" : "markers", name: g.lab,
     x: D.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: D.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
-    text: D.map(d => nomsV.has(d.n) ? "" : nomAff(d)), textposition: "top center", textfont: {size: 12, color: css("--encre")},
+    text: D.map(d => nomsV.has(d.n) ? "" : nomAff(d) + fleche(d)), textposition: "top center", textfont: {size: 12, color: css("--encre")},
     customdata: D.map(d => d.n + "|" + d.s),
-    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.mixte || epi ? Math.round(100 * d.pf) + t(" % de filles", "% girls") : d.s === "F" ? t("fille", "girl") : t("garçon", "boy")})<br>${vx.lab}${t(" : ", ": ")}${vx.f(d)}<br>${vy.lab}${t(" : ", ": ")}${vy.f(d)}<br>${t("Naissances", "Births")} ${PER}${t(" : ", ": ")}${fmt(d.c)}<extra></extra>`),
+    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.mixte || epi ? Math.round(100 * d.pf) + t(" % de filles", "% girls") : d.s === "F" ? t("fille", "girl") : t("garçon", "boy")})<br>${vx.lab}${t(" : ", ": ")}${vx.f(d)}<br>${vy.lab}${t(" : ", ": ")}${vy.f(d)}<br>${t("Naissances", "Births")} ${PER}${t(" : ", ": ")}${fmt(d.c)}<br>${t("Tendance récente : ", "Recent trend: ")}${tend(d.tr)}<extra></extra>`),
     showlegend: !g.epi,
     marker: g.epi
       // Épicènes : un seul symbole, couleur graduée du bleu (plus de garçons) au rose (plus de filles).
@@ -695,18 +718,19 @@ function dessinerNuage(L) {
   const V = vedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
     x: V.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: V.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
-    text: V.map(d => "<b>" + nomAff(d) + "</b>"), textposition: "top center", textfont: {size: 15, color: css("--encre")},
+    text: V.map(d => "<b>" + nomAff(d) + "</b>" + fleche(d)), textposition: "top center", textfont: {size: 15, color: css("--encre")},
     customdata: V.map(d => d.n + "|" + d.s),
     hovertemplate: V.map(d => `<b>${nomAff(d)}</b> (${d.s === "F" ? t("fille", "girl") : t("garçon", "boy")})<br>${vx.lab}${t(" : ", ": ")}${vx.f(d)}<br>${vy.lab}${t(" : ", ": ")}${vy.f(d)}<br>${t("Naissances", "Births")} ${PER}${t(" : ", ": ")}${fmt(d.c)}<extra></extra>`),
     marker: {symbol: "star", size: 28, color: css("--jaune"), line: {width: 2, color: css("--encre")}}});
-  const axe = v => Object.assign(axeBase(), {title: {text: v.lab, standoff: 16, font: {color: css("--encre"), size: 13}}, type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
-  Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
-    legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+  // Les titres d'axes sont les menus au-dessus et sous le graphique.
+  const axe = v => Object.assign(axeBase(), {type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
+  Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 28, l: 44}, xaxis: axe(vx), yaxis: axe(vy),
+    legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
   const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
     : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
-    ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour encode the same information"}${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
-    : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur codent la même information"}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
+    ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour: sex"}; arrows: recent trend (births in the last 5 years compared with the previous 5), whatever the chosen period${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
+    : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur : sexe"}; flèches : tendance récente (naissances des 5 dernières années comparées aux 5 précédentes), peu importe la période choisie${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
 }
 
 function facteur(k, e) {
@@ -886,7 +910,7 @@ sel("mixite").addEventListener("change", majGenre);
     lirePeriode(id); rafraichir(); });
   n.addEventListener("keydown", e => { if (e.key === "Enter") n.blur(); }); });
 lirePeriode();
-document.querySelectorAll("#filtres input, #filtres select, .controles select, .controles input").forEach(el =>
+document.querySelectorAll("#filtres input, #filtres select, .controles select, .controles input, .carte select").forEach(el =>
   el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", rafraichir));
 sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=text], #filtres input[type=number]").forEach(i => i.value = ""); sel("pa").value = DER - 4; sel("pb").value = DER;
   document.querySelectorAll("#filtres select").forEach(s => s.value = ""); poserGenre(""); rafraichir(); };
