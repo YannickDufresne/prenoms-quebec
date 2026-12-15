@@ -300,10 +300,10 @@
       "type": "barres",
       "libelles": ["Louis", "Charles", "Jeanne", "Marguerite", "Jayden", "Jackson", "Zayn"],
       "valeurs": [471, 329, 192, 100, 173, 176, 108],
-      "sexes": ["s4", "s4", "s4", "s4", "s2", "s2", "s2"],
+      "sexes": ["s4", "s4", "s4", "s4", "s3", "s3", "s3"],
       "avant": null
     },
-    "note": "Naissances en 2025. En vert : tradition québécoise de +9 ou +10; en rose : -7 ou moins (estimations par IA)."
+    "note": "Naissances en 2025. En vert : tradition québécoise de +9 ou +10; en jaune : -7 ou moins (estimations par IA)."
   },
   {
     "id": "origines_ia",
@@ -383,10 +383,10 @@
       "type": "barres",
       "libelles": ["Zack", "Jack", "Blake", "Lola", "Liam", "Alice"],
       "valeurs": [106, 101, 45, 23, 484, 394],
-      "sexes": ["s1", "s1", "s1", "s2", "s2", "s2"],
+      "sexes": ["s3", "s3", "s3", "s4", "s4", "s4"],
       "avant": null
     },
-    "note": "Naissances en 2025. En bleu : les plus durs; en rose : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10."
+    "note": "Naissances en 2025. En jaune : les plus durs; en vert : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10."
   },
   {
     "id": "passe_partout",
@@ -395,10 +395,10 @@
       "type": "barres",
       "libelles": ["Mia", "Eva", "Lou", "Anna", "Émeraude", "Loan", "Abygaël"],
       "valeurs": [216, 211, 155, 110, 27, 25, 15],
-      "sexes": ["s4", "s4", "s4", "s4", "s2", "s2", "s2"],
+      "sexes": ["s4", "s4", "s4", "s4", "s3", "s3", "s3"],
       "avant": null
     },
-    "note": "Naissances en 2025. En vert : les plus faciles; en rose : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10."
+    "note": "Naissances en 2025. En vert : les plus faciles; en jaune : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10."
   },
   {
     "id": "faux_amis",

@@ -253,8 +253,8 @@ if (length(f_ia) > 0) {
     ajouter("traditionnels_ia",
       sprintf("Les prénoms traditionnels n'ont pas dit leur dernier mot : parmi les prénoms donnés au moins 100 fois en %d, %s sont jugés parmi les plus traditionnels du Québec, alors que %s, %s et %s sont parmi les moins traditionnels.",
               A1, paste(propre(haut$prenom), collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .), propre(bas$prenom[1]), propre(bas$prenom[2]), propre(bas$prenom[3])),
-      barres(propre(c(haut$prenom, bas$prenom)), c(haut$n, bas$n), c(rep("s4", nrow(haut)), rep("s2", nrow(bas)))),
-      sprintf("Naissances en %d. En vert : tradition québécoise de +9 ou +10; en rose : -7 ou moins (estimations par IA).", A1))
+      barres(propre(c(haut$prenom, bas$prenom)), c(haut$n, bas$n), c(rep("s4", nrow(haut)), rep("s3", nrow(bas)))),
+      sprintf("Naissances en %d. En vert : tradition québécoise de +9 ou +10; en jaune : -7 ou moins (estimations par IA).", A1))
 
     # Origines
     o <- LE %>% group_by(annee, origine_categorie) %>% summarise(n = sum(n), .groups = "drop") %>%
@@ -312,14 +312,14 @@ if (length(f_ia) > 0) {
                 rg <- L %>% filter(annee == A1, sexe == "M") %>% mutate(r = rank(-n, ties.method = "min")) %>% filter(prenom %in% doux$prenom, r <= 10)
                 if (nrow(rg)) sprintf(" Surprise : %s, %de prénom le plus donné aux garçons, est l'un des plus doux du palmarès.", propre(rg$prenom[1]), rg$r[1]) else ""
               }),
-      barres(propre(c(dur$prenom, doux$prenom)), c(dur$n, doux$n), c(rep("s1", 3), rep("s2", 3))),
-      sprintf("Naissances en %d. En bleu : les plus durs; en rose : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10.", A1))
+      barres(propre(c(dur$prenom, doux$prenom)), c(dur$n, doux$n), c(rep("s3", 3), rep("s4", 3))),
+      sprintf("Naissances en %d. En jaune : les plus durs; en vert : les plus doux. Prénoms donnés au moins 10 fois; sonorité estimée par IA, de -10 à +10.", A1))
     fac <- d1 %>% arrange(desc(facilite_multi), desc(n)) %>% head(4); dif <- d1 %>% arrange(facilite_multi, desc(n)) %>% head(3)
     ajouter("passe_partout",
       sprintf("Les passe-partout : %s se prononcent sans difficulté dans à peu près toutes les langues. À l'inverse, %s sont jugés parmi les plus difficiles à prononcer hors du français.",
               et(propre(fac$prenom)), et(propre(dif$prenom))),
-      barres(propre(c(fac$prenom, dif$prenom)), c(fac$n, dif$n), c(rep("s4", 4), rep("s2", 3))),
-      sprintf("Naissances en %d. En vert : les plus faciles; en rose : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10.", A1))
+      barres(propre(c(fac$prenom, dif$prenom)), c(fac$n, dif$n), c(rep("s4", 4), rep("s3", 3))),
+      sprintf("Naissances en %d. En vert : les plus faciles; en jaune : les plus difficiles. Prénoms donnés au moins 10 fois; facilité estimée par IA, de -10 à +10.", A1))
     fa <- d1 %>% filter(risque_moquerie >= 3, str_detect(coalesce(moq, ""), "anglais"), prenom %in% c("LOAN", "MEO", "JOHN", "LOU"))
     if (nrow(fa) >= 3) ajouter("faux_amis",
       sprintf("Gare aux voyages : certains prénoms ont un double sens en anglais. Selon l'IA, %s rappelle « loan » (un prêt), %s le « meow » du chat, et %s le « loo » des toilettes britanniques. Ils restent donnés à %s bébés en %d.",

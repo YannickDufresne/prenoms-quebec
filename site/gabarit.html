@@ -19,6 +19,8 @@
   --bg:#fffaf7; --surface:#ffffff; --gris:#f7efed; --ligne:#efe2df;
   --encre:#3a3640; --sourdine:#6d6670; --accent:#d0567f;
   --rose:#fbe3e9; --menthe:#dff2e9; --ciel:#e1eefa; --beurre:#fbf1d0; --jaune:#fde58a;
+  /* Carrousel : les pastels du site, en plus soutenu (validés pour le daltonisme) */
+  --c1:#5a8fd0; --c2:#d9708f; --c3:#d49b2c; --c4:#3fa283; --c5:#9a80d4;
   --f:#d0567f; --m:#3b78bd; --stable:#a59ea6;
   --s1:#3b78bd; --s2:#d0567f; --s3:#b98400; --s4:#1f9273; --s5:#8461c4;
 }
@@ -81,7 +83,14 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-fiche .facteurs h3{font-size:13px;margin-bottom:4px}
 #q-fiche .fct{margin:6px 0}#q-fiche .fct .lib{font-size:14px}#q-fiche .bornes{font-size:12px}
 #q-fiche .note{font-size:12px;padding-bottom:10px}
-.genre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.explorer-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:10px 0 6px}
+.genre{display:flex;flex-wrap:wrap;gap:6px}
+.annees{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gris);border-radius:999px;padding:6px 16px}
+.annees label{font-size:14px;color:var(--sourdine)}
+.annees input[type=number]{width:72px;border:0;border-radius:999px;background:var(--bg);padding:6px 10px;font:inherit;font-size:16px;text-align:center;color:var(--encre);-moz-appearance:textfield}
+.annees input[type=number]::-webkit-inner-spin-button{display:none}
+.annees .glis{width:200px;margin:0 0 0 6px}
+@media (max-width:600px){.annees{border-radius:20px;width:100%;box-sizing:border-box}.annees .glis{width:100%;margin:4px 0 0}}
 .genre button{border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:15px;background:var(--gris);color:var(--encre);cursor:pointer}
 .genre button:hover{box-shadow:inset 0 0 0 2px var(--encre)}
 .genre button[aria-pressed="true"]{background:var(--encre);color:var(--bg)}
@@ -100,6 +109,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
 .cherche input:focus-visible{box-shadow:0 0 0 3px var(--m)}
 #q-res{margin-top:12px;font-size:16px;color:var(--encre);min-height:24px}
+#q-res .rang-clair{font-size:15px;margin:2px 0 2px}
+#q-res .rang-clair sup{font-size:.7em}
 #q-res .res{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
 #q-res .gros{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:500}
 #q-res .petit{font-size:13px;color:var(--sourdine)}
@@ -250,8 +261,15 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 <div>
   <section class="vue active" id="v-nuage">
     <div class="expl-tete"><h2>Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
+  <div class="explorer-ctrl">
   <div class="genre" role="group" aria-label="Explorer les prénoms de">
       <button data-g="" aria-pressed="true"><i></i>Tous</button><button data-g="F" aria-pressed="false"><i></i>Filles</button><button data-g="M" aria-pressed="false"><i></i>Garçons</button><button data-g="E" aria-pressed="false"><i></i>Épicènes</button>
+  </div>
+  <div class="annees" role="group" aria-label="Années de naissance">
+    <label for="pa-n">Nés de</label><input type="number" id="pa-n" inputmode="numeric"><label for="pb-n">à</label><input type="number" id="pb-n" inputmode="numeric">
+    <span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span>
+    <span class="petit" id="per-lab" hidden></span>
+  </div>
   </div>
 
     <p class="intro-nuage">Chaque point est un prénom. Choisissez quels prénoms explorer, cliquez sur un point pour le voir en haut, et changez les axes ou filtrez sous le graphique.</p>
@@ -274,7 +292,6 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
   <div class="f">Origine<select id="origine"><option value="">Toutes</option></select></div>
   <div class="f">Tendance<select id="tendance"><option value="">Toutes</option><option>en hausse</option><option>stable</option><option>en baisse</option><option>trop rare</option></select></div>
   <div class="f">Mixité<select id="mixite"><option value="">Toutes</option><option value="epi">Épicène (20 à 80 % de filles)</option><option value="f">Surtout féminin</option><option value="m">Surtout masculin</option></select></div>
-  <div class="f periode"><span>Période : <b id="per-lab"></b></span><span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période"><input type="range" id="pb" aria-label="Fin de la période"></span></div>
   <div class="f"><span>Naissances <span class="per-txt"></span></span><span class="duo"><input type="number" id="cmin" min="0"> à <input type="number" id="cmax" min="0"></span></div>
   <button class="lien" id="reinit">Réinitialiser →</button>
 </div>
@@ -325,12 +342,15 @@ const sel = id => document.getElementById(id);
 /* Période choisie : les naissances (d.c) et la présence (d.pres) sont recalculées à chaque changement.
    Les années masquées (1 à 4) comptent pour 0 dans les totaux, mais rendent le prénom présent. */
 let PER = (DER - 4) + "-" + DER;
+// Bande jaune sur la courbe du prénom : la période choisie.
+const bandePeriode = () => { const a = +sel("pa").value, b = +sel("pb").value;
+  return [{type: "rect", xref: "x", yref: "paper", x0: a - .5, x1: b + .5, y0: 0, y1: 1, fillcolor: css("--jaune"), opacity: .35, line: {width: 0}, layer: "below"}]; };
 function lirePeriode(source) {
   const pa = sel("pa"), pb = sel("pb");
   if (+pa.value > +pb.value) { if (source === "pa") pb.value = pa.value; else pa.value = pb.value; }
   const a = +pa.value, b = +pb.value, n = DER - AN[0];
   PER = a === b ? String(a) : a + "-" + b;
-  sel("per-lab").textContent = PER;
+  sel("per-lab").textContent = PER; sel("pa-n").value = a; sel("pb-n").value = b;
   document.querySelectorAll(".per-txt").forEach(e => e.textContent = PER);
   sel("glis").style.setProperty("--a", (100 * (a - AN[0]) / n) + "%"); sel("glis").style.setProperty("--b", (100 * (b - AN[0]) / n) + "%");
   return [a - AN[0], b - AN[0]];
@@ -455,8 +475,11 @@ function resumeRecherche() {
     const bascule = choix ? `<div class="sexe-nom" role="group" aria-label="Afficher pour">${["F", "M"].map(sx => { const d = V.find(x => x.s === sx);
       return `<button data-sx="${sx}" aria-pressed="${p1.s === sx}"><span class="pastille p${sx}"></span>${sx === "F" ? "Fille" : "Garçon"} <small>${Math.round(100 * d.t / (V[0].t + V[1].t))} %</small></button>`; }).join("")}</div>` : "";
     const sem = semblables(p1, 8);
-    el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${p1.d ? `${fmt(p1.d)} ${gs(p1)} en ${DER}` : `moins de 5 ${gs(p1)} en ${DER}`}</span>
-      ${p1.r ? `<span>rang ${p1.r}</span>` : ""}<span>${fmt(p1.t)} depuis 1980</span>
+    // Rang dans la période choisie, parmi les prénoms du même sexe (égalités au même rang).
+    const rangPer = d => d.c > 0 ? 1 + P.filter(x => x.s === d.s && x.c > d.c).length : null, rp = rangPer(p1);
+    el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${p1.c ? `${fmt(p1.c)} ${gs(p1)} ${p1.s === "F" ? "nées" : "nés"} ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}` : `moins de 5 ${gs(p1)} ${PER.includes("-") ? "par année de " + PER.replace("-", " à ") : "en " + PER}`}</span>
+      <span>${fmt(p1.t)} depuis 1980</span></div>
+      ${rp ? `<div class="rang-clair">${rp === 1 ? "Le prénom le plus donné" : `${rp}<sup>e</sup> prénom le plus donné`} aux ${gs(p1)} ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}</div>` : ""}<div class="res">
       <span class="petit">${p1.tr === "trop rare" ? "trop peu de naissances pour une tendance" : "tendance : " + p1.tr}</span></div>
       ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>Aussi ${fmt(p2.t)} ${gs(p2)} depuis 1980${p2.d ? `, dont ${fmt(p2.d)} en ${DER}` : ""}.</div>` : ""}
 `;
@@ -671,7 +694,7 @@ function ouvrirFiche(cle) {
   });
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
-    hovermode: "x unified", hoverlabel: bulle()}, fond), {displayModeBar: false, responsive: true});
+    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode()}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
@@ -686,7 +709,7 @@ sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La 
 const FAITS = DONNEES.faits || [];
 function dessinerFait(svg, g) {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 120, NS = "http://www.w3.org/2000/svg";
-  const coul = s => css(s === "F" ? "--f" : s === "M" ? "--m" : /^s[1-5]$/.test(s) ? "--" + s : "--s5");
+  const coul = s => css(s === "F" ? "--c2" : s === "M" ? "--c1" : /^s[1-5]$/.test(s) ? "--c" + s[1] : "--c5");
   let h = "";
   if (g.type === "ligne") {
     const xs = g.x, ys = g.series.flatMap(t => t.y.filter(v => v != null));
@@ -770,6 +793,7 @@ function rafraichir() {
   if (!cleV) sel("q-fiche").innerHTML = "";
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
+  if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode()});
   dessinerNuage(L);
   setTimeout(() => document.querySelectorAll(".js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
 }
@@ -777,7 +801,13 @@ sel("q").addEventListener("input", () => { choixSexe = ""; rafraichir(); });
 document.querySelectorAll(".genre button").forEach(b => b.onclick = () => { poserGenre(b.dataset.g); rafraichir(); });
 sel("mixite").addEventListener("change", majGenre);
 ["pa", "pb"].forEach(id => { const el = sel(id); el.min = AN[0]; el.max = DER; el.step = 1; el.value = id === "pa" ? DER - 4 : DER;
-  el.addEventListener("input", () => lirePeriode(id)); });
+  el.addEventListener("input", () => lirePeriode(id)); el.addEventListener("change", rafraichir);
+  // Champs d'année : on peut taper une année exacte (même année dans les deux champs).
+  const n = sel(id + "-n"); n.min = AN[0]; n.max = DER;
+  n.addEventListener("change", () => { let v = Math.round(+n.value); if (!v) v = +el.value; v = Math.min(DER, Math.max(AN[0], v));
+    el.value = v; if (id === "pa" && v > +sel("pb").value) sel("pb").value = v; if (id === "pb" && v < +sel("pa").value) sel("pa").value = v;
+    lirePeriode(id); rafraichir(); });
+  n.addEventListener("keydown", e => { if (e.key === "Enter") n.blur(); }); });
 lirePeriode();
 document.querySelectorAll("#filtres input, #filtres select, .controles select, .controles input").forEach(el =>
   el.addEventListener(el.type === "text" || el.type === "number" ? "input" : "change", rafraichir));
