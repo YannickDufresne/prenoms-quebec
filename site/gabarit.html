@@ -212,6 +212,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 main{display:block;padding-block:18px 48px}
 .vue{display:none}.vue.active{display:block}
 .controles{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.signe{margin-top:22px;padding-top:12px;border-top:1px solid var(--ligne);font-size:14px;color:var(--sourdine)}.signe a{color:var(--encre)}
 #palmares{margin:34px 0 8px}
 #palmares h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:20px;margin:0 0 2px}
 #palmares .sous{font-size:13px;color:var(--sourdine);margin:0 0 12px}
@@ -707,7 +708,10 @@ sel("v-apropos").innerHTML = `<h3>Source</h3><p>${esc(DONNEES.meta.source)}. La 
 <h3>Sélection</h3><p>${fmt(P.length)} combinaisons prénom et sexe : prénoms, simples ou composés, donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}. La source écrit les prénoms en majuscules sans accents; la graphie accentuée vient de l'IA.</p>
 <h3>Prénoms semblables</h3><p>Sous un prénom cherché, les prénoms les plus proches selon une distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son (distance d'édition entre les transcriptions phonétiques en français) 3; part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacun; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacun. Les graphies qui se prononcent pareil sont exclues (elles figurent dans la fiche), de même que les prénoms donnés à moins de 30 enfants depuis 1980. Le pourcentage est 1 moins la distance pondérée.</p>
 <h3>Facteurs</h3><dl>${["quebecitude", "son_dur", "facilite_fr_en", "facilite_multi", "risque_moquerie", "syllabes_fr", "c", "son", "am", "pf", "frn", "onn", "usn"].map(k => `<dt>${VARS[k].lab}</dt><dd>${VARS[k].def[0].toUpperCase() + VARS[k].def.slice(1)}.</dd>`).join("")}</dl>
-<p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>`;
+<p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>
+<p class="signe">Un petit projet de Yannick Dufresne, fait pour le plaisir. Une question, une erreur, une idée? <a href="#" id="ecrire">Écrivez-moi</a>. Le code et les données sont sur <a href="https://github.com/YannickDufresne/prenoms-quebec" target="_blank" rel="noopener">GitHub</a>.</p>`;
+// Adresse assemblée au clic seulement, pour la cacher aux robots qui ramassent les courriels.
+sel("ecrire").addEventListener("click", ev => { ev.preventDefault(); location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent("Prénoms du Québec"); });
 
 /* ---------- Carrousel « Saviez-vous que » ---------- */
 const FAITS = DONNEES.faits || [];
