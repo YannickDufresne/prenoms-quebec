@@ -245,7 +245,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 <div>
   <section class="vue active" id="v-nuage">
     <div class="expl-tete"><h2>Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
-    <p class="intro-nuage">Chaque point est un prénom. Cliquez sur un point pour le voir dans l'encadré bleu; changez les axes ou filtrez sous le graphique.</p>
+    <p class="intro-nuage">Chaque point est un prénom. Cliquez sur un point pour le voir dans l'encadré du haut; changez les axes ou filtrez sous le graphique.</p>
     <div class="carte"><div id="nuage"></div></div>
     <p class="def" id="def-axes"></p>
     <div class="reglages">
@@ -528,7 +528,16 @@ function dessinerNuage(L) {
   const kx = sel("ax").value, ky = sel("ay").value, vx = VARS[kx], vy = VARS[ky], mode = sel("coul").value, mt = sel("taille").value;
   sel("def-axes").innerHTML = `<b>${vx.lab}</b> : ${vx.def}. <b>${vy.lab}</b> : ${vy.def}.`;
   const ok = (v, d) => v.f(d) != null && (!v.log || v.f(d) > 0);
-  let pts = L.filter(d => ok(vx, d) && ok(vy, d));
+  // Sans filtre de sexe, un prénom donné aux deux sexes devient un seul point (sinon, deux points et deux étiquettes
+  // presque superposés). Le point garde le sexe le plus fréquent depuis 1980 et additionne les naissances.
+  const unPoint = !sel("sexe").value, epi = genreActuel() === "E";
+  let base = L;
+  if (unPoint) { const m = new Map();
+    for (const d of L) { const a = m.get(d.n);
+      if (!a) m.set(d.n, d);
+      else { const [dom, aut] = d.t > a.t ? [d, a] : [a, d]; m.set(d.n, Object.assign(Object.create(dom), {c: dom.c + aut.c, mixte: true})); } }
+    base = [...m.values()]; }
+  let pts = base.filter(d => ok(vx, d) && ok(vy, d));
   const tn = +sel("topn").value;
   if (tn) pts = [...pts].sort((a, b) => (tn > 0 ? b.c - a.c : a.c - b.c) || hasard(a) - hasard(b)).slice(0, Math.abs(tn));
   const labels = sel("etiquettes").checked && pts.length <= 200;
@@ -539,19 +548,27 @@ function dessinerNuage(L) {
   const dense = pts.length > 400, tMin = dense ? 4 : 6, tEcart = dense ? 12 : 18;
   const taille = d => { if (mt === "egale" || lmx === lmn) return dense ? 6 : 10;
     const z = (Math.log(d.c + 1) - lmn) / (lmx - lmn); return tMin + tEcart * (mt === "rares" ? 1 - z : z); };
-  const groupes = mode === "sexe"
+  const nomsV = new Set(vedettes().map(d => d.n));   // déjà nommés par l'étoile
+  const groupes = epi && mode === "sexe" ? [{lab: "Prénoms épicènes", epi: true, f: () => true}]
+    : mode === "sexe"
     ? [["F", "Filles", "--f", "circle"], ["M", "Garçons", "--m", "diamond"]].map(([k, lab, c, sym]) => ({lab, c: css(c), sym, f: d => d.s === k}))
     : [["en hausse", "--m", "triangle-up"], ["stable", "--stable", "circle"], ["en baisse", "--f", "triangle-down"], ["trop rare", "--stable", "circle-open"]]
         .map(([k, c, sym]) => ({lab: k, c: css(c), sym, f: d => d.tr === k}));
   const traces = groupes.map(g => { const D = pts.filter(g.f); return {
     type: "scatter", mode: labels ? "markers+text" : "markers", name: g.lab,
     x: D.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: D.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
-    text: D.map(nomAff), textposition: "top center", textfont: {size: 12, color: css("--encre")},
+    text: D.map(d => nomsV.has(d.n) ? "" : nomAff(d)), textposition: "top center", textfont: {size: 12, color: css("--encre")},
     customdata: D.map(d => d.n + "|" + d.s),
-    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.s === "F" ? "fille" : "garçon"})<br>${vx.lab} : ${vx.f(d)}<br>${vy.lab} : ${vy.f(d)}<br>Naissances ${PER} : ${fmt(d.c)}<extra></extra>`),
-    marker: {color: g.c, symbol: g.sym, size: D.map(taille), opacity: dense ? .6 : .9, line: {width: dense ? .5 : 1, color: css("--bg")}}}; });
+    hovertemplate: D.map(d => `<b>${nomAff(d)}</b> (${d.mixte || epi ? Math.round(100 * d.pf) + " % de filles" : d.s === "F" ? "fille" : "garçon"})<br>${vx.lab} : ${vx.f(d)}<br>${vy.lab} : ${vy.f(d)}<br>Naissances ${PER} : ${fmt(d.c)}<extra></extra>`),
+    showlegend: !g.epi,
+    marker: g.epi
+      // Épicènes : un seul symbole, couleur graduée du bleu (plus de garçons) au rose (plus de filles).
+      ? {color: D.map(d => d.pf), cmin: .2, cmax: .8, colorscale: [[0, css("--m")], [.5, css("--s5")], [1, css("--f")]], symbol: "circle", size: D.map(taille), opacity: .9, line: {width: 1, color: css("--bg")},
+         colorbar: {orientation: "h", x: 0, xanchor: "left", y: 1.04, yanchor: "bottom", len: .25, thickness: 10, outlinewidth: 0, tickvals: [.2, .5, .8], ticktext: ["20 %", "50 %", "80 %"],
+           title: {text: "Part de filles", side: "top", font: {size: 12, color: css("--encre")}}, tickfont: {size: 11, color: css("--sourdine")}}}
+      : {color: g.c, symbol: g.sym, size: D.map(taille), opacity: dense ? .6 : .9, line: {width: dense ? .5 : 1, color: css("--bg")}}}; });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
-  const V = vedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d));
+  const V = vedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: "Prénom cherché", showlegend: false,
     x: V.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: V.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
     text: V.map(d => "<b>" + nomAff(d) + "</b>"), textposition: "top center", textfont: {size: 15, color: css("--encre")},
@@ -562,7 +579,7 @@ function dessinerNuage(L) {
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
     legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle()}, fond), {displaylogo: false, responsive: true});
   const tl = {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
-  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; forme et couleur codent la même information.`;
+  sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur codent la même information"}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`;
 }
 
 function facteur(k, e) {
@@ -689,7 +706,7 @@ if (FAITS.length) {
 }
 
 /* ---------- Orchestration ---------- */
-// Choisir un prénom (clic dans le nuage ou le palmarès) : il devient la recherche, et l'encadré bleu le présente.
+// Choisir un prénom (clic dans le nuage ou le palmarès) : il devient la recherche, et l'encadré du haut le présente.
 function choisir(cle, remonter) {
   const d = parCle[cle]; if (!d) return;
   sel("q").value = nomAff(d);
