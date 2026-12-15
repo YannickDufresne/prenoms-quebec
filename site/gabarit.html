@@ -513,7 +513,8 @@ const N_DONNEES = "<b>Données</b> : " + esc(DONNEES.meta.source) + ". ";
 const N_METHODO = `<b>Méthodologie</b> : prénoms (simples ou composés) donnés à au moins 5 enfants d'un même sexe une même année entre ${AN[0]} et ${DER}, et présents pendant la période choisie.${P.some(d => !d.e) ? " Les prénoms sans facteurs IA n'apparaissent pas sur les axes IA." : ""} Facteurs : ${esc(DONNEES.meta.enrichissement || "aucun")}; ce sont des jugements de modèle, pas des mesures. `;
 const N_MASQUE = "<b>Notes</b> : les années où un prénom est donné à 1 à 4 enfants sont masquées par Retraite Québec; les courbes les placent à 2,5 (milieu de la fourchette, petit cercle vide) et les totaux les comptent à 0.";
 const fond = {paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: {family: "Nunito, system-ui, sans-serif"}};
-const axeBase = () => ({tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
+// Axes fixes : pas de zoom ni de déplacement au glisser (seuls le survol et les clics servent).
+const axeBase = () => ({fixedrange: true, tickfont: {size: 12}, gridcolor: css("--gris"), zerolinecolor: css("--sourdine"), color: css("--sourdine"), linecolor: css("--ligne")});
 const bulle = () => ({bgcolor: css("--bg"), bordercolor: css("--ligne"), font: {color: css("--encre"), family: "Nunito, sans-serif"}});
 
 /* Départage des égalités : ordre pseudo-aléatoire fixe (même résultat à chaque visite), plutôt qu'alphabétique. */
@@ -645,7 +646,7 @@ function dessinerNuage(L) {
     marker: {symbol: "star", size: 28, color: css("--jaune"), line: {width: 2, color: css("--encre")}}});
   const axe = v => Object.assign(axeBase(), {title: {text: v.lab, standoff: 16, font: {color: css("--encre"), size: 13}}, type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 56, l: 64}, xaxis: axe(vx), yaxis: axe(vy),
-    legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle()}, fond), {displaylogo: false, responsive: true});
+    legend: {orientation: "h", x: 0, y: 1.08, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
   const tl = {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur codent la même information"}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`;
 }
@@ -694,7 +695,7 @@ function ouvrirFiche(cle) {
   });
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
-    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode()}, fond), {displayModeBar: false, responsive: true});
+    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
