@@ -81,8 +81,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-fiche .facteurs h3{font-size:13px;margin-bottom:4px}
 #q-fiche .fct{margin:6px 0}#q-fiche .fct .lib{font-size:14px}#q-fiche .bornes{font-size:12px}
 #q-fiche .note{font-size:12px;padding-bottom:10px}
-.genre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.genre button{border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:15px;background:var(--bg);color:var(--encre);cursor:pointer}
+.genre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.genre button{border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:15px;background:var(--gris);color:var(--encre);cursor:pointer}
 .genre button:hover{box-shadow:inset 0 0 0 2px var(--encre)}
 .genre button[aria-pressed="true"]{background:var(--encre);color:var(--bg)}
 .genre button i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;box-shadow:inset 0 0 0 1.5px currentColor}
@@ -95,7 +95,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .sembl{margin-top:14px}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
 #q-sembl button{border:0;background:var(--bg);border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font:inherit;font-size:15px;color:var(--encre);cursor:pointer}
 #q-sembl button:hover{background:var(--encre);color:var(--bg)}#q-sembl .petit{font-size:13px;color:var(--sourdine)}
-body.cherche-nom .genre{opacity:.55}body.cherche-nom .genre:hover{opacity:1}
+
 .cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
 .cherche input:focus-visible{box-shadow:0 0 0 3px var(--m)}
@@ -137,9 +137,6 @@ body.cherche-nom .genre{opacity:.55}body.cherche-nom .genre:hover{opacity:1}
   <h1>Prénoms du Québec</h1>
   <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
   <div class="cherche" role="search">
-    <div class="genre" role="group" aria-label="Quels prénoms?">
-      <button data-g="" aria-pressed="true"><i></i>Tous</button><button data-g="F" aria-pressed="false"><i></i>Filles</button><button data-g="M" aria-pressed="false"><i></i>Garçons</button><button data-g="E" aria-pressed="false"><i></i>Épicènes</button>
-    </div>
     <select id="sexe" hidden><option value=""></option><option value="F"></option><option value="M"></option></select>
     <label for="q">Chercher un prénom</label>
     <input type="search" id="q" placeholder="ex. Jeanne" autocomplete="off" spellcheck="false">
@@ -253,7 +250,11 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 <div>
   <section class="vue active" id="v-nuage">
     <div class="expl-tete"><h2>Explorer les prénoms</h2><span id="compte" aria-live="polite"></span></div>
-    <p class="intro-nuage">Chaque point est un prénom. Cliquez sur un point pour le voir dans l'encadré du haut; changez les axes ou filtrez sous le graphique.</p>
+  <div class="genre" role="group" aria-label="Explorer les prénoms de">
+      <button data-g="" aria-pressed="true"><i></i>Tous</button><button data-g="F" aria-pressed="false"><i></i>Filles</button><button data-g="M" aria-pressed="false"><i></i>Garçons</button><button data-g="E" aria-pressed="false"><i></i>Épicènes</button>
+  </div>
+
+    <p class="intro-nuage">Chaque point est un prénom. Choisissez quels prénoms explorer, cliquez sur un point pour le voir en haut, et changez les axes ou filtrez sous le graphique.</p>
     <div class="carte"><div id="nuage"></div></div>
     <p class="def" id="def-axes"></p>
     <div class="reglages">
@@ -436,7 +437,6 @@ const genreActuel = () => sel("mixite").value === "epi" ? "E" : sel("sexe").valu
 const estEpicene = d => d.pf >= .2 && d.pf <= .8;
 function majGenre() {
   const g = genreActuel(), V = vedettes(); document.body.dataset.genre = V.length ? genreDuNom(V) : g;
-  document.body.classList.toggle("cherche-nom", V.length > 0);   // les boutons servent à explorer : on les estompe pendant une recherche
   document.querySelectorAll(".genre button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.g === g)));
 }
 function poserGenre(g) {
