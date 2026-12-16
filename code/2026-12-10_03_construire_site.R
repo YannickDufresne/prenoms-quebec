@@ -13,7 +13,11 @@ library(jsonlite)
 racine <- Sys.getenv("RACINE_BABYNAMES", "~/Desktop/IA_BabyNames")
 setwd(racine)
 
-L <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE)
+L <- read_csv("donnees/2026-12-10_prenoms_long.csv", show_col_types = FALSE) %>%
+  # Quelques prénoms composés (ex. MARC ANDRE, 20 cas) ont deux lignes pour la même année dans la source, une graphie
+  # masquée « <5 » et une chiffrée : on les fusionne pour garder une série d'une valeur par année.
+  group_by(prenom, sexe, annee) %>%
+  summarise(masque = all(masque), n = if (all(is.na(n))) NA_integer_ else as.integer(sum(n, na.rm = TRUE)), .groups = "drop")
 S <- read_csv("donnees/2026-12-10_prenoms_resume.csv", show_col_types = FALSE)
 # Prénoms retenus pour le site : donnés à au moins 5 enfants d'un même sexe une même année depuis 1980
 # (simples ou composés), plus ceux enrichis par l'IA. Le curseur de période du site permet ainsi de

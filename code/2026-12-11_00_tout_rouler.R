@@ -3,7 +3,9 @@
 #    pour compléter les ~5700 prénoms du site)
 # 04 popularité en France, en Ontario et aux États-Unis
 # 05 faits saillants du carrousel (les faits IA s'ajoutent si l'enrichissement couvre 80 % des naissances)
+# 06 traduction anglaise des notes de l'IA (seuls les prénoms absents du cache sont envoyés)
 # 03 construction du site (site/index.html)
+# 07 une page par prénom (site/prenom/...), l'index, sitemap.xml et robots.txt
 # Ensuite : vérifications rapides de l'enrichissement, affichées à la fin.
 
 racine <- path.expand("~/Desktop/IA_BabyNames")
@@ -11,7 +13,8 @@ Sys.setenv(RACINE_BABYNAMES = racine)
 stopifnot("Clé ANTHROPIC_API_KEY absente de ~/.Renviron" = nchar(Sys.getenv("ANTHROPIC_API_KEY")) > 0)
 
 etapes <- c("2026-12-10_02_enrichir_claude.R", "2026-12-11_04_sources_externes.R",
-            "2026-12-11_05_faits_saillants.R", "2026-12-10_03_construire_site.R")
+            "2026-12-11_05_faits_saillants.R", "2026-12-15_06_traduire_claude.R",
+            "2026-12-10_03_construire_site.R", "2026-12-16_07_pages_prenoms.R")
 for (f in etapes) {
   cat("\n=====", f, "=====\n")
   t0 <- Sys.time()

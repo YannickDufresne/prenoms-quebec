@@ -1,0 +1,141 @@
+#### 07. Une page par prénom, pour Google et le partage ####
+# petitnom.quebec/prenom/mika/ : chiffres clés, courbe 1980-2025, origine, sens, prénoms de même son ou de même origine,
+# et un bouton vers le site interactif (/?q=Mika). Aussi : l'index de tous les prénoms, le sitemap et robots.txt.
+# Lit les données du site déjà construit (site/index.html, script 03) : rouler le 03 avant.
+# Deux graphies qui ne diffèrent que par le séparateur (CHARLES-ALEXANDRE, CHARLES ALEXANDRE) partagent une page.
+
+library(dplyr)
+library(purrr)
+library(jsonlite)
+
+racine <- Sys.getenv("RACINE_BABYNAMES", "~/Desktop/IA_BabyNames")
+setwd(racine)
+site_url <- "https://petitnom.quebec"
+
+html <- paste(readLines("site/index.html", encoding = "UTF-8"), collapse = "\n")
+json <- strsplit(strsplit(html, "const DONNEES = ", fixed = TRUE)[[1]][2], ";\n", fixed = TRUE)[[1]][1]
+D <- fromJSON(json, simplifyVector = FALSE)
+AN <- unlist(D$meta$annees); DER <- max(AN); REF <- as.integer(format(Sys.Date(), "%Y"))
+
+esc <- function(x) { x <- ifelse(is.na(x) | is.null(x), "", x)
+  x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE)
+  x <- gsub(">", "&gt;", x, fixed = TRUE); gsub("\"", "&quot;", x, fixed = TRUE) }
+val <- function(x) if (is.null(x) || length(x) == 0) NA else x
+vide <- function(x) is.null(x) || length(x) == 0 || is.na(x) || x %in% c("", "NA")
+nbr <- function(x) ifelse(x >= 10000, format(x, big.mark = " "), as.character(x))
+slug <- function(n) gsub("^-|-$", "", gsub("[^a-z0-9]+", "-", tolower(n)))
+propre <- function(n) { e <- D$e[[n]]; if (!is.null(e) && !vide(e$graphie_usuelle)) e$graphie_usuelle else tools::toTitleCase(tolower(n)) }
+
+P <- map_dfr(D$p, ~ tibble(n = .x$n, s = .x$s, t = .x$t, d = val(.x$d), r = val(.x$r), c = .x$c,
+                           pk = val(.x$pk), pf = val(.x$pf), am = val(.x$am), y = list(map_dbl(.x$y, ~ if (is.null(.x)) NA else .x))))
+P <- P %>% mutate(sl = slug(n))
+total <- P %>% group_by(sl) %>% summarise(tt = sum(t), cc = sum(c), .groups = "drop")
+# Prénom principal d'une page : la graphie et le sexe les plus donnés
+princ <- P %>% group_by(sl) %>% arrange(desc(t)) %>% slice(1) %>% ungroup() %>% left_join(total, by = "sl")
+info <- function(n, k) { e <- D$e[[n]]; if (is.null(e) || vide(e[[k]])) NA else e[[k]] }
+princ <- princ %>% mutate(nom = map_chr(n, propre), orig = map_chr(n, info, "origine_categorie"), api = map_chr(n, info, "api_fr"))
+
+#### Courbe en SVG (filles en rose, garçons en bleu; années masquées à 2,5) ####
+courbe <- function(L) {
+  W <- 640; H <- 210; g <- 44; b <- 28
+  ymax <- max(c(5, unlist(map(L$y, ~ ifelse(is.na(.x), 2.5, .x)))))
+  X <- function(a) g + (a - min(AN)) / (max(AN) - min(AN)) * (W - g - 8)
+  Y <- function(v) H - b - v / ymax * (H - b - 10)
+  axes <- paste0(sprintf('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#efe2df"/>', g, H - b, W - 8, H - b),
+    paste(sprintf('<text x="%.0f" y="%d" text-anchor="%s">%d</text>', X(c(1980, 1990, 2000, 2010, DER)), H - 4, c("start", "middle", "middle", "middle", "end"), c(1980, 1990, 2000, 2010, DER)), collapse = ""),
+    sprintf('<text x="%d" y="%.0f" text-anchor="end">%s</text><text x="%d" y="%.0f" text-anchor="end">0</text>', g - 6, Y(ymax) + 4, nbr(round(ymax)), g - 6, Y(0) + 4))
+  lignes <- map_chr(seq_len(nrow(L)), function(i) {
+    v <- ifelse(is.na(L$y[[i]]), 2.5, L$y[[i]])
+    sprintf('<polyline fill="none" stroke="%s" stroke-width="2.5" stroke-linejoin="round" points="%s"/>',
+            if (L$s[i] == "F") "#d0567f" else "#3b78bd", paste(sprintf("%.1f,%.1f", X(AN), Y(v)), collapse = " ")) })
+  legende <- if (nrow(L) > 1) '<text x="60" y="16" fill="#d0567f">● Filles</text><text x="150" y="16" fill="#3b78bd">● Garçons</text>' else ""
+  sprintf('<svg viewBox="0 0 %d %d" role="img" aria-label="Naissances par année, %d-%d">%s%s%s</svg>', W, H, min(AN), DER, axes, paste(lignes, collapse = ""), legende)
+}
+
+lien <- function(r) sprintf('<a href="/prenom/%s/">%s</a>', r$sl, esc(r$nom))
+liste_liens <- function(R) paste(map_chr(seq_len(nrow(R)), ~ lien(R[.x, ])), collapse = " · ")
+
+css <- 'body{margin:0;background:#fffaf7;color:#3a3640;font:17px/1.55 Nunito,system-ui,sans-serif}
+a{color:#3a3640}header{background:#dff2e9;padding:22px clamp(16px,4vw,48px) 30px;border-radius:0 0 30px 30px}
+header .site{font-family:"Zen Maru Gothic",sans-serif;font-size:18px;text-decoration:none}
+h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:clamp(44px,8vw,76px);margin:14px 0 0;line-height:1.05}
+.sous{margin:6px 0 0;color:#6d6670}main{max-width:760px;padding:24px clamp(16px,4vw,48px) 48px}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+.chiffres div{background:#f7efed;border-radius:18px;padding:12px 16px}.chiffres b{display:block;font-size:26px;font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
+.chiffres span{font-size:14px;color:#6d6670}svg{width:100%;height:auto;font-size:16px;fill:#6d6670}
+h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:22px;margin:28px 0 8px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}dt{color:#6d6670}dd{margin:0}
+.bouton{display:inline-block;margin:26px 0 8px;background:#3a3640;color:#fffaf7;text-decoration:none;border-radius:999px;padding:12px 22px}
+.note{font-size:13px;color:#6d6670;border-top:1px solid #efe2df;margin-top:34px;padding-top:12px}
+.lettres a{display:inline-block;margin:0 6px 6px 0}'
+tete <- function(titre, desc, url) sprintf('<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">
+<meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:site_name" content="Petit nom">
+<meta property="og:title" content="%s"><meta property="og:description" content="%s">
+<meta property="og:image" content="%s/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_CA"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Zen+Maru+Gothic:wght@500&display=swap" rel="stylesheet">
+<style>%s</style>
+<script async src="https://gc.zgo.at/count.js" data-goatcounter="https://ydufresne.goatcounter.com/count"></script>
+</head><body>', esc(titre), esc(desc), url, url, esc(titre), esc(desc), site_url, css)
+pied <- sprintf('<p class="note">Données : Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0. Les années à moins de 5 naissances sont masquées par Retraite Québec (placées à 2,5 sur la courbe). Origine, signification et prononciation : estimations d\'un modèle d\'IA, à prendre comme indication. <a href="/prenom/">Tous les prénoms</a> · <a href="/">Petit nom</a></p></main></body></html>')
+
+#### Pages des prénoms ####
+dir.create("site/prenom", showWarnings = FALSE)
+for (i in seq_len(nrow(princ))) {
+  pr <- princ[i, ]; L <- P %>% filter(sl == pr$sl, t >= 0.05 * sum(P$t[P$sl == pr$sl]))
+  nom <- pr$nom; n <- pr$n
+  genre <- if (!is.na(pr$pf) && pr$pf >= .2 && pr$pf <= .8) "Prénom épicène" else if (pr$s == "F") "Prénom de fille" else "Prénom de garçon"
+  graphies <- setdiff(unique(map_chr(P$n[P$sl == pr$sl], propre)), nom)
+  sexe_txt <- if (pr$s == "F") "filles" else "garçons"
+  rang <- if (!is.na(pr$d) && pr$d > 0 && !is.na(pr$r)) sprintf("%s<sup>e</sup> chez les %s", pr$r, sexe_txt) else "moins de 5 bébés"
+  v <- ifelse(is.na(pr$y[[1]]), 2.5, pr$y[[1]]); tronq <- v[1] >= .5 * max(v)
+  age <- if (!is.na(pr$am)) paste0(REF - pr$am, " ans", if (tronq) " ou plus" else "") else "n.d."
+  chiffres <- sprintf('<div class="chiffres"><div><b>%s</b><span>bébés depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>année de pointe</span></div><div><b>%s</b><span>âge médian</span></div></div>',
+    nbr(pr$tt), min(AN), if (!is.na(pr$d) && pr$d > 0) nbr(pr$d) else "&lt; 5", DER, rang, ifelse(is.na(pr$pk), "n.d.", pr$pk), age)
+  e <- D$e[[n]]
+  fiche <- if (!is.null(e)) sprintf('<h2>Origine et sens</h2><dl>%s%s%s%s%s</dl>',
+    if (!vide(e$origine_categorie)) sprintf("<dt>Origine</dt><dd>%s%s</dd>", esc(e$origine_categorie), if (!vide(e$origine_detail)) paste0(" : ", esc(e$origine_detail)) else "") else "",
+    if (!vide(e$signification)) sprintf("<dt>Sens</dt><dd>%s</dd>", esc(e$signification)) else "",
+    if (!vide(e$api_fr)) sprintf("<dt>Se prononce</dt><dd>/%s/</dd>", esc(e$api_fr)) else "",
+    if (!vide(e$diminutifs)) sprintf("<dt>Diminutifs</dt><dd>%s</dd>", esc(e$diminutifs)) else "",
+    if (!is.na(pr$pf)) sprintf("<dt>Part de filles</dt><dd>%d %%</dd>", round(100 * pr$pf)) else "") else ""
+  meme_son <- if (!is.na(pr$api)) princ %>% filter(api == pr$api, sl != pr$sl) %>% arrange(desc(tt)) %>% head(8) else princ[0, ]
+  meme_or <- if (!is.na(pr$orig)) princ %>% filter(orig == pr$orig, s == pr$s, sl != pr$sl) %>% arrange(desc(cc)) %>% head(8) else princ[0, ]
+  liens <- paste0(
+    if (nrow(meme_son)) sprintf("<h2>Même prononciation</h2><p>%s</p>", liste_liens(meme_son)) else "",
+    if (nrow(meme_or)) sprintf("<h2>Autres prénoms d'origine %s</h2><p>%s</p>", esc(tolower(pr$orig)), liste_liens(meme_or)) else "")
+  desc <- sprintf("%s au Québec : %s bébés depuis %d, dont %s en %d. %s%s Courbe de %d à %d, origine et prénoms semblables.",
+    nom, nbr(pr$tt), min(AN), if (!is.na(pr$d) && pr$d > 0) nbr(pr$d) else "moins de 5", DER,
+    if (!is.null(e) && !vide(e$origine_categorie)) paste0("Origine ", tolower(e$origine_categorie), ". ") else "",
+    if (!is.null(e) && !vide(e$signification)) paste0("Sens : ", e$signification, ". ") else "", min(AN), DER)
+  url <- sprintf("%s/prenom/%s/", site_url, pr$sl)
+  page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url),
+    sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">%s%s</p></header><main>', esc(nom), genre,
+            if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
+    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), fiche, liens,
+    sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
+  dir.create(file.path("site/prenom", pr$sl), showWarnings = FALSE)
+  con <- file(file.path("site/prenom", pr$sl, "index.html"), open = "w", encoding = "UTF-8"); writeLines(enc2utf8(page), con); close(con)
+}
+
+#### Index, sitemap, robots ####
+lettre <- toupper(substr(princ$sl, 1, 1))
+blocs <- map_chr(sort(unique(lettre)), function(l) { R <- princ[lettre == l, ] %>% arrange(sl)
+  sprintf('<h2 id="%s">%s</h2><p>%s</p>', l, l, liste_liens(R)) })
+index <- paste0(tete("Tous les prénoms donnés au Québec depuis 1980 · Petit nom",
+  sprintf("Les %s prénoms donnés aux enfants du Québec de %d à %d, de A à Z.", nbr(nrow(princ)), min(AN), DER), paste0(site_url, "/prenom/")),
+  sprintf('<header><a class="site" href="/">Petit nom</a><h1>Tous les prénoms</h1><p class="sous">%s prénoms donnés au Québec de %d à %d</p></header><main><p class="lettres">%s</p>',
+          nbr(nrow(princ)), min(AN), DER, paste(sprintf('<a href="#%s">%s</a>', sort(unique(lettre)), sort(unique(lettre))), collapse = "")),
+  paste(blocs, collapse = "\n"), pied)
+con <- file("site/prenom/index.html", open = "w", encoding = "UTF-8"); writeLines(enc2utf8(index), con); close(con)
+
+jour <- format(Sys.Date())
+urls <- c(paste0(site_url, "/"), paste0(site_url, "/prenom/"), sprintf("%s/prenom/%s/", site_url, princ$sl))
+writeLines(c('<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+             sprintf("<url><loc>%s</loc><lastmod>%s</lastmod></url>", urls, jour), "</urlset>"), "site/sitemap.xml")
+writeLines(c("User-agent: *", "Allow: /", paste0("Sitemap: ", site_url, "/sitemap.xml")), "site/robots.txt")
+cat("Pages de prénoms :", nrow(princ), "| sitemap :", length(urls), "adresses\n")
