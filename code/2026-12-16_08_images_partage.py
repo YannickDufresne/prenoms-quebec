@@ -27,12 +27,15 @@ groupes = {}
 for p in D["p"]:
     groupes.setdefault(slug(p["n"]), []).append(p)
 
-def carte(lignes):
+def carte(lignes, sexe=None):
+    """sexe = "F" ou "M" : version par sexe d'un prénom mixte (dossier filles/ ou garcons/)."""
+    if sexe:
+        lignes = [x for x in lignes if x["s"] == sexe]
     tt = sum(x["t"] for x in lignes)
     p = max(lignes, key=lambda x: x["t"])
     e = D["e"].get(p["n"], {})
     nom = e.get("graphie_usuelle") or p["n"].title()
-    g = "E" if p["pf"] is not None and .2 <= p["pf"] <= .8 else p["s"]
+    g = sexe or ("E" if p["pf"] is not None and .2 <= p["pf"] <= .8 else p["s"])
     series = []
     for s in ("F", "M"):  # deux graphies du même sexe (Charles-Alexandre, Charles Alexandre) : additionnées
         L = [x for x in lignes if x["s"] == s]
@@ -44,7 +47,10 @@ def carte(lignes):
             y.append(sum(v) if v else 2.5)  # année masquée « <5 » : 2,5, comme sur le site
         series.append({"s": s, "y": y})
     d = sum(x["d"] or 0 for x in lignes if x["s"] == p["s"])
-    return {"nom": nom, "g": g, "genre": {"E": "Prénom épicène", "F": "Prénom de fille", "M": "Prénom de garçon"}[g] + " au Québec",
+    genre = {"E": "Prénom épicène", "F": "Prénom de fille", "M": "Prénom de garçon"}[g] + " au Québec"
+    if sexe:
+        genre = {"F": "Prénom de fille, aussi donné aux garçons", "M": "Prénom de garçon, aussi donné aux filles"}[sexe]
+    return {"nom": nom, "g": g, "genre": genre, "unite": {"F": "filles", "M": "garçons"}.get(sexe, "bébés"),
             "tt": tt, "dtxt": str(d) if d else "&lt; 5", "der": AN[-1], "series": series}
 
 GABARIT = r"""<!DOCTYPE html><html><head><meta charset="utf-8">
@@ -76,11 +82,12 @@ function rendre(d){
   const taille=Math.min(150,Math.floor(1000/Math.max(4,d.nom.length*.62))),c=document.getElementById("c");
   c.style.background={F:"#fbe3e9",M:"#e1eefa",E:"#fbf1d0"}[d.g];
   c.innerHTML=`<div class="marque">Petit nom</div>${lapin}<h1 style="font-size:${taille}px">${d.nom}</h1><div class="g">${d.genre}</div>
-    <div class="chiffres"><div><b>${nb(d.tt)}</b><span>bébés depuis 1980</span></div><div><b>${d.dtxt}</b><span>en ${d.der}</span></div></div>
+    <div class="chiffres"><div><b>${nb(d.tt)}</b><span>${d.unite} depuis 1980</span></div><div><b>${d.dtxt}</b><span>en ${d.der}</span></div></div>
     ${svg}<div class="url">petitnom.quebec</div><div class="leg">Naissances par année, 1980 à ${d.der}</div>`;}
 </script></body></html>"""
 
 dossiers = sorted(p.name for p in (RACINE / "site/prenom").iterdir() if p.is_dir())
+SEULS = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None  # optionnel : ne refaire que ces prénoms
 gab = RACINE / "site/prenom/_gabarit_apercu.html"
 gab.write_text(GABARIT, encoding="utf-8")
 t0 = time.time()
@@ -90,12 +97,16 @@ try:
         page = nav.new_page(viewport={"width": 1200, "height": 630})
         page.goto(gab.as_uri()); page.evaluate("document.fonts.ready")
         for i, sl in enumerate(dossiers, 1):
-            if sl not in groupes:
+            if sl not in groupes or (SEULS and sl not in SEULS):
                 continue
-            page.evaluate("d => rendre(d)", carte(groupes[sl]))
-            f = RACINE / "site/prenom" / sl / "apercu.png"
-            page.screenshot(path=str(f))
-            Image.open(f).convert("RGB").quantize(colors=96, method=Image.Quantize.MEDIANCUT).save(f)
+            versions = [(None, RACINE / "site/prenom" / sl)]
+            versions += [(sx, RACINE / "site/prenom" / sl / doss) for sx, doss in (("F", "filles"), ("M", "garcons"))
+                         if (RACINE / "site/prenom" / sl / doss).is_dir()]
+            for sx, dossier in versions:
+                page.evaluate("d => rendre(d)", carte(groupes[sl], sx))
+                f = dossier / "apercu.png"
+                page.screenshot(path=str(f))
+                Image.open(f).convert("RGB").quantize(colors=96, method=Image.Quantize.MEDIANCUT).save(f)
             if i % 500 == 0:
                 print(f"{i}/{len(dossiers)} ({time.time() - t0:.0f} s)", flush=True)
         nav.close()

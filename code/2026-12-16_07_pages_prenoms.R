@@ -83,6 +83,11 @@ tete <- function(titre, desc, url, image = paste0(site_url, "/og-image.png")) sp
 </head><body>', esc(titre), esc(desc), url, url, esc(titre), esc(desc), image, css)
 pied <- sprintf('<p class="note">Données : Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0. Les années à moins de 5 naissances sont masquées par Retraite Québec (placées à 2,5 sur la courbe). Origine, signification et prononciation : estimations d\'un modèle d\'IA, à prendre comme indication. <a href="/prenom/">Tous les prénoms</a> · <a href="/">Petit nom</a></p></main></body></html>')
 
+# Prénoms mixtes : une graphie donnée aux deux sexes, avec au moins 50 naissances et 5 % pour le sexe le moins fréquent
+# (même règle que le choix Fille / Garçon du site). Ils ont aussi une page par sexe : /prenom/<prénom>/filles/ et /garcons/.
+mixtes <- P %>% group_by(n) %>% filter(n_distinct(s) == 2, min(t) >= 50, min(t) / sum(t) >= .05) %>% ungroup() %>% distinct(sl) %>% pull(sl)
+DOSS <- c(F = "filles", M = "garcons")
+
 #### Pages des prénoms ####
 dir.create("site/prenom", showWarnings = FALSE)
 for (i in seq_len(nrow(princ))) {
@@ -119,8 +124,31 @@ for (i in seq_len(nrow(princ))) {
             if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
     chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), fiche, liens,
     sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
+  if (pr$sl %in% mixtes) page <- sub("<h2>Naissances par année au Québec</h2>", sprintf('<p>Voir seulement : <a href="/prenom/%s/filles/">les filles</a> · <a href="/prenom/%s/garcons/">les garçons</a></p><h2>Naissances par année au Québec</h2>', pr$sl, pr$sl), page, fixed = TRUE)
   dir.create(file.path("site/prenom", pr$sl), showWarnings = FALSE)
   con <- file(file.path("site/prenom", pr$sl, "index.html"), open = "w", encoding = "UTF-8"); writeLines(enc2utf8(page), con); close(con)
+
+  # Pages par sexe des prénoms mixtes : chiffres et courbe de ce sexe seulement (graphies du même sexe additionnées)
+  if (pr$sl %in% mixtes) for (sx in c("F", "M")) {
+    Ls <- P %>% filter(sl == pr$sl, s == sx); p1 <- Ls %>% arrange(desc(t)) %>% slice(1)
+    y <- reduce(Ls$y, function(a, b) ifelse(is.na(a) & is.na(b), NA, coalesce(a, 0) + coalesce(b, 0)))
+    ts <- sum(Ls$t); ds <- sum(Ls$d, na.rm = TRUE); mot <- if (sx == "F") "filles" else "garçons"; autre <- if (sx == "F") "garçons" else "filles"
+    vs <- ifelse(is.na(y), 2.5, y); tq <- vs[1] >= .5 * max(vs)
+    rg <- if (ds > 0 && !is.na(p1$r)) sprintf("%s<sup>e</sup> chez les %s", p1$r, mot) else "moins de 5 bébés"
+    ch <- sprintf('<div class="chiffres"><div><b>%s</b><span>%s depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>année de pointe</span></div><div><b>%s</b><span>âge médian</span></div></div>',
+      nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "&lt; 5", DER, rg, ifelse(is.na(p1$pk), "n.d.", p1$pk),
+      if (!is.na(p1$am)) paste0(REF - p1$am, " ans", if (tq) " ou plus" else "") else "n.d.")
+    us <- sprintf("%s/prenom/%s/%s/", site_url, pr$sl, DOSS[[sx]])
+    ds_txt <- sprintf("%s, prénom de %s au Québec : %s %s depuis %d, dont %s en %d. Aussi donné aux %s.", nom, if (sx == "F") "fille" else "garçon",
+                      nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "moins de 5", DER, autre)
+    ps <- paste0(tete(sprintf("%s (%s) : popularité au Québec · Petit nom", nom, mot), ds_txt, us, paste0(us, "apercu.png")),
+      sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">Prénom de %s · aussi donné aux %s</p></header><main>', esc(nom), if (sx == "F") "fille" else "garçon", autre),
+      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), fiche,
+      sprintf('<p><a href="/prenom/%s/">Tout sur %s (filles et garçons)</a></p>', pr$sl, esc(nom)),
+      sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
+    dir.create(file.path("site/prenom", pr$sl, DOSS[[sx]]), showWarnings = FALSE)
+    con <- file(file.path("site/prenom", pr$sl, DOSS[[sx]], "index.html"), open = "w", encoding = "UTF-8"); writeLines(enc2utf8(ps), con); close(con)
+  }
 }
 
 #### Index, sitemap, robots ####
@@ -135,7 +163,8 @@ index <- paste0(tete("Tous les prénoms donnés au Québec depuis 1980 · Petit 
 con <- file("site/prenom/index.html", open = "w", encoding = "UTF-8"); writeLines(enc2utf8(index), con); close(con)
 
 jour <- format(Sys.Date())
-urls <- c(paste0(site_url, "/"), paste0(site_url, "/prenom/"), sprintf("%s/prenom/%s/", site_url, princ$sl))
+urls <- c(paste0(site_url, "/"), paste0(site_url, "/prenom/"), sprintf("%s/prenom/%s/", site_url, princ$sl),
+          sprintf("%s/prenom/%s/%s/", site_url, rep(mixtes, each = 2), DOSS))
 writeLines(c('<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
              sprintf("<url><loc>%s</loc><lastmod>%s</lastmod></url>", urls, jour), "</urlset>"), "site/sitemap.xml")
 writeLines(c("User-agent: *", "Allow: /", paste0("Sitemap: ", site_url, "/sitemap.xml")), "site/robots.txt")

@@ -590,7 +590,8 @@ function resumeRecherche() {
     // Partager : la page du prénom (petitnom.quebec/prenom/...), qui a son propre aperçu; en anglais, le site avec ?q=.
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="partager" id="partager">${t("Partager ce prénom", "Share this name")} <span aria-hidden="true">↗</span></button>`);
     sel("partager").onclick = async () => {
-      const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en` : `https://petitnom.quebec/prenom/${slug(p1.n)}/`;
+      // Prénom mixte avec Fille / Garçon choisi : la page de ce sexe (image rose ou bleue).
+      const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en` : `https://petitnom.quebec/prenom/${slug(p1.n)}/${choix ? (p1.s === "F" ? "filles/" : "garcons/") : ""}`;
       try { if (navigator.share) { await navigator.share({title: `${nomAff(p1)} · Petit nom`, url}); return; } } catch (e) { if (e.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(url); sel("partager").textContent = t("Lien copié ✓", "Link copied ✓"); }
       catch (e) { prompt(t("Copiez ce lien :", "Copy this link:"), url); } };
