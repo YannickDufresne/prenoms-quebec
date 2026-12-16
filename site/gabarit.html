@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prénoms du Québec, 1980-2025</title>
+<title>Petit nom · Prénoms du Québec, 1980-2025</title>
 <meta name="claude:search" content="Explorateur interactif des prénoms donnés au Québec de 1980 à 2025, d'après la banque de Retraite Québec. On filtre les prénoms par sexe, longueur, origine, tendance et mixité, on les place dans un nuage de points selon des caractéristiques estimées par IA (tradition québécoise, sonorité, facilité de prononciation, risque de moquerie), on compare leurs courbes et leur popularité en France, en Ontario et aux États-Unis. Style doux et épuré, d'inspiration kawaii japonaise : pastels (rose, menthe, ciel), coins arrondis, petit lapin dessiné.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,6 +62,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #apropos{max-width:760px;width:calc(100% - 32px);border:0;border-radius:28px;padding:28px 32px;background:var(--bg);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.18)}
 #apropos::backdrop{background:rgba(58,54,64,.35)}
 #apropos .fermer{position:sticky;top:0;float:right;border:0;background:var(--t);border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+.tete .sous-titre{margin:6px 0 0;font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(19px,2.2vw,26px);color:var(--encre);max-width:none}
 .tete h1{font-size:clamp(40px,6vw,76px);text-wrap:balance}
 .tete p{max-width:560px;margin:16px 0 0;color:var(--sourdine);font-size:16px}
 .cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:700px}
@@ -149,7 +150,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 <header class="tete g">
   <div class="coin"><button class="apropos-lien" id="langue" lang="en">English</button><button class="apropos-lien" id="ouvrir-apropos" data-en="About">À propos</button></div>
   <div class="tete-texte">
-  <h1 data-en="Quebec Baby Names">Prénoms du Québec</h1>
+  <h1>Petit nom</h1>
+  <p class="sous-titre" data-en="The little guide to Quebec first names">Le petit guide des prénoms d'ici</p>
   <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
   <p class="cadeau" data-en="<span aria-hidden=&quot;true&quot;>♡</span> Free, no ads, no cookies"><span aria-hidden="true">♡</span> Gratuit, sans pub et sans témoins</p>
   <div class="cherche" role="search">
@@ -359,7 +361,7 @@ const LANG = (() => { const q = new URLSearchParams(location.search).get("lang")
   try { return localStorage.getItem("lang") === "en" ? "en" : "fr"; } catch (e) { return "fr"; } })();
 const EN = LANG === "en", t = (fr, en) => EN ? en : fr;
 if (EN) {
-  document.documentElement.lang = "en-CA"; document.title = "Quebec Baby Names, 1980-2025";
+  document.documentElement.lang = "en-CA"; document.title = "Petit nom · Quebec Baby Names, 1980-2025";
   document.querySelectorAll("[data-en]").forEach(el => el.innerHTML = el.dataset.en);
   document.querySelectorAll("[data-en-label]").forEach(el => el.setAttribute("aria-label", el.dataset.enLabel));
   document.querySelectorAll("[data-en-ph]").forEach(el => el.placeholder = el.dataset.enPh);
@@ -798,7 +800,7 @@ sel("v-apropos").innerHTML = EN ? `<h3>Source</h3><p>${esc(SOURCE)}. The databas
 <p>Les facteurs de tradition québécoise, de sonorité et de facilité sont des jugements d'un modèle de langue (${esc(DONNEES.meta.enrichissement || "aucun")}), notés de -10 à +10. Ils servent à explorer, pas à trancher. La tendance compare les naissances des 5 dernières années aux 5 précédentes (hausse si ×1,5 ou plus, baisse si ÷1,5 ou plus).</p>
 <p class="signe">Un petit projet de Yannick Dufresne, fait pour le plaisir et pour ses formations sur l'IA. Une question, une erreur, une idée? <a href="#" id="ecrire">Écrivez-moi</a>. Le code et les données sont sur <a href="https://github.com/YannickDufresne/prenoms-quebec" target="_blank" rel="noopener">GitHub</a>.</p>`;
 // Adresse assemblée au clic seulement, pour la cacher aux robots qui ramassent les courriels.
-sel("ecrire").addEventListener("click", ev => { ev.preventDefault(); location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent(t("Prénoms du Québec", "Quebec Baby Names")); });
+sel("ecrire").addEventListener("click", ev => { ev.preventDefault(); location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent("Petit nom"); });
 
 /* ---------- Carrousel « Saviez-vous que » ---------- */
 const FAITS = DONNEES.faits || [];
