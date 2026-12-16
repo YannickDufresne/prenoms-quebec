@@ -312,6 +312,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
       <div class="controles">
       <div class="f"><span data-en="Dot size">Taille des points</span><select id="taille"><option value="frequents" data-en="Most common = biggest">Plus fréquents en gros</option><option value="rares" data-en="Rarest = biggest">Plus rares en gros</option><option value="egale" data-en="Same size">Taille égale</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> <span data-en="Show names">Noms visibles</span></label>
+      <label class="case"><input type="checkbox" id="lissage" checked> <span data-en="Trend lines">Courbes de tendance</span></label>
     </div>
 <div id="filtres" aria-label="Filtres" data-en-label="Filters">
   <div class="f"><span data-en="Letters">Lettres</span><span class="duo"><input type="number" id="lmin" min="1" max="20"> <span data-en="to">à</span> <input type="number" id="lmax" min="1" max="20"></span></div>
@@ -715,6 +716,31 @@ function dessinerNuage(L) {
          colorbar: {orientation: "h", x: 0, xanchor: "left", y: 1.04, yanchor: "bottom", len: .25, thickness: 10, outlinewidth: 0, tickvals: [.2, .5, .8], ticktext: t(["20 %", "50 %", "80 %"], ["20%", "50%", "80%"]),
            title: {text: t("Part de filles", "Share of girls"), side: "top", font: {size: 12, color: css("--encre")}}, tickfont: {size: 11, color: css("--sourdine")}}}
       : {color: g.c, symbol: g.sym, size: D.map(taille), opacity: dense ? .6 : .9, line: {width: dense ? .5 : 1, color: css("--bg")}}}; });
+  // Courbes de tendance : LOESS (Cleveland 1979), régression linéaire locale à poids tricubes sur 60 % des prénoms
+  // les plus proches, pondérée par les naissances de la période. Calculée sur tous les prénoms de la sélection,
+  // pas seulement ceux affichés, et tracée entre les 3e et 97e centiles de l'axe horizontal pour éviter les bords instables.
+  const loess = (D, span = .6) => {
+    const tx = v => vx.log ? Math.log10(v) : v, ty = v => vy.log ? Math.log10(v) : v;
+    const P = D.filter(d => d.c > 0 && ok(vx, d) && ok(vy, d)).map(d => [tx(vx.f(d)), ty(vy.f(d)), d.c]);
+    if (P.length < 30) return null;
+    const xs = P.map(p => p[0]).sort((a, b) => a - b), q = Math.max(10, Math.ceil(span * P.length));
+    const a = xs[Math.floor(.03 * xs.length)], b = xs[Math.ceil(.97 * xs.length) - 1];
+    if (!(b > a)) return null;
+    const X = [], Y = [];
+    for (let i = 0; i <= 40; i++) {
+      const x0 = a + (b - a) * i / 40, dist = P.map(p => Math.abs(p[0] - x0)), h = [...dist].sort((u, v) => u - v)[q - 1] || 1e-9;
+      let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+      P.forEach((p, j) => { const u = dist[j] / h; if (u >= 1) return; const w = (1 - u ** 3) ** 3 * p[2];
+        sw += w; sx += w * p[0]; sy += w * p[1]; sxx += w * p[0] * p[0]; sxy += w * p[0] * p[1]; });
+      if (!sw) continue;
+      const mx = sx / sw, my = sy / sw, vxx = sxx / sw - mx * mx, pente = vxx > 1e-12 ? (sxy / sw - mx * my) / vxx : 0, y0 = my + pente * (x0 - mx);
+      X.push(vx.log ? 10 ** x0 : x0); Y.push(vy.log ? 10 ** y0 : y0);
+    }
+    return {X, Y};
+  };
+  if (sel("lissage").checked) (epi ? [[L, "--sourdine"]] : [["F", "--f"], ["M", "--m"]].map(([k, c]) => [L.filter(d => d.s === k), c]))
+    .forEach(([D, c]) => { const l = loess(D); if (l) traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false,
+      line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8}); });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
   const V = vedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
@@ -730,8 +756,8 @@ function dessinerNuage(L) {
   const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
     : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
-    ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour: sex"}; arrows: recent trend (births in the last 5 years compared with the previous 5), whatever the chosen period${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
-    : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur : sexe"}; flèches : tendance récente (naissances des 5 dernières années comparées aux 5 précédentes), peu importe la période choisie${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
+    ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour: sex"}; arrows: recent trend (births in the last 5 years compared with the previous 5), whatever the chosen period${sel("lissage").checked ? "; dotted lines: LOESS trend curve (Cleveland, 1979) by sex, computed on all names in the selection and weighted by births in the period" : ""}${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
+    : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur : sexe"}; flèches : tendance récente (naissances des 5 dernières années comparées aux 5 précédentes), peu importe la période choisie${sel("lissage").checked ? "; pointillés : courbe de tendance LOESS (Cleveland, 1979) par sexe, calculée sur tous les prénoms de la sélection et pondérée par les naissances de la période" : ""}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
 }
 
 function facteur(k, e) {
