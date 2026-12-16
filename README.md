@@ -1,6 +1,6 @@
 # Prénoms du Québec, 1980-2025
 
-Site : [yannickdufresne.github.io/prenoms-quebec](https://yannickdufresne.github.io/prenoms-quebec)
+Site : [petitnom.quebec](https://petitnom.quebec) (version anglaise : [petitnom.quebec/?lang=en](https://petitnom.quebec/?lang=en))
 
 Tous les prénoms donnés au Québec depuis 1980, à explorer par popularité, sonorité, origine et facilité de prononciation.
 On peut choisir la période, filtrer, comparer des prénoms et ouvrir la fiche de chacun.
