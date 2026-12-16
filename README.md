@@ -1,4 +1,4 @@
-# Petit nom : le petit guide des prénoms d'ici
+# Petit nom : le guide des prénoms d'ici
 
 Site : [petitnom.quebec](https://petitnom.quebec) (version anglaise : [petitnom.quebec/?lang=en](https://petitnom.quebec/?lang=en))
 
