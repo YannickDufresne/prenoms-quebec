@@ -42,7 +42,7 @@
 body{margin:0;background:var(--bg);color:var(--encre);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Zen Maru Gothic",Nunito,system-ui,sans-serif;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0}
 button,select,input{font:inherit;color:inherit}
-.g{padding-inline:clamp(16px,2.6vw,44px)}
+.g{padding-inline:max(clamp(16px,2.6vw,44px),calc((100vw - 1480px) / 2))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,7 +54,7 @@ body{--accent:var(--t2)}
 body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(--ciel);--t2:var(--m)}body[data-genre="E"]{--t:var(--beurre);--t2:var(--s3)}
 .tete,.cherche{transition:background-color .35s}
 .tete{position:relative;background:var(--t);border-radius:0 0 36px 36px;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:start}
-@media (min-width:1100px){.tete{grid-template-columns:minmax(0,1fr) minmax(0,600px)}}
+@media (min-width:1100px){.tete{grid-template-columns:minmax(0,1fr) minmax(0,620px)}}
 .coin{position:absolute;top:18px;right:clamp(16px,4vw,48px);display:flex;gap:8px;z-index:3}
 .apropos-lien{border:0;background:var(--bg);border-radius:999px;padding:6px 16px;font:inherit;font-size:14px;color:var(--encre);cursor:pointer;z-index:3}
 @media (max-width:700px){.tete{padding-top:64px}}
@@ -64,7 +64,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #apropos .fermer{position:sticky;top:0;float:right;border:0;background:var(--t);border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
 .tete h1{font-size:clamp(40px,6vw,76px);text-wrap:balance}
 .tete p{max-width:560px;margin:16px 0 0;color:var(--sourdine);font-size:16px}
-.cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:600px}
+.cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:700px}
 #q-fiche #courbe{height:190px;margin:10px -4px 0}
 #q-fiche .reperes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 #q-fiche .reperes span{background:var(--bg);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--encre)}
@@ -208,11 +208,12 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .expl-tete h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:clamp(26px,3vw,34px);margin:0}
 .intro-nuage{font-size:14px;color:var(--sourdine);margin:4px 0 8px;max-width:760px}
 .carte{position:relative}
+/* Axe vertical : la pastille est tournée le long de l'axe, comme un titre d'axe */
+.axe-y{position:absolute;left:21px;top:calc(50% - 30px);transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;z-index:2}
 #q-sembl .vers-nuage{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;background:var(--encre);color:var(--bg);font:inherit;font-size:15px;padding:10px 16px;cursor:pointer}
 #q-sembl .vers-nuage:hover{background:var(--accent)}
 .vers-nuage span{display:inline-block;margin-left:4px;animation:vers 1.6s ease-in-out infinite}
 @keyframes vers{50%{transform:translateY(3px)}}
-.carte-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .carte-pied{display:flex;justify-content:center;margin-top:-4px}
 .pilule{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:999px;padding:4px 6px 4px 14px;transition:background-color .35s;cursor:pointer}
 .pilule span{color:var(--t2);font-size:16px}
@@ -271,7 +272,7 @@ main{display:block;padding-block:18px 48px}
 .pal .det{font-size:13px;color:var(--sourdine);margin:6px 0 0}
 .def{font-size:13px;color:var(--sourdine);margin:4px 0 10px;max-width:900px}
 .def b{color:var(--encre);font-weight:600}
-.carte{background:transparent;border-top:2px dotted var(--ligne);padding:12px 0 0}
+.carte{background:transparent;border-top:2px dotted var(--ligne);padding:12px 0 0 48px}
 #nuage{height:620px}
 .note{font-size:13px;color:var(--sourdine);border-top:1px solid var(--ligne);margin-top:10px;padding-top:8px}
 .note b{color:var(--encre);font-weight:600}
@@ -294,14 +295,12 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
     <span class="glis" id="glis"><input type="range" id="pa" aria-label="Début de la période" data-en-label="Start of period"><input type="range" id="pb" aria-label="Fin de la période" data-en-label="End of period"></span>
     <span class="petit" id="per-lab" hidden></span>
   </div>
+    <label class="pilule"><select id="topn" aria-label="Prénoms affichés" data-en-label="Names shown"><option value="" data-en="All names">Tous les prénoms</option><option value="25" data-en="Top 25">Les 25 plus donnés</option><option value="50" data-en="Top 50">Les 50 plus donnés</option><option value="100" selected data-en="Top 100">Les 100 plus donnés</option><option value="-25" data-en="Bottom 25">Les 25 moins donnés</option><option value="-50" data-en="Bottom 50">Les 50 moins donnés</option><option value="-100" data-en="Bottom 100">Les 100 moins donnés</option></select></label>
   </div>
 
     <p class="intro-nuage" data-en="Each dot is a name, placed according to two of its traits. Change the traits on the axes, and click a dot to see it at the top.">Chaque point est un prénom, placé selon deux de ses traits. Changez les traits sur les axes, et cliquez sur un point pour le voir en haut.</p>
     <div class="carte">
-      <div class="carte-tete">
-        <label class="pilule"><span aria-hidden="true">↕</span><select id="ay" aria-label="Axe vertical" data-en-label="Vertical axis"></select></label>
-        <label class="pilule"><select id="topn" aria-label="Prénoms affichés" data-en-label="Names shown"><option value="" data-en="All names">Tous les prénoms</option><option value="25" data-en="Top 25">Les 25 plus donnés</option><option value="50" data-en="Top 50">Les 50 plus donnés</option><option value="100" selected data-en="Top 100">Les 100 plus donnés</option><option value="-25" data-en="Bottom 25">Les 25 moins donnés</option><option value="-50" data-en="Bottom 50">Les 50 moins donnés</option><option value="-100" data-en="Bottom 100">Les 100 moins donnés</option></select></label>
-      </div>
+      <label class="pilule axe-y"><span aria-hidden="true">↔</span><select id="ay" aria-label="Axe vertical" data-en-label="Vertical axis"></select></label>
       <div id="nuage"></div>
       <div class="carte-pied"><label class="pilule"><span aria-hidden="true">↔</span><select id="ax" aria-label="Axe horizontal" data-en-label="Horizontal axis"></select></label></div>
     </div>
@@ -368,7 +367,7 @@ if (EN) {
 /* Statistiques de visite (GoatCounter, sans témoins ni données personnelles) : seulement sur le site public.
    Les prénoms cherchés sont comptés comme des événements, mais seulement s'ils existent dans la banque
    (jamais le texte libre tapé), une fois par prénom et par visite. */
-const PUBLIC = /(^|\.)(github\.io|prenoms\.quebec)$/.test(location.hostname);
+const PUBLIC = /(^|\.)(github\.io|petitnom\.quebec)$/.test(location.hostname);
 if (PUBLIC) { const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
   sc.dataset.goatcounter = "https://ydufresne.goatcounter.com/count"; document.head.appendChild(sc); }
 // Le nombre de visites s'ajoute à la pastille « Gratuit, sans pub » (compteur public de GoatCounter),
