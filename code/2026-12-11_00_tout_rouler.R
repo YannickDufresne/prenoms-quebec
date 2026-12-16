@@ -6,6 +6,7 @@
 # 06 traduction anglaise des notes de l'IA (seuls les prénoms absents du cache sont envoyés)
 # 03 construction du site (site/index.html)
 # 07 une page par prénom (site/prenom/...), l'index, sitemap.xml et robots.txt
+# Ensuite, hors R : python code/2026-12-16_08_images_partage.py (images de partage, environ 15 min)
 # Ensuite : vérifications rapides de l'enrichissement, affichées à la fin.
 
 racine <- path.expand("~/Desktop/IA_BabyNames")

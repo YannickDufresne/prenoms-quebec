@@ -68,19 +68,19 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0}dt{c
 .bouton{display:inline-block;margin:26px 0 8px;background:#3a3640;color:#fffaf7;text-decoration:none;border-radius:999px;padding:12px 22px}
 .note{font-size:13px;color:#6d6670;border-top:1px solid #efe2df;margin-top:34px;padding-top:12px}
 .lettres a{display:inline-block;margin:0 6px 6px 0}'
-tete <- function(titre, desc, url) sprintf('<!DOCTYPE html>
+tete <- function(titre, desc, url, image = paste0(site_url, "/og-image.png")) sprintf('<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">
 <meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:site_name" content="Petit nom">
 <meta property="og:title" content="%s"><meta property="og:description" content="%s">
-<meta property="og:image" content="%s/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_CA"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Zen+Maru+Gothic:wght@500&display=swap" rel="stylesheet">
 <style>%s</style>
 <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://ydufresne.goatcounter.com/count"></script>
-</head><body>', esc(titre), esc(desc), url, url, esc(titre), esc(desc), site_url, css)
+</head><body>', esc(titre), esc(desc), url, url, esc(titre), esc(desc), image, css)
 pied <- sprintf('<p class="note">Données : Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0. Les années à moins de 5 naissances sont masquées par Retraite Québec (placées à 2,5 sur la courbe). Origine, signification et prononciation : estimations d\'un modèle d\'IA, à prendre comme indication. <a href="/prenom/">Tous les prénoms</a> · <a href="/">Petit nom</a></p></main></body></html>')
 
 #### Pages des prénoms ####
@@ -113,7 +113,8 @@ for (i in seq_len(nrow(princ))) {
     if (!is.null(e) && !vide(e$origine_categorie)) paste0("Origine ", tolower(e$origine_categorie), ". ") else "",
     if (!is.null(e) && !vide(e$signification)) paste0("Sens : ", e$signification, ". ") else "", min(AN), DER)
   url <- sprintf("%s/prenom/%s/", site_url, pr$sl)
-  page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url),
+  # Image de partage propre au prénom (script 08 : site/prenom/<prénom>/apercu.png)
+  page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url, paste0(url, "apercu.png")),
     sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">%s%s</p></header><main>', esc(nom), genre,
             if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
     chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), fiche, liens,
