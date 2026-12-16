@@ -229,7 +229,9 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .axe-y{position:absolute;left:21px;top:calc(50% - 30px);transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;z-index:2}
 #q-sembl .vers-nuage{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;background:var(--encre);color:var(--bg);font:inherit;font-size:15px;padding:10px 16px;cursor:pointer}
 #q-sembl .vers-nuage:hover{background:var(--accent)}
-#q-res .info,#q-sembl .info,#q-fiche .info,.cherche .info,.info{display:inline-grid;place-items:center;width:19px;height:19px;padding:0;margin-left:7px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--sourdine);font:italic 700 12px/1 Georgia,serif;cursor:pointer;vertical-align:middle;opacity:.75}
+#q-res .info,#q-sembl .info,#q-fiche .info,.cherche .info,.info{display:inline-grid;place-items:center;width:13px;height:13px;padding:0;margin:0 0 0 5px;border-radius:50%;border:1px solid currentColor;background:transparent;color:var(--sourdine);font:700 8.5px/1 Nunito,sans-serif;cursor:pointer;vertical-align:super;opacity:.55;position:relative}
+/* zone de clic plus grande que le petit cercle */
+.info::after{content:"";position:absolute;inset:-8px}
 #q-res .info:hover,#q-sembl .info:hover,.info:hover,.info:focus-visible{opacity:1;color:var(--accent);background:transparent}
 #bulle-info{position:absolute;z-index:60;background:var(--surface);color:var(--encre);border-radius:16px;padding:12px 15px;font-size:14px;line-height:1.5;box-shadow:0 10px 34px rgba(40,30,40,.18);box-sizing:border-box}
 #bulle-info[hidden]{display:none}
