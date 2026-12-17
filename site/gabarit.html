@@ -125,6 +125,9 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 
 .cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
+h1 a{color:inherit;text-decoration:none}
+h1 a:hover{opacity:.8}
+#q-res .nb{font-size:11px;font-weight:700;color:var(--sourdine);margin-left:2px}
 .cherche input:focus-visible{box-shadow:0 0 0 3px var(--t2)}
 #q-res{margin-top:12px;font-size:16px;color:var(--encre);min-height:24px}
 #q-res .rang-clair{font-size:15px;margin:2px 0 2px}
@@ -165,7 +168,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 <header class="tete g">
   <div class="coin"><button class="apropos-lien" id="langue" lang="en">English</button><button class="apropos-lien" id="ouvrir-apropos" data-en="About">À propos</button></div>
   <div class="tete-texte">
-  <h1>Petit nom</h1>
+  <h1><a href="./" id="accueil">Petit nom</a></h1>
   <p class="sous-titre" data-en="The guide to Quebec first names">Le guide des prénoms d'ici</p>
   <p id="intro">Tous les prénoms donnés aux enfants du Québec depuis 1980, à explorer par sonorité, origine, popularité et facilité de prononciation.</p>
   <p class="cadeau" data-en="<span aria-hidden=&quot;true&quot;>♡</span> Free, no ads, no cookies"><span aria-hidden="true">♡</span> Gratuit, sans pub et sans témoins</p>
@@ -403,7 +406,7 @@ if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json", { cach
   document.querySelector(".cadeau").insertAdjacentHTML("beforeend", t(` · déjà ${fmt(n)} visites`, ` · ${fmt(n)} visits so far`)); }).catch(() => {});
 const comptes = new Set();
 let minuteur = null;
-let PALMARES = [], depuisPalmares = false;   // un clic dans « Les plus cherchés » ne compte pas (sinon le palmarès s'auto-alimente)
+let PALMARES = [], NB_CHERCHE = {}, depuisPalmares = false;   // un clic dans « Les plus cherchés » ne compte pas (sinon le palmarès s'auto-alimente)
 const compterRecherche = n => { if (!PUBLIC || !n || comptes.has(n) || depuisPalmares) return; clearTimeout(minuteur);
   minuteur = setTimeout(() => { if (window.goatcounter && window.goatcounter.count) { comptes.add(n);
     window.goatcounter.count({path: "prenom/" + n, title: n, event: true}); } }, 1500); };
@@ -575,7 +578,8 @@ function resumeRecherche() {
       const part = d => d && d.t >= .05 * ((f ? f.t : 0) + (m ? m.t : 0)) ? d : null;   // au moins 5 % de ce sexe, comme pour les prénoms mixtes
       return g === "F" ? part(f) : g === "M" ? part(m) : g === "E" ? [f, m].find(d => d && estEpicene(d)) : (f && m ? (f.t >= m.t ? f : m) : f || m); }).filter(Boolean).slice(0, 6);
     el.innerHTML = pal.length >= 3
-      ? `<span class="petit">${t("Les plus cherchés cette semaine : ", "Most searched this week: ")}</span>${pal.map(d => puce(d).replace("<button ", '<button data-pal="1" ')).join("")}`
+      ? `<span class="petit">${t("Les plus cherchés cette semaine : ", "Most searched this week: ")}</span>${pal.map(d => puce(d).replace("<button ", `<button data-pal="1" title="${t(NB_CHERCHE[d.n] + " recherches cette semaine", NB_CHERCHE[d.n] + " searches this week")}" `)
+          .replace("</button>", ` <span class="nb">${NB_CHERCHE[d.n]}</span></button>`)).join("")}`
       : `<span class="petit">${t("Essayez : ", "Try: ")}</span>${EXEMPLES[genreActuel()].map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
   else if (V.length) {
     // Le nom est déjà dans la barre : on ne répète que les chiffres.
@@ -1026,7 +1030,9 @@ rafraichir();
 // (code/2026-12-17_09_plus_cherches.py, événements GoatCounter des 7 derniers jours).
 fetch("https://raw.githubusercontent.com/YannickDufresne/prenoms-quebec/main/plus-cherches.json", {cache: "no-store"})
   .then(r => r.ok ? r.json() : null).then(j => { if (!j || !Array.isArray(j.prenoms)) return;
-  PALMARES = j.prenoms.map(x => x.n); if (!sel("q").value) resumeRecherche(); }).catch(() => {});
+  PALMARES = j.prenoms.map(x => x.n); j.prenoms.forEach(x => NB_CHERCHE[x.n] = x.c); if (!sel("q").value) resumeRecherche(); }).catch(() => {});
+// « Petit nom » ramène à l'accueil (en gardant la langue).
+if (EN) sel("accueil").href = "./?lang=en";
 sel("nuage").on("plotly_click", ev => choisir(ev.points[0].customdata, true));
 sel("ouvrir-apropos").onclick = () => sel("apropos").showModal();
 sel("fermer-apropos").onclick = () => sel("apropos").close();
