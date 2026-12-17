@@ -403,7 +403,8 @@ if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json", { cach
   document.querySelector(".cadeau").insertAdjacentHTML("beforeend", t(` · déjà ${fmt(n)} visites`, ` · ${fmt(n)} visits so far`)); }).catch(() => {});
 const comptes = new Set();
 let minuteur = null;
-const compterRecherche = n => { if (!PUBLIC || !n || comptes.has(n)) return; clearTimeout(minuteur);
+let PALMARES = [], depuisPalmares = false;   // un clic dans « Les plus cherchés » ne compte pas (sinon le palmarès s'auto-alimente)
+const compterRecherche = n => { if (!PUBLIC || !n || comptes.has(n) || depuisPalmares) return; clearTimeout(minuteur);
   minuteur = setTimeout(() => { if (window.goatcounter && window.goatcounter.count) { comptes.add(n);
     window.goatcounter.count({path: "prenom/" + n, title: n, event: true}); } }, 1500); };
 const bLangue = document.getElementById("langue");
@@ -568,7 +569,14 @@ function resumeRecherche() {
   const el = sel("q-res"), q = normaliser(sel("q").value), V = vedettes();
   const puce = d => `<button data-q="${esc(d.n)}">${nomAff(d)}</button>`;
   sel("q-sembl").innerHTML = "";
-  if (!q) { el.innerHTML = `<span class="petit">${t("Essayez : ", "Try: ")}</span>${EXEMPLES[genreActuel()].map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
+  if (!q) {
+    // « Les plus cherchés cette semaine » remplace les exemples dès qu'il y a au moins 3 prénoms pour le genre choisi.
+    const g = genreActuel(), pal = PALMARES.map(n => { const f = parCle[n + "|F"], m = parCle[n + "|M"];
+      const part = d => d && d.t >= .05 * ((f ? f.t : 0) + (m ? m.t : 0)) ? d : null;   // au moins 5 % de ce sexe, comme pour les prénoms mixtes
+      return g === "F" ? part(f) : g === "M" ? part(m) : g === "E" ? [f, m].find(d => d && estEpicene(d)) : (f && m ? (f.t >= m.t ? f : m) : f || m); }).filter(Boolean).slice(0, 6);
+    el.innerHTML = pal.length >= 3
+      ? `<span class="petit">${t("Les plus cherchés cette semaine : ", "Most searched this week: ")}</span>${pal.map(d => puce(d).replace("<button ", '<button data-pal="1" ')).join("")}`
+      : `<span class="petit">${t("Essayez : ", "Try: ")}</span>${EXEMPLES[genreActuel()].map(n => parCle[n + "|F"] || parCle[n + "|M"]).filter(Boolean).map(puce).join("")}`; }
   else if (V.length) {
     // Le nom est déjà dans la barre : on ne répète que les chiffres.
     const p1 = V[0], p2 = V[1], gs = d => gsx(d.s), choix = deuxSexes(V);
@@ -602,7 +610,7 @@ function resumeRecherche() {
       : `<span class="petit">${t("Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.", "This name is not in the database: it was given to fewer than 5 children every year since 1980, or is spelled differently.")}</span>`;
   }
   document.querySelectorAll("#q-res button[data-q], #q-sembl button[data-q]").forEach(b => b.onclick = () => { const d = P.filter(x => x.n === b.dataset.q).sort((a, b) => b.t - a.t)[0];
-    choisir(d.n + "|" + d.s, false); choixSexe = ""; rafraichir(); });
+    depuisPalmares = !!b.dataset.pal; choisir(d.n + "|" + d.s, false); choixSexe = ""; rafraichir(); depuisPalmares = false; });
 }
 function filtrer() {
   const sx = sel("sexe").value, o = sel("origine").value,
@@ -1014,6 +1022,11 @@ sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=t
 // Lien direct : petitnom.quebec/?q=Mika ouvre la fiche de Mika.
 try { const q0 = new URLSearchParams(location.search).get("q"); if (q0) sel("q").value = q0; } catch (e) {}
 rafraichir();
+// Palmarès des recherches : fichier écrit toutes les 6 heures par une action GitHub
+// (code/2026-12-17_09_plus_cherches.py, événements GoatCounter des 7 derniers jours).
+fetch("https://raw.githubusercontent.com/YannickDufresne/prenoms-quebec/main/plus-cherches.json", {cache: "no-store"})
+  .then(r => r.ok ? r.json() : null).then(j => { if (!j || !Array.isArray(j.prenoms)) return;
+  PALMARES = j.prenoms.map(x => x.n); if (!sel("q").value) resumeRecherche(); }).catch(() => {});
 sel("nuage").on("plotly_click", ev => choisir(ev.points[0].customdata, true));
 sel("ouvrir-apropos").onclick = () => sel("apropos").showModal();
 sel("fermer-apropos").onclick = () => sel("apropos").close();

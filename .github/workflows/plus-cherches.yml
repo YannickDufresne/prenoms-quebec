@@ -1,0 +1,21 @@
+# Met à jour plus-cherches.json toutes les 6 heures (palmarès « Les plus cherchés cette semaine »).
+name: Plus cherchés
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 code/2026-12-17_09_plus_cherches.py plus-cherches.json
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+      - run: |
+          git config user.name "petitnom-bot"
+          git config user.email "petitnom-bot@users.noreply.github.com"
+          git add plus-cherches.json
+          git diff --cached --quiet || (git commit -m "Plus cherchés : mise à jour" && git push)
