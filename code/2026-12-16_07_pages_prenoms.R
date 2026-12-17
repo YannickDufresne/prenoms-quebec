@@ -32,6 +32,17 @@ P <- P %>% mutate(sl = slug(n))
 total <- P %>% group_by(sl) %>% summarise(tt = sum(t), cc = sum(c), .groups = "drop")
 # Prénom principal d'une page : la graphie et le sexe les plus donnés
 princ <- P %>% group_by(sl) %>% arrange(desc(t)) %>% slice(1) %>% ungroup() %>% left_join(total, by = "sl")
+# Inspirations probables (pilote) : références culturelles sourcées et pics inexpliqués
+INSP <- D$insp$items %||% list(); INEXPL <- D$insp$inexpliques %||% list()
+insp_html <- function(n, s) {
+  its <- keep(INSP, ~ n %in% unlist(.x$g) && .x$s == s)
+  if (length(its)) return(paste0(if (any(map_lgl(its, ~ !is.null(.x$a)))) "<h2>Inspiration probable</h2>" else "<h2>D'où vient ce pic?</h2>", paste(map_chr(its, function(it)
+    sprintf('<p>%s : %s.%s <a href="%s" rel="noopener">%s</a></p>',
+            if (is.null(it$a)) paste("Pic de", it$pic) else paste0("Pic après ", it$a), esc(it$fr),
+            if (it$v == "B" && !is.null(it$a)) " Le prénom montait déjà avant." else "", esc(it$src), esc(it$srcn))), collapse = "")))
+  x <- keep(INEXPL, ~ n %in% unlist(.x$g) && .x$s == s)
+  if (length(x)) sprintf("<h2>Un pic inexpliqué</h2><p>Pic en %s : aucune référence trouvée pour l'instant. Une idée? Écrivez-moi à partir de <a href=\"/\">Petit nom</a>.</p>", paste(unlist(x[[1]]$a), collapse = " et ")) else ""
+}
 info <- function(n, k) { e <- D$e[[n]]; if (is.null(e) || vide(e[[k]])) NA else e[[k]] }
 princ <- princ %>% mutate(nom = map_chr(n, propre), orig = map_chr(n, info, "origine_categorie"), api = map_chr(n, info, "api_fr"))
 
@@ -122,7 +133,7 @@ for (i in seq_len(nrow(princ))) {
   page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url, paste0(url, "apercu.png")),
     sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">%s%s</p></header><main>', esc(nom), genre,
             if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
-    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), fiche, liens,
+    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), insp_html(n, pr$s), fiche, liens,
     sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
   if (pr$sl %in% mixtes) page <- sub("<h2>Naissances par année au Québec</h2>", sprintf('<p>Voir seulement : <a href="/prenom/%s/filles/">les filles</a> · <a href="/prenom/%s/garcons/">les garçons</a></p><h2>Naissances par année au Québec</h2>', pr$sl, pr$sl), page, fixed = TRUE)
   dir.create(file.path("site/prenom", pr$sl), showWarnings = FALSE)
@@ -143,7 +154,7 @@ for (i in seq_len(nrow(princ))) {
                       nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "moins de 5", DER, autre)
     ps <- paste0(tete(sprintf("%s (%s) : popularité au Québec · Petit nom", nom, mot), ds_txt, us, paste0(us, "apercu.png")),
       sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">Prénom de %s · aussi donné aux %s</p></header><main>', esc(nom), if (sx == "F") "fille" else "garçon", autre),
-      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), fiche,
+      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), insp_html(p1$n, sx), fiche,
       sprintf('<p><a href="/prenom/%s/">Tout sur %s (filles et garçons)</a></p>', pr$sl, esc(nom)),
       sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
     dir.create(file.path("site/prenom", pr$sl, DOSS[[sx]]), showWarnings = FALSE)

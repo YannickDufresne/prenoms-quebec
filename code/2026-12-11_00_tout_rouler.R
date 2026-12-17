@@ -4,6 +4,7 @@
 # 04 popularité en France, en Ontario et aux États-Unis
 # 05 faits saillants du carrousel (les faits IA s'ajoutent si l'enrichissement couvre 80 % des naissances)
 # 06 traduction anglaise des notes de l'IA (seuls les prénoms absents du cache sont envoyés)
+# 10 inspirations probables (références culturelles sourcées, en Python, sans appel à l'IA)
 # 03 construction du site (site/index.html)
 # 07 une page par prénom (site/prenom/...), l'index, sitemap.xml et robots.txt
 # Ensuite, hors R : python code/2026-12-16_08_images_partage.py (images de partage, environ 15 min)
@@ -17,6 +18,10 @@ etapes <- c("2026-12-10_02_enrichir_claude.R", "2026-12-11_04_sources_externes.R
             "2026-12-11_05_faits_saillants.R", "2026-12-15_06_traduire_claude.R",
             "2026-12-10_03_construire_site.R", "2026-12-16_07_pages_prenoms.R")
 for (f in etapes) {
+  if (f == "2026-12-10_03_construire_site.R") {   # le 10 est en Python : il roule juste avant le 03
+    cat("\n===== 2026-12-17_10_inspirations_pilote.py =====\n")
+    system2("python3", file.path(racine, "code", "2026-12-17_10_inspirations_pilote.py"))
+  }
   cat("\n=====", f, "=====\n")
   t0 <- Sys.time()
   source(file.path(racine, "code", f), local = new.env(), encoding = "UTF-8")

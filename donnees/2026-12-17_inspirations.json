@@ -1,0 +1,719 @@
+{
+ "items": [
+  {
+   "id": "karianne",
+   "g": [
+    "KARIANNE",
+    "KARIANE"
+   ],
+   "s": "F",
+   "a": 1990,
+   "pic": null,
+   "v": "A",
+   "lab": "Karianne",
+   "lab_en": "Karianne",
+   "fr": "la chanson « Karianne » de Marc Gabriel, 2e au palmarès québécois en 1990",
+   "en": "the song \"Karianne\" by Marc Gabriel, no. 2 on the Quebec charts in 1990",
+   "src": "https://www.philouzone.com/post/palmar%C3%A8s-qu%C3%A9b%C3%A9cois-de-1990-atteint-2-%C3%A0-4-vol-02-vid%C3%A9oclips-des-chansons-les-plus-populaires",
+   "srcn": "Palmarès québécois 1990"
+  },
+  {
+   "id": "meggie84",
+   "g": [
+    "MEGGIE",
+    "MEGGY"
+   ],
+   "s": "F",
+   "a": 1983,
+   "pic": null,
+   "v": "A",
+   "lab": "Les oiseaux…",
+   "lab_en": "The Thorn Birds",
+   "fr": "Meggie Cleary, héroïne de la minisérie Les oiseaux se cachent pour mourir (1983)",
+   "en": "Meggie Cleary, heroine of the miniseries The Thorn Birds (1983)",
+   "src": "https://www.wikiwand.com/en/articles/The_Thorn_Birds_(miniseries)",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "meggie04",
+   "g": [
+    "MEGGIE",
+    "MEGGY"
+   ],
+   "s": "F",
+   "a": 2004,
+   "pic": null,
+   "v": "A",
+   "lab": "Star Académie",
+   "lab_en": "Star Académie",
+   "fr": "Meggie Lagacé, finaliste de Star Académie en 2004",
+   "en": "Meggie Lagacé, a Star Académie finalist in 2004",
+   "src": "https://www.lapresse.ca/arts/television/201304/22/01-4643193-participants-des-telerealites-que-sont-ils-devenus.php",
+   "srcn": "La Presse"
+  },
+  {
+   "id": "noelie",
+   "g": [
+    "NOELIE",
+    "NOELY"
+   ],
+   "s": "F",
+   "a": 2018,
+   "pic": null,
+   "v": "A",
+   "lab": "District 31",
+   "lab_en": "District 31",
+   "fr": "Noélie St-Hilaire (Catherine St-Laurent), arrivée dans District 31 en 2018",
+   "en": "Noélie St-Hilaire (Catherine St-Laurent), who joined District 31 in 2018",
+   "src": "https://www.narcity.com/fr/prnoms-populaires-qubec-noelie",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "mariemai",
+   "g": [
+    "MARIE-MAI",
+    "MARIE MAI"
+   ],
+   "s": "F",
+   "a": 2003,
+   "pic": null,
+   "v": "A",
+   "lab": "Star Académie",
+   "lab_en": "Star Académie",
+   "fr": "Marie-Mai, révélée par Star Académie à l'hiver 2003",
+   "en": "Marie-Mai, discovered on Star Académie in winter 2003",
+   "src": "https://www.narcity.com/fr/prenoms-devenus-populaires-quebec-apres-un-phenomene-marquant",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "wilfred",
+   "g": [
+    "WILFRED"
+   ],
+   "s": "M",
+   "a": 2003,
+   "pic": null,
+   "v": "A",
+   "lab": "Star Académie",
+   "lab_en": "Star Académie",
+   "fr": "Wilfred Le Bouthillier, gagnant de Star Académie 2003",
+   "en": "Wilfred Le Bouthillier, winner of Star Académie 2003",
+   "src": "https://www.narcity.com/fr/prenoms-devenus-populaires-quebec-apres-un-phenomene-marquant",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "maritza",
+   "g": [
+    "MARITZA"
+   ],
+   "s": "F",
+   "a": 2003,
+   "pic": null,
+   "v": "A",
+   "lab": "Star Académie",
+   "lab_en": "Star Académie",
+   "fr": "Maritza Bossé-Pelchat, académicienne de Star Académie 2003",
+   "en": "Maritza Bossé-Pelchat, a Star Académie 2003 contestant",
+   "src": "https://m.imdb.com/title/tt0412235/fullcredits/cast",
+   "srcn": "IMDb"
+  },
+  {
+   "id": "emily",
+   "g": [
+    "EMILY"
+   ],
+   "s": "F",
+   "a": 2003,
+   "pic": null,
+   "v": "A",
+   "lab": "Star Académie",
+   "lab_en": "Star Académie",
+   "fr": "Émily Bégin, académicienne de Star Académie 2003",
+   "en": "Émily Bégin, a Star Académie 2003 contestant",
+   "src": "https://m.imdb.com/title/tt0412235/fullcredits/cast",
+   "srcn": "IMDb"
+  },
+  {
+   "id": "laurianne",
+   "g": [
+    "LAURIANNE"
+   ],
+   "s": "F",
+   "a": 1984,
+   "pic": null,
+   "v": "A",
+   "lab": "Entre chien et loup",
+   "lab_en": "Entre chien et loup",
+   "fr": "Laurianne Bernier, héroïne du téléroman Entre chien et loup (TVA, dès septembre 1984)",
+   "en": "Laurianne Bernier, heroine of the TVA soap Entre chien et loup (from September 1984)",
+   "src": "https://quijouequi.com/oeuvre/103/entre-chien-et-loup",
+   "srcn": "Qui joue qui"
+  },
+  {
+   "id": "bobby",
+   "g": [
+    "BOBBY",
+    "BOBY"
+   ],
+   "s": "M",
+   "a": 1984,
+   "pic": null,
+   "v": "A",
+   "lab": "Dallas",
+   "lab_en": "Dallas",
+   "fr": "Bobby Ewing dans Dallas, arrivé en français à Radio-Canada en septembre 1984",
+   "en": "Bobby Ewing in Dallas, which arrived in French on Radio-Canada in September 1984",
+   "src": "https://fr.wikipedia.org/wiki/Dallas_(s%C3%A9rie_t%C3%A9l%C3%A9vis%C3%A9e,_1978)",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "pamela",
+   "g": [
+    "PAMELA"
+   ],
+   "s": "F",
+   "a": 1984,
+   "pic": null,
+   "v": "B",
+   "lab": "Dallas",
+   "lab_en": "Dallas",
+   "fr": "Pamela Ewing dans Dallas, arrivé en français à Radio-Canada en septembre 1984",
+   "en": "Pamela Ewing in Dallas, which arrived in French on Radio-Canada in September 1984",
+   "src": "https://fr.wikipedia.org/wiki/Dallas_(s%C3%A9rie_t%C3%A9l%C3%A9vis%C3%A9e,_1978)",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "krystel",
+   "g": [
+    "KRYSTEL",
+    "KRISTEL",
+    "KRYSTELLE",
+    "CHRISTEL",
+    "CHRISTELLE"
+   ],
+   "s": "F",
+   "a": 1984,
+   "pic": null,
+   "v": "B",
+   "lab": "Dynastie",
+   "lab_en": "Dynasty",
+   "fr": "Krystle Carrington dans Dynastie (1981, puis en français sur TVA)",
+   "en": "Krystle Carrington in Dynasty (1981, later in French on TVA)",
+   "src": "https://fr.wikipedia.org/wiki/Saison_3_de_Dynastie_(1981)",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "joanie",
+   "g": [
+    "JOANIE",
+    "JOHANNIE",
+    "JOANNY",
+    "JOHANNY",
+    "JOANNIE",
+    "JOHANIE",
+    "JOANY"
+   ],
+   "s": "F",
+   "a": 1982,
+   "pic": null,
+   "v": "A",
+   "lab": "Happy Days",
+   "lab_en": "Happy Days",
+   "fr": "Joanie Cunningham, de Happy Days à sa propre série Joanie Loves Chachi (1982)",
+   "en": "Joanie Cunningham, from Happy Days to her own spin-off, Joanie Loves Chachi (1982)",
+   "src": "https://en.wikipedia.org/wiki/Joanie_Loves_Chachi",
+   "srcn": "Wikipedia"
+  },
+  {
+   "id": "kelly",
+   "g": [
+    "KELLY",
+    "KELLIE"
+   ],
+   "s": "F",
+   "a": 1990,
+   "pic": null,
+   "v": "B",
+   "lab": "90210",
+   "lab_en": "90210",
+   "fr": "Kelly dans Beverly Hills 90210 (1990), arrivée en français sur TVA seulement en 1994",
+   "en": "Kelly in Beverly Hills, 90210 (1990), which only aired in French on TVA from 1994",
+   "src": "https://fr.wikipedia.org/wiki/Beverly_Hills_90210",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "dylan",
+   "g": [
+    "DYLAN",
+    "DYLANN",
+    "DYLANE"
+   ],
+   "s": "M",
+   "a": 1990,
+   "pic": null,
+   "v": "B",
+   "lab": "90210",
+   "lab_en": "90210",
+   "fr": "Dylan dans Beverly Hills 90210 (1990), arrivée en français sur TVA seulement en 1994",
+   "en": "Dylan in Beverly Hills, 90210 (1990), which only aired in French on TVA from 1994",
+   "src": "https://fr.wikipedia.org/wiki/Beverly_Hills_90210",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "brandon",
+   "g": [
+    "BRANDON"
+   ],
+   "s": "M",
+   "a": 1990,
+   "pic": null,
+   "v": "B",
+   "lab": "90210",
+   "lab_en": "90210",
+   "fr": "Brandon dans Beverly Hills 90210 (1990), arrivée en français sur TVA seulement en 1994",
+   "en": "Brandon in Beverly Hills, 90210 (1990), which only aired in French on TVA from 1994",
+   "src": "https://fr.wikipedia.org/wiki/Beverly_Hills_90210",
+   "srcn": "Wikipédia"
+  },
+  {
+   "id": "tristan",
+   "g": [
+    "TRISTAN",
+    "TRYSTAN"
+   ],
+   "s": "M",
+   "a": 1995,
+   "pic": null,
+   "v": "A",
+   "lab": "Légendes d'automne",
+   "lab_en": "Legends of the Fall",
+   "fr": "Tristan (Brad Pitt) dans le film Légendes d'automne (1995)",
+   "en": "Tristan (Brad Pitt) in the film Legends of the Fall (1995)",
+   "src": "https://www.allocine.fr/film/fichefilm_gen_cfilm=12076.html",
+   "srcn": "AlloCiné"
+  },
+  {
+   "id": "selena",
+   "g": [
+    "SELENA"
+   ],
+   "s": "F",
+   "a": 1997,
+   "pic": null,
+   "v": "A",
+   "lab": "Selena",
+   "lab_en": "Selena",
+   "fr": "le film Selena (1997), sur la chanteuse tejana morte en 1995",
+   "en": "the film Selena (1997), about the Tejano singer who died in 1995",
+   "src": "https://en.wikipedia.com/wiki/Selena_(film)",
+   "srcn": "Wikipedia"
+  },
+  {
+   "id": "edward",
+   "g": [
+    "EDWARD"
+   ],
+   "s": "M",
+   "a": 2008,
+   "pic": null,
+   "v": "A",
+   "lab": "Twilight",
+   "lab_en": "Twilight",
+   "fr": "Edward Cullen dans Twilight, sorti au Québec le 20 novembre 2008",
+   "en": "Edward Cullen in Twilight, released in Quebec on November 20, 2008",
+   "src": "https://actualitte.com/article/91851/adaptation/twilight-le-film-sort-au-quebec-une-journee-avant-la-date-officielle",
+   "srcn": "ActuaLitté"
+  },
+  {
+   "id": "elsa",
+   "g": [
+    "ELSA",
+    "HELSA"
+   ],
+   "s": "F",
+   "a": 2013,
+   "pic": null,
+   "v": "A",
+   "lab": "Reine des neiges",
+   "lab_en": "Frozen",
+   "fr": "Elsa dans La Reine des neiges (novembre 2013)",
+   "en": "Elsa in Frozen (November 2013)",
+   "src": "https://www.narcity.com/fr/prenoms-devenus-populaires-quebec-apres-phenomene-marquant-2026",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "tiffany",
+   "g": [
+    "TIFFANY"
+   ],
+   "s": "F",
+   "a": 1987,
+   "pic": null,
+   "v": "A",
+   "lab": "Tiffany",
+   "lab_en": "Tiffany",
+   "fr": "la chanteuse Tiffany, no 1 en novembre 1987 avec « I Think We're Alone Now »",
+   "en": "the singer Tiffany, no. 1 in November 1987 with \"I Think We're Alone Now\"",
+   "src": "https://stereogum.com/2121697/the-number-ones-tiffanys-i-think-were-alone-now/columns/the-number-ones",
+   "srcn": "Stereogum"
+  },
+  {
+   "id": "arielle",
+   "g": [
+    "ARIELLE",
+    "ARIEL",
+    "ARYELLE",
+    "ARYEL"
+   ],
+   "s": "F",
+   "a": 1989,
+   "pic": null,
+   "v": "A",
+   "lab": "La petite sirène",
+   "lab_en": "The Little Mermaid",
+   "fr": "Ariel, héroïne de La petite sirène de Disney (novembre 1989)",
+   "en": "Ariel, heroine of Disney's The Little Mermaid (November 1989)",
+   "src": "https://d23.com/a-to-z/little-mermaid-the-film/",
+   "srcn": "D23"
+  },
+  {
+   "id": "lorie",
+   "g": [
+    "LORIE",
+    "LORY",
+    "LORI"
+   ],
+   "s": "F",
+   "a": 2001,
+   "pic": null,
+   "v": "A",
+   "lab": "Lorie",
+   "lab_en": "Lorie",
+   "fr": "la chanteuse française Lorie (« Près de moi », 2001)",
+   "en": "the French singer Lorie (\"Près de moi\", 2001)",
+   "src": "https://www.narcity.com/fr/la-chanteuse-lorie-pester-voici-ce-quelle-est-devenue",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "adamo",
+   "g": [
+    "ADAMO"
+   ],
+   "s": "M",
+   "a": 2017,
+   "pic": null,
+   "v": "A",
+   "lab": "OD Bali",
+   "lab_en": "OD Bali",
+   "fr": "Adamo Marinacci, gagnant d'Occupation Double Bali (décembre 2017)",
+   "en": "Adamo Marinacci, winner of Occupation Double Bali (December 2017)",
+   "src": "https://www.narcity.com/fr/prenoms-devenus-populaires-quebec-apres-un-phenomene-marquant",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "cole",
+   "g": [
+    "COLE"
+   ],
+   "s": "M",
+   "a": 2021,
+   "pic": null,
+   "v": "A",
+   "lab": "Caufield",
+   "lab_en": "Caufield",
+   "fr": "Cole Caufield, attaquant du Canadien depuis 2021",
+   "en": "Cole Caufield, a Canadiens forward since 2021",
+   "src": "https://www.narcity.com/fr/prenoms-devenus-populaires-quebec-apres-phenomene-marquant-2026",
+   "srcn": "Narcity"
+  },
+  {
+   "id": "billie",
+   "g": [
+    "BILLIE"
+   ],
+   "s": "F",
+   "a": 2019,
+   "pic": null,
+   "v": "B",
+   "lab": "Billie Eilish",
+   "lab_en": "Billie Eilish",
+   "fr": "Billie Eilish, dont le premier album sort en mars 2019",
+   "en": "Billie Eilish, whose first album came out in March 2019",
+   "src": "https://en.wikipedia.org/wiki/Bad_Guy_(Billie_Eilish_song)",
+   "srcn": "Wikipedia"
+  },
+  {
+   "id": "jordan",
+   "g": [
+    "JORDAN"
+   ],
+   "s": "M",
+   "a": 1989,
+   "pic": null,
+   "v": "A",
+   "lab": "New Kids",
+   "lab_en": "New Kids",
+   "fr": "Jordan Knight, chanteur des New Kids on the Block, au sommet en 1989",
+   "en": "Jordan Knight, lead singer of New Kids on the Block, at their peak in 1989",
+   "src": "https://encyclopedia.com/education/news-wires-white-papers-and-books/new-kids-block",
+   "srcn": "Encyclopedia.com"
+  },
+  {
+   "id": "roxanne",
+   "g": [
+    "ROXANNE",
+    "ROXANE"
+   ],
+   "s": "F",
+   "a": 1990,
+   "pic": null,
+   "v": "B",
+   "lab": "Cyrano",
+   "lab_en": "Cyrano",
+   "fr": "Roxane dans Cyrano de Bergerac, avec Gérard Depardieu (1990)",
+   "en": "Roxane in Cyrano de Bergerac, starring Gérard Depardieu (1990)",
+   "src": "https://www.unifrance.org/film/8478/cyrano-de-bergerac",
+   "srcn": "Unifrance"
+  },
+  {
+   "id": "zachary",
+   "g": [
+    "ZACHARY",
+    "ZACKARY",
+    "ZAKARY",
+    "ZACHARIE"
+   ],
+   "s": "M",
+   "a": 1997,
+   "pic": null,
+   "v": "B",
+   "lab": "Zachary Richard",
+   "lab_en": "Zachary Richard",
+   "fr": "Zachary Richard, double platine au Canada avec Cap Enragé (1996)",
+   "en": "Zachary Richard, double platinum in Canada with Cap Enragé (1996)",
+   "src": "https://wikipedia.com/wiki/Zachary_Richard",
+   "srcn": "Wikipedia"
+  },
+  {
+   "id": "mathis",
+   "g": [
+    "MATHIS",
+    "MATHYS",
+    "MATYS",
+    "MATISSE",
+    "MATIS",
+    "MATTIS"
+   ],
+   "s": "M",
+   "a": null,
+   "pic": 2002,
+   "v": "B",
+   "lab": null,
+   "lab_en": null,
+   "fr": "aucune référence précise; le prénom était aussi à la mode en France à la même époque",
+   "en": "no specific reference; the name was also fashionable in France at the same time",
+   "src": "https://www.geneanet.org/prenom/Mathis",
+   "srcn": "Geneanet"
+  }
+ ],
+ "inexpliques": [
+  {
+   "g": [
+    "FREDERIQUE",
+    "FREDERIK",
+    "FREDERICK",
+    "FREDERICKE"
+   ],
+   "s": "F",
+   "a": [
+    1991
+   ]
+  },
+  {
+   "g": [
+    "CASSANDRA",
+    "KASSANDRA",
+    "KASANDRA",
+    "KASSENDRA"
+   ],
+   "s": "F",
+   "a": [
+    1983,
+    1989
+   ]
+  },
+  {
+   "g": [
+    "CHLOE",
+    "CLOE",
+    "KLOE",
+    "CHLOEE"
+   ],
+   "s": "F",
+   "a": [
+    1991
+   ]
+  },
+  {
+   "g": [
+    "ROSALIE",
+    "ROSALY",
+    "ROSALYE",
+    "ROSA-LEE"
+   ],
+   "s": "F",
+   "a": [
+    1992
+   ]
+  },
+  {
+   "g": [
+    "NAOMI"
+   ],
+   "s": "F",
+   "a": [
+    1994
+   ]
+  },
+  {
+   "g": [
+    "MEGANE"
+   ],
+   "s": "F",
+   "a": [
+    1995,
+    1998
+   ]
+  },
+  {
+   "g": [
+    "JULIETTE",
+    "JULIET"
+   ],
+   "s": "F",
+   "a": [
+    1999
+   ]
+  },
+  {
+   "g": [
+    "MAIKA"
+   ],
+   "s": "F",
+   "a": [
+    1999
+   ]
+  },
+  {
+   "g": [
+    "OCEANE"
+   ],
+   "s": "F",
+   "a": [
+    2001
+   ]
+  },
+  {
+   "g": [
+    "MYA",
+    "MIYA"
+   ],
+   "s": "F",
+   "a": [
+    2002
+   ]
+  },
+  {
+   "g": [
+    "RAYAN"
+   ],
+   "s": "M",
+   "a": [
+    2002
+   ]
+  },
+  {
+   "g": [
+    "MAEVA"
+   ],
+   "s": "F",
+   "a": [
+    2003
+   ]
+  },
+  {
+   "g": [
+    "MALIK",
+    "MALYK",
+    "MALIC"
+   ],
+   "s": "M",
+   "a": [
+    2007
+   ]
+  },
+  {
+   "g": [
+    "DELPHINE",
+    "DELPHYNE"
+   ],
+   "s": "F",
+   "a": [
+    2008
+   ]
+  },
+  {
+   "g": [
+    "ROMY",
+    "ROMIE",
+    "ROMI",
+    "ROMMY"
+   ],
+   "s": "F",
+   "a": [
+    2009,
+    2015
+   ]
+  },
+  {
+   "g": [
+    "LIAM",
+    "LYAM"
+   ],
+   "s": "M",
+   "a": [
+    2012
+   ]
+  },
+  {
+   "g": [
+    "JACKSON",
+    "JAXSON",
+    "JAXON",
+    "JAXXON"
+   ],
+   "s": "M",
+   "a": [
+    2013
+   ]
+  },
+  {
+   "g": [
+    "LOGAN"
+   ],
+   "s": "M",
+   "a": [
+    2013
+   ]
+  },
+  {
+   "g": [
+    "ROBIN"
+   ],
+   "s": "M",
+   "a": [
+    2022
+   ]
+  }
+ ]
+}

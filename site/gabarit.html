@@ -83,6 +83,9 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:700px}
 #q-fiche #courbe{height:190px;margin:10px -4px 0}
 #q-fiche .reperes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#q-fiche .inspi{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--encre)}
+#q-fiche .inspi b{font-weight:700}
+#q-fiche .inspi a{color:inherit}
 #q-fiche .reperes span{background:var(--bg);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--encre)}
 #q-fiche .reperes span i{font-style:normal;color:var(--sourdine)}
 #q-fiche details{margin-top:12px;background:var(--bg);border-radius:18px;padding:4px 16px}
@@ -649,6 +652,8 @@ const hasard = d => { let h = 2166136261; for (const ch of d.n + "|" + d.s) { h 
 /* ---------- Méthodes : petits « i » ----------
    Un clic sur un « i » ouvre une bulle qui explique comment le chiffre ou le graphique est calculé. */
 const INFO = {
+  inspi: [`Les pics sont repérés quand les naissances d'une année atteignent au moins 40 et 2,3 fois la moyenne des trois années précédentes (graphies d'un même son regroupées). Chaque référence vient d'une recherche documentaire sourcée, en privilégiant les dates de diffusion au Québec. Une coïncidence de dates n'est pas une preuve : Lieberson (A Matter of Taste, 2000) a montré que les médias suivent souvent une mode déjà lancée. D'où la mention « montait déjà avant » quand c'est le cas. Pilote de 30 pics, à compléter.`,
+          `Spikes are flagged when a year's births reach at least 40 and 2.3 times the average of the three previous years (spellings of the same sound combined). Each reference comes from sourced documentary research, favouring Quebec broadcast dates. A coincidence of dates is not proof: Lieberson (A Matter of Taste, 2000) showed that media often follow a trend already under way, hence the mention "already rising before" when that is the case. Pilot of 30 spikes, to be expanded.`],
   sembl: [`Distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son 3 (distance de Levenshtein, 1966, entre les transcriptions phonétiques en français); part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacune; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacune. Le pourcentage vaut 1 moins la distance pondérée. Sont exclus : les graphies qui se prononcent pareil et les prénoms donnés à moins de 30 enfants depuis 1980. Les poids sont un premier jet, non calibrés.`,
           `Gower distance (1971), which combines variables of different types by scaling each difference between 0 and 1. Weights: sound 3 (Levenshtein distance, 1966, between French phonetic transcriptions); share of girls 1.5; origin, Quebec tradition, sound and era (median year of birth) 1 each; ease in all languages, syllables, letters and popularity 0.5 each. The percentage is 1 minus the weighted distance. Excluded: spellings pronounced the same and names given to fewer than 30 children since 1980. The weights are a first draft, not calibrated.`],
   rang: [`Naissances : Banque de prénoms de Retraite Québec (enfants admissibles à l'Allocation famille, y compris ceux arrivés au Québec après la naissance). Les années à 1 à 4 naissances sont masquées par la source et comptées 0 dans les totaux. Rang : rang de compétition parmi les prénoms du même sexe pour la période choisie (les ex æquo partagent le rang). Tendance : naissances des 5 dernières années comparées aux 5 précédentes; en hausse si ×1,5 ou plus, en baisse si ÷1,5 ou plus, trop rare sous 25 naissances en 10 ans.`,
@@ -848,6 +853,21 @@ function facteur(k, e) {
 // Censure à gauche : un prénom déjà très donné en 1980 (au moins la moitié de son sommet) existait avant
 // le début des données; son âge médian, calculé depuis 1980, est alors une borne inférieure.
 const tronque = d => { const v = d.y.map(x => x == null ? 2.5 : x); return v[0] >= .5 * Math.max(...v); };
+/* Inspirations probables : clé prénom|sexe -> références (une fiche peut en avoir deux, comme Meggie) */
+const INSP = {}, INEXPL = {};
+((DONNEES.insp || {}).items || []).forEach(it => it.g.forEach(n => (INSP[n + "|" + it.s] = INSP[n + "|" + it.s] || []).push(it)));
+((DONNEES.insp || {}).inexpliques || []).forEach(it => it.g.forEach(n => INEXPL[n + "|" + it.s] = it));
+const etOu = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + t(" et ", " and ") + a[a.length - 1];
+function blocInspi(d) {
+  const k = d.n + "|" + d.s, L = INSP[k] || [], X = INEXPL[k];
+  let h = L.map(it => `<p class="inspi"><b>${it.a ? t("Inspiration probable", "Likely inspiration") + " (" + it.a + ")" : t("Pic de ", "Spike of ") + it.pic}</b>${t(" : ", ": ")}${esc(t(it.fr, it.en))}.${it.v === "B" && it.a ? t(" Le prénom montait déjà avant.", " The name was already rising before.") : ""} <a href="${esc(it.src)}" target="_blank" rel="noopener">${esc(it.srcn)}</a>${ib("inspi")}</p>`).join("");
+  if (!L.length && X) h += `<p class="inspi"><b>${t("Pic inexpliqué", "Unexplained spike")} (${etOu(X.a.map(String))})</b>${t(" : ", ": ")}${t("aucune référence trouvée pour l'instant. Vous savez pourquoi? ", "no reference found yet. Know why? ")}<a href="#" class="ecrire-pic" data-n="${esc(nomAff(d))}">${t("Écrivez-moi", "Write to me")}</a>${ib("inspi")}</p>`;
+  return h;
+}
+const lignesInspi = d => (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({type: "line", xref: "x", yref: "paper", x0: it.a, x1: it.a, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1, dash: "dot"}}));
+const etiquettesInspi = d => (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: "left", xshift: 3, showarrow: false, text: esc(t(it.lab, it.lab_en)), font: {size: 11, color: css("--sourdine")}}));
+document.addEventListener("click", ev => { const a = ev.target.closest(".ecrire-pic"); if (!a) return; ev.preventDefault();
+  location.href = "mailto:" + ["yannick", "dufresne"].join(".") + "@" + "gmail.com" + "?subject=" + encodeURIComponent("Petit nom : le pic de " + a.dataset.n); });
 function ouvrirFiche(cle) {
   const d = parCle[cle]; if (!d) return;
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
@@ -858,7 +878,7 @@ function ouvrirFiche(cle) {
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
     ${d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
-    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>
+    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocInspi(d)}
     <details><summary><span><b>${t("Toutes ses caractéristiques", "All its characteristics")}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
   if (e) {
@@ -886,7 +906,7 @@ function ouvrirFiche(cle) {
   });
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
-    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(lignesInspi(d)), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
@@ -933,6 +953,9 @@ function dessinerFait(svg, g) {
     const X = i => L + (R - L) * i / (xs.length - 1), Y = v => B - (B - T) * (v - lo) / (hi - lo);
     h += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="${css("--ligne")}"/>`;
     h += `<text x="${L}" y="${H - 4}" font-size="12" fill="${css("--sourdine")}">${xs[0]}</text><text x="${R}" y="${H - 4}" font-size="12" text-anchor="end" fill="${css("--sourdine")}">${xs[xs.length - 1]}</text>`;
+    // Repères optionnels (ex. date d'une diffusion) : ligne pointillée et petite étiquette.
+    (g.reperes || []).forEach(r => { const k = xs.indexOf(r.an); if (k < 0) return;
+      h += `<line x1="${X(k)}" x2="${X(k)}" y1="${T}" y2="${B}" stroke="${css("--sourdine")}" stroke-dasharray="2 3"/><text x="${X(k) + 4}" y="${T + 10}" font-size="11" fill="${css("--sourdine")}">${esc(EN ? r.lab_en : r.lab)}</text>`; });
     const fin = [];
     g.series.forEach(t => {
       const pts = t.y.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
@@ -1003,7 +1026,7 @@ function rafraichir() {
   if (!cleV) sel("q-fiche").innerHTML = "";
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
-  if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode()});
+  if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(lignesInspi(parCle[cleV]))});
   dessinerNuage(L);
   setTimeout(() => document.querySelectorAll(".js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
 }

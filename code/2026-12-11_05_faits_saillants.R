@@ -419,6 +419,55 @@ if (length(f_ia) > 0) {
   }
 }
 
+#### 12. Inspirations culturelles (pilote du 17 décembre 2026, voir donnees/*_inspirations.json) ####
+# Une ligne par prénom (graphies d'un même son additionnées); les années masquées (<5) comptent pour 0.
+ligne_prenoms <- function(liste, ans, reperes = NULL) {
+  list(type = "ligne", x = ans, unite = "", reperes = reperes,
+       series = map(liste, function(p) {
+         v <- L %>% filter(prenom %in% p$g, sexe == p$s, annee %in% ans) %>% group_by(annee) %>% summarise(n = sum(n), .groups = "drop") %>%
+           right_join(tibble(annee = ans), by = "annee") %>% arrange(annee) %>% mutate(n = replace_na(n, 0L))
+         list(nom = p$nom, nom_en = p$nom, sexe = p$s, y = v$n)
+       }))
+}
+nb_an <- function(g, s, a) sum(L$n[L$prenom %in% g & L$sexe == s & L$annee == a])
+NOTE_PETITS <- "Naissances par année. Les années à moins de 5 naissances apparaissent à 0."
+NOTE_PETITS_EN <- "Births per year. Years with fewer than 5 births show as 0."
+kar <- c("KARIANNE", "KARIANE")
+ajouter("insp_karianne",
+  sprintf("Une chanson peut lancer un prénom. En 1990, « Karianne » de Marc Gabriel atteint la 2e place du palmarès québécois. En 1991, %d bébés reçoivent ce prénom, presque inconnu jusque-là.", nb_an(kar, "F", 1991)),
+  ligne_prenoms(list(list(g = kar, s = "F", nom = "Karianne")), 1984:2005, list(list(an = 1990, lab = "la chanson", lab_en = "the song"))), NOTE_PETITS,
+  sprintf("A song can launch a name. In 1990, \"Karianne\" by Marc Gabriel reached no. 2 on the Quebec charts. In 1991, %d babies were given the name, which was almost unknown until then.", nb_an(kar, "F", 1991)),
+  NOTE_PETITS_EN)
+meg <- c("MEGGIE", "MEGGY")
+ajouter("insp_meggie",
+  sprintf("Meggie a eu deux vies : un premier pic en 1984 (%d bébés), après la minisérie Les oiseaux se cachent pour mourir, puis un second en 2004 (%d), l'année où Meggie Lagacé était finaliste à Star Académie.", nb_an(meg, "F", 1984), nb_an(meg, "F", 2004)),
+  ligne_prenoms(list(list(g = meg, s = "F", nom = "Meggie")), 1980:2012, list(list(an = 1983, lab = "minisérie", lab_en = "miniseries"), list(an = 2004, lab = "Star Académie", lab_en = "Star Académie"))), NOTE_PETITS,
+  sprintf("Meggie had two lives: a first spike in 1984 (%d babies), after the miniseries The Thorn Birds, then a second in 2004 (%d), the year Meggie Lagacé was a Star Académie finalist.", nb_an(meg, "F", 1984), nb_an(meg, "F", 2004)),
+  NOTE_PETITS_EN)
+bob <- c("BOBBY", "BOBY")
+ajouter("insp_dallas",
+  sprintf("Dallas arrive en français à Radio-Canada en septembre 1984. En 1985, Bobby passe de %d à %d bébés, et Pamela, sa femme dans la série, de %d à %d.",
+          nb_an(bob, "M", 1984), nb_an(bob, "M", 1985), nb_an("PAMELA", "F", 1984), nb_an("PAMELA", "F", 1985)),
+  ligne_prenoms(list(list(g = "PAMELA", s = "F", nom = "Pamela"), list(g = bob, s = "M", nom = "Bobby")), 1980:1995, list(list(an = 1984, lab = "Dallas en français", lab_en = "Dallas in French"))), NOTE_PETITS,
+  sprintf("Dallas arrived in French on Radio-Canada in September 1984. In 1985, Bobby went from %d to %d babies, and Pamela, his wife on the show, from %d to %d.",
+          nb_an(bob, "M", 1984), nb_an(bob, "M", 1985), nb_an("PAMELA", "F", 1984), nb_an("PAMELA", "F", 1985)),
+  NOTE_PETITS_EN)
+ajouter("insp_90210",
+  "Prudence avec les séries télé : Kelly, Dylan et Brandon montent dès 1990 à 1992, alors que Beverly Hills 90210 n'arrive en français à TVA qu'en 1994. Les médias amplifient souvent une mode déjà lancée, comme l'a montré le sociologue Stanley Lieberson.",
+  ligne_prenoms(list(list(g = c("KELLY", "KELLIE"), s = "F", nom = "Kelly"), list(g = c("DYLAN", "DYLANN", "DYLANE"), s = "M", nom = "Dylan"), list(g = "BRANDON", s = "M", nom = "Brandon")), 1985:2000, list(list(an = 1990, lab = "série en anglais", lab_en = "English show"), list(an = 1994, lab = "en français", lab_en = "in French"))),
+  "Naissances par année. Version française de la série sur TVA dès le 1er septembre 1994.",
+  "Be careful with TV shows: Kelly, Dylan and Brandon were rising from 1990 to 1992, while Beverly Hills, 90210 only aired in French on TVA from 1994. Media often amplify a trend already under way, as sociologist Stanley Lieberson showed.",
+  "Births per year. French version of the show on TVA from September 1, 1994.")
+ajouter("insp_starac",
+  sprintf("Star Académie 2003 a laissé des traces dans les pouponnières : %d Marie-Mai et %d Maritza cette année-là, deux prénoms donnés à moins de 5 bébés l'année précédente.", nb_an(c("MARIE-MAI", "MARIE MAI"), "F", 2003), nb_an("MARITZA", "F", 2003)),
+  NULL, NULL,
+  sprintf("Star Académie 2003 left its mark in the nurseries: %d Marie-Mai and %d Maritza that year, two names given to fewer than 5 babies the year before.", nb_an(c("MARIE-MAI", "MARIE MAI"), "F", 2003), nb_an("MARITZA", "F", 2003)),
+  NULL)
+
+insp <- keep(faits, ~ startsWith(.x$id, "insp_")); autres <- discard(faits, ~ startsWith(.x$id, "insp_"))
+pos <- c(2, 5, 8, 11, 14)   # après le 1er fait, puis un sur trois
+faits <- autres
+for (i in seq_along(insp)) faits <- append(faits, list(insp[[i]]), after = min(pos[i] - 1, length(faits)))
 write_json(faits, file.path("donnees", paste0(Sys.Date(), "_faits.json")), auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
 cat(length(faits), "faits écrits.\n")
 walk(faits, ~ cat("-", .x$texte, "\n\n"))

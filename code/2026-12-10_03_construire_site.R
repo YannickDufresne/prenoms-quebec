@@ -97,6 +97,10 @@ E_liste <- E %>%
 f_faits <- sort(list.files("donnees", pattern = "_faits\\.json$", full.names = TRUE), decreasing = TRUE)
 FAITS <- if (length(f_faits) > 0) fromJSON(f_faits[1], simplifyVector = FALSE) else list()
 
+# Inspirations probables (pilote du 17 décembre 2026 : références culturelles sourcées et pics inexpliqués)
+f_insp <- sort(list.files("donnees", pattern = "_inspirations\\.json$", full.names = TRUE), decreasing = TRUE)
+INSP <- if (length(f_insp) > 0) fromJSON(f_insp[1], simplifyVector = FALSE) else list()
+
 donnees <- list(
   meta = list(annees = annees,
               source = "Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0, mise à jour du 4 novembre 2026",
@@ -108,7 +112,8 @@ donnees <- list(
               annee_us = if ("us_annee" %in% names(AIL)) max(AIL$us_annee, na.rm = TRUE) else NA),
   p = P,
   e = E_liste,
-  faits = FAITS
+  faits = FAITS,
+  insp = INSP
 )
 
 json <- toJSON(donnees, auto_unbox = TRUE, na = "null", null = "null", digits = NA)
