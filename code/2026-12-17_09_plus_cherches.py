@@ -5,7 +5,7 @@ Lit les événements prenom/NOM de GoatCounter des 7 derniers jours et écrit pl
 .github/workflows/plus-cherches.yml. Le jeton GOATCOUNTER_TOKEN (lecture des statistiques seulement)
 vit dans les secrets du dépôt GitHub, jamais dans le code.
 """
-import datetime, json, os, sys, urllib.parse, urllib.request
+import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 
 JETON = os.environ.get("GOATCOUNTER_TOKEN")
 if not JETON:
@@ -20,9 +20,12 @@ for _ in range(20):  # pagination : 100 chemins à la fois
     if vus:
         params["exclude_paths"] = ",".join(map(str, vus))
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(params),
-                                 headers={"Authorization": "Bearer " + JETON, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        d = json.load(r)
+                                 headers={"Authorization": "Bearer " + JETON, "Content-Type": "application/json", "User-Agent": "petitnom-palmares"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:  # le message de GoatCounter, jamais le jeton
+        sys.exit(f"GoatCounter {e.code} : {e.read().decode('utf-8', 'replace')[:300]} ({API}?{urllib.parse.urlencode(params)[:200]})")
     for h in d.get("hits", []):
         vus.append(h["path_id"])
         if h.get("event") and h["path"].startswith("prenom/"):
