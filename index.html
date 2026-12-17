@@ -398,7 +398,7 @@ if (PUBLIC) { const sc = document.createElement("script"); sc.async = true; sc.s
   sc.dataset.goatcounter = "https://ydufresne.goatcounter.com/count"; document.head.appendChild(sc); }
 // Le nombre de visites s'ajoute à la pastille « Gratuit, sans pub » (compteur public de GoatCounter),
 // dès la première visite.
-if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json").then(r => r.ok ? r.json() : null).then(j => {
+if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   const n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : 0; if (!(n >= 1)) return;
   document.querySelector(".cadeau").insertAdjacentHTML("beforeend", t(` · déjà ${fmt(n)} visites`, ` · ${fmt(n)} visits so far`)); }).catch(() => {});
 const comptes = new Set();
