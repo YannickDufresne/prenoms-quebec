@@ -249,7 +249,9 @@ h1 a:hover{opacity:.8}
 .fait .partager-fait{border:0;background:none;padding:0;margin-left:6px;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .vers-nuage span{display:inline-block;margin-left:4px;animation:vers 1.6s ease-in-out infinite}
 @keyframes vers{50%{transform:translateY(3px)}}
-.carte-pied{display:flex;justify-content:center;margin-top:-4px}
+.carte-pied{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:-4px}
+.partager-nuage{border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer}
+.partager-nuage:hover{filter:brightness(1.08)}
 .pilule{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:999px;padding:4px 6px 4px 14px;transition:background-color .35s;cursor:pointer}
 .pilule span{color:var(--t2);font-size:16px}
 .pilule select{border:0;background:transparent;font:inherit;font-size:15px;color:var(--encre);padding:6px 6px;cursor:pointer;max-width:62vw}
@@ -337,7 +339,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
     <div class="carte">
       <label class="pilule axe-y"><span aria-hidden="true">↔</span><select id="ay" aria-label="Axe vertical" data-en-label="Vertical axis"></select></label>
       <div id="nuage"></div>
-      <div class="carte-pied"><label class="pilule"><span aria-hidden="true">↔</span><select id="ax" aria-label="Axe horizontal" data-en-label="Horizontal axis"></select></label></div>
+      <div class="carte-pied"><label class="pilule"><span aria-hidden="true">↔</span><select id="ax" aria-label="Axe horizontal" data-en-label="Horizontal axis"></select></label><button class="partager-nuage" id="partager-nuage"></button></div>
     </div>
     <p class="def" id="def-axes"></p>
     <details class="reglages">
@@ -433,11 +435,37 @@ if (PUBLIC) COULISSES.then(c => c && c.visites ? c.visites : fetch("https://yduf
 const compter = (path, title) => { if (PUBLIC && window.goatcounter && window.goatcounter.count) window.goatcounter.count({path, title: title || path, event: true}); };
 // Partager : menu natif du téléphone (Messenger, Facebook, Messages…), sinon copie du lien.
 // ?ref=partage permet de compter les visites venues d'un lien partagé.
-async function partager(url, titre, texte, bouton, cle) {
+async function partager(url, titre, texte, bouton, cle, image) {
   compter("partage/" + cle);
+  // Sur cellulaire, on envoie aussi l'image du graphique (stories, messages), avec le lien dans le texte.
+  try { if (image && navigator.canShare && navigator.canShare({files: [image]})) { await navigator.share({files: [image], title: titre, text: texte + " " + url}); return; } }
+  catch (e) { if (e.name === "AbortError") return; }
   try { if (navigator.share) { await navigator.share({title: titre, text: texte, url}); return; } } catch (e) { if (e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); const avant = bouton.innerHTML; bouton.textContent = t("Lien copié ✓", "Link copied ✓"); setTimeout(() => bouton.innerHTML = avant, 2500); }
   catch (e) { prompt(t("Copiez ce lien :", "Copy this link:"), url); } }
+/* Image à partager : le graphique Plotly sur fond du site, avec un titre, une ligne d'explication et petitnom.quebec.
+   Préparée d'avance (quelques secondes après chaque dessin), parce que le partage doit partir aussitôt le doigt levé. */
+const IMG = {}, minuteursImg = {};
+function preparerImage(id, titre, sous, nomFichier) {
+  if (!navigator.canShare) return;   // ordinateurs sans partage de fichiers : le lien suffit
+  clearTimeout(minuteursImg[id]); IMG[id] = null;
+  minuteursImg[id] = setTimeout(async () => { try {
+    const gd = sel(id); if (!gd || !gd.data) return;
+    const W = 1080, H = id === "nuage" ? 1000 : 620, haut = 190, bas = 90;
+    const png = await Plotly.toImage(gd, {format: "png", width: Math.round((W - 60) / 1.5), height: Math.round(H / 1.5), scale: 1.5});   // textes 1,5 fois plus gros, lisibles sur un téléphone
+    const im = new Image(); await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = png; });
+    const c = document.createElement("canvas"); c.width = W; c.height = haut + H + bas;
+    const x = c.getContext("2d"), police = getComputedStyle(document.body).fontFamily;
+    x.fillStyle = css("--bg") || "#fff"; x.fillRect(0, 0, c.width, c.height);
+    const ligne = (txt, taille, gras, y, coul) => { x.fillStyle = coul; let tl = taille;   // rapetisse le texte au besoin pour tenir dans la largeur
+      do { x.font = `${gras ? "700 " : ""}${tl}px ${police}`; tl -= 2; } while (x.measureText(txt).width > W - 80 && tl > 16); x.fillText(txt, 40, y); };
+    ligne(titre, 54, true, 90, css("--encre") || "#333"); ligne(sous, 30, false, 145, css("--sourdine") || "#666");
+    x.drawImage(im, 30, haut);
+    x.fillStyle = css("--accent") || "#333"; x.font = `700 34px ${police}`; x.fillText("petitnom.quebec", 40, haut + H + 58);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/png"));
+    IMG[id] = new File([blob], nomFichier + ".png", {type: "image/png"});
+  } catch (e) { IMG[id] = null; } }, 1500);
+}
 document.getElementById("partager-site").onclick = e => partager(EN ? "https://petitnom.quebec/?lang=en&ref=partage" : "https://petitnom.quebec/?ref=partage",
   "Petit nom", t("Le guide des prénoms d'ici : popularité, origine et sens des prénoms donnés au Québec depuis 1980.", "The guide to Quebec first names: popularity, origin and meaning of names given in Quebec since 1980."), e.currentTarget, "site");
 const comptes = new Set();
@@ -643,7 +671,7 @@ function resumeRecherche() {
     sel("partager").onclick = async () => {
       // Prénom mixte avec Fille / Garçon choisi : la page de ce sexe (image rose ou bleue).
       const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en&ref=partage` : `https://petitnom.quebec/prenom/${slug(p1.n)}/${choix ? (p1.s === "F" ? "filles/" : "garcons/") : ""}?ref=partage`;
-      partager(url, `${nomAff(p1)} · Petit nom`, t(`${nomAff(p1)} au Québec : popularité, origine et sens du prénom.`, `${nomAff(p1)} in Quebec: popularity, origin and meaning of the name.`), sel("partager"), p1.n); };
+      partager(url, `${nomAff(p1)} · Petit nom`, t(`${nomAff(p1)} au Québec : popularité, origine et sens du prénom.`, `${nomAff(p1)} in Quebec: popularity, origin and meaning of the name.`), sel("partager"), p1.n, IMG.courbe); };
     el.querySelectorAll(".sexe-nom button").forEach(b => b.onclick = () => { choixSexe = b.dataset.sx; rafraichir(); });
   } else {
     const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
@@ -871,6 +899,11 @@ function dessinerNuage(L) {
   const axe = v => Object.assign(axeBase(), {type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 28, l: 44}, xaxis: axe(vx), yaxis: axe(vy),
     legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+  // Partage de la constellation telle qu'affichée (axes, genre, années, prénom en vedette).
+  const Vn = vedettes(), nomV = Vn.length ? nomAff(Vn[0]) : "";
+  sel("partager-nuage").innerHTML = (nomV ? t(`Partager la constellation de ${nomV}`, `Share ${nomV}'s constellation`) : t("Partager cette constellation", "Share this constellation")) + ' <span aria-hidden="true">↗</span>';
+  preparerImage("nuage", nomV ? t(`${nomV} dans la constellation des prénoms`, `${nomV} in the name constellation`) : t("La constellation des prénoms", "The name constellation"),
+    t(`Horizontal : ${vx.lab} · vertical : ${vy.lab} · nés ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}`, `Horizontal: ${vx.lab} · vertical: ${vy.lab} · born ${PER.includes("-") ? PER.replace("-", " to ") : "in " + PER}`), "petitnom-constellation");
   const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
     : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
@@ -1070,6 +1103,7 @@ function rafraichir() {
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
   if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(lignesInspi(parCle[cleV]))});
+  if (cleV) preparerImage("courbe", nomAff(parCle[cleV]), t(`Naissances au Québec chaque année, de ${AN[0]} à ${DER}`, `Births in Quebec each year, ${AN[0]} to ${DER}`), "petitnom-" + slug(parCle[cleV].n));
   dessinerNuage(L);
   setTimeout(() => document.querySelectorAll(".js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
 }
@@ -1091,7 +1125,26 @@ sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=t
   document.querySelectorAll("#filtres select").forEach(s => s.value = ""); poserGenre(""); rafraichir(); };
 // Lien direct : petitnom.quebec/?q=Mika ouvre la fiche de Mika.
 try { const q0 = new URLSearchParams(location.search).get("q"); if (q0) sel("q").value = q0; } catch (e) {}
+// Lien partagé vers la constellation (?vue=nuage&ax=...&ay=...&g=...&de=...&a=...&top=...) : même vue, puis on nettoie l'adresse.
+let vueNuage = false;
+try { const u = new URL(location.href), g = k => u.searchParams.get(k);
+  if (g("vue") === "nuage") { vueNuage = true;
+    if (VARS[g("ax")]) sel("ax").value = g("ax"); if (VARS[g("ay")]) sel("ay").value = g("ay");
+    if (["", "F", "M", "E"].includes(g("g"))) poserGenre(g("g"));
+    if ([...sel("topn").options].some(o => o.value === g("top"))) sel("topn").value = g("top");
+    const de = +g("de"), a = +g("a"); if (de >= AN[0] && a <= DER && de <= a) { sel("pa").value = de; sel("pb").value = a; lirePeriode(); }
+    ["vue", "ax", "ay", "g", "de", "a", "top"].forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u); } } catch (e) {}
 rafraichir();
+if (vueNuage) setTimeout(() => sel("v-nuage").scrollIntoView({block: "start"}), 400);
+sel("partager-nuage").onclick = e => { const V = vedettes(), u = new URL("https://petitnom.quebec/");
+  if (V.length) u.searchParams.set("q", nomAff(V[0]));
+  u.searchParams.set("vue", "nuage"); u.searchParams.set("ax", sel("ax").value); u.searchParams.set("ay", sel("ay").value);
+  if (genreActuel()) u.searchParams.set("g", genreActuel()); u.searchParams.set("de", sel("pa").value); u.searchParams.set("a", sel("pb").value);
+  if (sel("topn").value !== "100") u.searchParams.set("top", sel("topn").value);
+  if (EN) u.searchParams.set("lang", "en"); u.searchParams.set("ref", "partage");
+  partager(u.toString(), t("La constellation des prénoms · Petit nom", "The name constellation · Petit nom"),
+    V.length ? t(`${nomAff(V[0])} parmi les prénoms d'ici, selon leurs traits.`, `${nomAff(V[0])} among Quebec names, by their traits.`) : t("Les prénoms d'ici placés selon leurs traits.", "Quebec names placed by their traits."),
+    e.currentTarget, "nuage", IMG.nuage); };
 // Palmarès des recherches : fichier écrit toutes les 6 heures par une action GitHub
 // (code/2026-12-17_09_plus_cherches.py, événements GoatCounter des 7 derniers jours).
 fetch("https://raw.githubusercontent.com/YannickDufresne/prenoms-quebec/main/plus-cherches.json", {cache: "no-store"})
@@ -1113,6 +1166,7 @@ COULISSES.then(c => { if (!c || !c.visites) return;
     <div><b>${fmt(c.partages)}</b><span>${t("partages", "shares")}</span></div>
     <div><b>${fmt(c.nb_pays)}</b><span>${t("pays", c.nb_pays > 1 ? "countries" : "country")}</span></div></div>
     ${c.sources.length ? `<p><b>${t("D'où arrivent les visiteurs", "Where visitors come from")}</b> : ${c.sources.map(x => `${esc(EN ? (SRC_EN[x.nom] || x.nom) : x.nom)}\u00a0${Math.round(100 * x.c / tot)}\u00a0%`).join(" · ")}</p>` : ""}
+    ${c.partages_types && c.partages ? `<p><b>${t("Ce qui se partage", "What gets shared")}</b> : ${[["fiches", t("fiches de prénoms", "name pages")], ["faits", t("« Saviez-vous que »", "“Did you know”")], ["constellation", t("constellation", "constellation")], ["site", t("site au complet", "whole site")]].map(([k, l]) => `${l}\u00a0${fmt(c.partages_types[k] || 0)}`).join(" · ")}</p>` : ""}
     <p><b>${t("Arrivés par une recherche Google", "Arrived from a Google search")}</b> : ${fmt(c.google)}${c.google ? "" : t(" pour l'instant", " so far")}</p>
     ${c.pays.length ? `<p><b>${t("Pays", "Countries")}</b> : ${c.pays.map(x => `${esc(EN ? x.nom : (PAYS_FR[x.nom] || x.nom))}\u00a0${fmt(x.c)}`).join(" · ")}</p>` : ""}
     ${c.plus_partages.length ? `<p><b>${t("Les prénoms les plus partagés", "Most shared names")}</b> : ${c.plus_partages.map(x => `${nomP(x.n)}\u00a0${x.c}`).join(" · ")}</p>` : ""}

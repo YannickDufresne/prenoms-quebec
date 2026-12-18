@@ -64,6 +64,9 @@ tout = chemins(LANCEMENT)
 pages = [h for h in tout if not h.get("event")]
 ev = [h for h in tout if h.get("event")]
 partages = sorted(((h["path"][8:], h["count"]) for h in ev if h["path"].startswith("partage/")), key=lambda x: -x[1])
+# Clés d'événement : un prénom (fiche), « fait-<id> » (Saviez-vous que), « nuage » (constellation) ou « site ».
+def type_partage(n):
+    return "site" if n == "site" else "constellation" if n == "nuage" else "faits" if n.startswith("fait-") else "fiches"
 SOURCES = {"": "Lien direct ou application", "(unknown)": "Lien direct ou application", "Slack Chat": "Slack", "www.facebook.com": "Facebook", "m.facebook.com": "Facebook",
            "l.facebook.com": "Facebook", "lm.facebook.com": "Facebook", "Facebook": "Facebook", "Google": "Google", "partage": "Liens partagés"}
 # Sources et pays : pages seulement (sinon chaque recherche de prénom compterait comme une visite « sans source »).
@@ -81,8 +84,9 @@ coulisses = {
     "visites": sum(h["count"] for h in pages),
     "recherches": sum(h["count"] for h in ev if h["path"].startswith("prenom/")),
     "partages": sum(c for _, c in partages),
-    "plus_partages": [{"n": n, "c": c} for n, c in partages if n != "site" and c >= 2][:6],
+    "plus_partages": [{"n": n, "c": c} for n, c in partages if type_partage(n) == "fiches" and c >= 2][:6],
     "partages_site": next((c for n, c in partages if n == "site"), 0),
+    "partages_types": {k: sum(c for n, c in partages if type_partage(n) == k) for k in ("fiches", "faits", "constellation", "site")},
     "sources": [{"nom": n, "c": c} for n, c in sorted(src.items(), key=lambda x: -x[1]) if c >= 3][:7],
     "google": src.get("Google", 0),
     "pays": [{"nom": n, "c": c} for n, c in pays[:6]], "nb_pays": len(pays),
