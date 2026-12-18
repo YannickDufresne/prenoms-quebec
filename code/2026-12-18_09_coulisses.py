@@ -64,15 +64,18 @@ tout = chemins(LANCEMENT)
 pages = [h for h in tout if not h.get("event")]
 ev = [h for h in tout if h.get("event")]
 partages = sorted(((h["path"][8:], h["count"]) for h in ev if h["path"].startswith("partage/")), key=lambda x: -x[1])
-SOURCES = {"(unknown)": "Lien direct ou application", "Slack Chat": "Slack", "www.facebook.com": "Facebook", "m.facebook.com": "Facebook",
+SOURCES = {"": "Lien direct ou application", "(unknown)": "Lien direct ou application", "Slack Chat": "Slack", "www.facebook.com": "Facebook", "m.facebook.com": "Facebook",
            "l.facebook.com": "Facebook", "lm.facebook.com": "Facebook", "Facebook": "Facebook", "Google": "Google", "partage": "Liens partagés"}
+# Sources et pays : pages seulement (sinon chaque recherche de prénom compterait comme une visite « sans source »).
+# Au-delà de 300 pages, l'adresse deviendrait trop longue : on garde alors tous les chemins.
+filtre = {"include_paths": ",".join(str(h["path_id"]) for h in pages)} if len(pages) <= 300 else {}
 src = {}
-for s in lire("toprefs", start=iso(LANCEMENT), end=iso(fin), limit="50").get("stats", []):
+for s in lire("toprefs", start=iso(LANCEMENT), end=iso(fin), limit="50", **filtre).get("stats", []):
     nom = SOURCES.get(s["name"], s["name"])
     if "petitnom.quebec" in nom or "github.io" in nom:
         continue  # navigation interne
     src[nom] = src.get(nom, 0) + s["count"]
-pays = [(s["name"], s["count"]) for s in lire("locations", start=iso(LANCEMENT), end=iso(fin), limit="100").get("stats", []) if s["name"] and s["name"] != "(unknown)"]
+pays = [(s["name"], s["count"]) for s in lire("locations", start=iso(LANCEMENT), end=iso(fin), limit="100", **filtre).get("stats", []) if s["name"] and s["name"] != "(unknown)"]
 coulisses = {
     "maj": fin.strftime("%Y-%m-%dT%H:%MZ"), "depuis": LANCEMENT.strftime("%Y-%m-%d"),
     "visites": sum(h["count"] for h in pages),
