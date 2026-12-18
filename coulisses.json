@@ -8,30 +8,30 @@
  "partages_site": 0,
  "sources": [
   {
-   "nom": "",
-   "c": 276
+   "nom": "Lien direct ou application",
+   "c": 82
   },
   {
    "nom": "Slack",
-   "c": 10
+   "c": 5
   }
  ],
  "google": 0,
  "pays": [
   {
    "nom": "Canada",
-   "c": 279
+   "c": 81
   },
   {
    "nom": "United States",
    "c": 6
   },
   {
-   "nom": "Netherlands",
-   "c": 4
+   "nom": "France",
+   "c": 2
   },
   {
-   "nom": "France",
+   "nom": "Netherlands",
    "c": 2
   },
   {
