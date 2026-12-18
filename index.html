@@ -243,6 +243,10 @@ h1 a:hover{opacity:.8}
 #bulle-info[hidden]{display:none}
 #q-sembl .partager{display:block;width:100%;margin-top:8px;border:2px solid var(--encre);border-radius:999px;background:transparent;color:var(--encre);font:inherit;font-size:15px;padding:8px 16px;cursor:pointer}
 #q-sembl .partager:hover{border-color:var(--accent);color:var(--accent)}
+.partager-fiche{display:inline-flex;align-items:center;gap:6px;width:auto;margin:12px 0 4px;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:14px;padding:7px 16px}
+.partager-fiche:hover{filter:brightness(1.08)}
+#q-fiche button.partager-fiche{border-radius:999px;border:0;background:var(--accent);color:#fff;padding:7px 16px;font-weight:700;font-size:14px;width:auto}
+.fait .partager-fait{border:0;background:none;padding:0;margin-left:6px;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .vers-nuage span{display:inline-block;margin-left:4px;animation:vers 1.6s ease-in-out infinite}
 @keyframes vers{50%{transform:translateY(3px)}}
 .carte-pied{display:flex;justify-content:center;margin-top:-4px}
@@ -632,7 +636,9 @@ function resumeRecherche() {
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
     // Partager : la page du prénom (petitnom.quebec/prenom/...), qui a son propre aperçu; en anglais, le site avec ?q=.
-    sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="partager" id="partager">${t("Partager ce prénom", "Share this name")} <span aria-hidden="true">↗</span></button>`);
+    const ancre = [...sel("q-fiche").querySelectorAll(".inspi, .reperes")].pop();
+    const bouton = `<button class="partager partager-fiche" id="partager">${t(`Partager ${nomAff(p1)}`, `Share ${nomAff(p1)}`)} <span aria-hidden="true">↗</span></button>`;
+    if (ancre) ancre.insertAdjacentHTML("afterend", bouton); else sel("q-sembl").insertAdjacentHTML("beforeend", bouton);
     sel("partager").onclick = async () => {
       // Prénom mixte avec Fille / Garçon choisi : la page de ce sexe (image rose ou bleue).
       const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en&ref=partage` : `https://petitnom.quebec/prenom/${slug(p1.n)}/${choix ? (p1.s === "F" ? "filles/" : "garcons/") : ""}?ref=partage`;
@@ -920,6 +926,9 @@ function ouvrirFiche(cle) {
   h += e ? `<div class="facteurs"><h3>${t("Facteurs estimés par IA (confiance ", "AI-estimated factors (confidence: ")}${esc(conf(e.confiance))})${ib("ia")}</h3>${FACTEURS.map(k => facteur(k, e)).join("")}${e.moquerie_detail ? `<p class="sous" style="margin:2px 0 0;font-size:13px">${esc(e.moquerie_detail)}</p>` : ""}</div>` : "<div></div>";
   h += `</div><div class="note">${tronque(d) ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
+  // Le bouton « Partager » (créé avec les prénoms semblables) remonte sous la courbe, au moment « tiens donc! ».
+  const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".inspi, .reperes")].pop();
+  if (bp && an) an.after(bp);
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
   const series = [];
   [d, autre].filter(x => x && x.t > 0).sort((a, b) => a.s < b.s ? -1 : 1).forEach(x => {
@@ -1007,7 +1016,10 @@ function dessinerFait(svg, g) {
 }
 if (FAITS.length) {
   const piste = sel("faits-piste"); sel("faits").hidden = false;
-  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1}${t(" sur ", " of ")}${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique && f.graphique.type === "tableau" ? `<table class="tab-fait"><tr>${f.graphique.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${f.graphique.lignes.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>` : f.graphique ? `<svg data-i="${i}" role="img" aria-label="${t("Graphique", "Chart")}"></svg>` : ""}${f.note ? `<p class="note-fait">${esc(f.note)}</p>` : ""}</article>`).join("");
+  piste.innerHTML = FAITS.map((f, i) => `<article class="fait" aria-label="${i + 1}${t(" sur ", " of ")}${FAITS.length}"><p>${esc(f.texte)}</p>${f.graphique && f.graphique.type === "tableau" ? `<table class="tab-fait"><tr>${f.graphique.colonnes.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${f.graphique.lignes.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("")}</table>` : f.graphique ? `<svg data-i="${i}" role="img" aria-label="${t("Graphique", "Chart")}"></svg>` : ""}<p class="note-fait">${f.note ? esc(f.note) : ""}<button class="partager-fait" data-i="${i}">${t("Partager", "Share")} <span aria-hidden="true">↗</span></button></p></article>`).join("");
+  piste.querySelectorAll(".partager-fait").forEach(b => b.onclick = () => { const f = FAITS[+b.dataset.i];
+    partager(`https://petitnom.quebec/?fait=${f.id}${EN ? "&lang=en" : ""}&ref=partage`, t("Saviez-vous que… · Petit nom", "Did you know… · Petit nom"),
+             f.texte.length > 220 ? f.texte.slice(0, 217) + "…" : f.texte, b, "fait-" + f.id); });
   let cur = 0, largeur = 0;
   const pos = () => cur;
   const maj = () => sel("f-pos").textContent = `${cur + 1} / ${FAITS.length}`;
@@ -1026,6 +1038,9 @@ if (FAITS.length) {
   sel("faits").addEventListener("keydown", e => { if (e.key === "ArrowRight") { toucher(); aller(pos() + 1); } if (e.key === "ArrowLeft") { toucher(); aller(pos() - 1); } });
   ["mouseenter", "focusin"].forEach(ev => sel("faits").addEventListener(ev, () => pause = true));
   ["mouseleave", "focusout"].forEach(ev => sel("faits").addEventListener(ev, () => pause = false));
+  // Lien partagé vers un fait précis (?fait=...) : on l'affiche et on le centre à l'écran.
+  const faitDemande = FAITS.findIndex(f => f.id === new URLSearchParams(location.search).get("fait"));
+  if (faitDemande >= 0) setTimeout(() => { toucher(); aller(faitDemande, true); sel("faits").scrollIntoView({block: "center"}); }, 400);
   let reduit = false; try { reduit = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (!reduit) setInterval(() => { if (!pause && Date.now() - dernier > 20000 && !document.hidden) aller(pos() + 1); }, 9000);
 }
