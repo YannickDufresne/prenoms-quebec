@@ -169,7 +169,7 @@ h1 a:hover{opacity:.8}
 @media (max-width:600px){.lapin{width:72px;right:140px}}
 </style>
 <header class="tete g">
-  <div class="coin"><button class="apropos-lien" id="langue" lang="en">English</button><button class="apropos-lien" id="ouvrir-apropos" data-en="About">À propos</button></div>
+  <div class="coin"><button class="apropos-lien" id="partager-site" data-en="Share">Partager</button><button class="apropos-lien" id="langue" lang="en">English</button><button class="apropos-lien" id="ouvrir-apropos" data-en="About">À propos</button></div>
   <div class="tete-texte">
   <h1><a href="./" id="accueil">Petit nom</a></h1>
   <p class="sous-titre" data-en="The guide to Quebec first names">Le guide des prénoms d'ici</p>
@@ -374,7 +374,21 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
 .rail.mid::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:10px;background:var(--sourdine)}
 .bornes{display:flex;justify-content:space-between;font-size:13px;color:var(--sourdine)}
 .vide{color:var(--sourdine);font-size:16px;padding:24px 0}
+.coulisses{padding-top:24px;padding-bottom:40px;font-size:14px;color:var(--sourdine)}
+.coulisses summary{cursor:pointer;width:max-content;margin:0 auto;list-style:none;padding:6px 14px;border-radius:999px}
+.coulisses summary::-webkit-details-marker{display:none}
+.coulisses summary:hover,.coulisses[open] summary{background:color-mix(in srgb,var(--t),var(--t2) 14%)}
+#v-coulisses{max-width:760px;margin:14px auto 0;color:var(--encre)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 14px}
+.tuiles div{background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:16px;padding:12px 14px}
+.tuiles b{display:block;font:700 26px/1.1 "Zen Maru Gothic",sans-serif}
+.tuiles span{font-size:13px;color:var(--sourdine)}
+#v-coulisses p{margin:8px 0;line-height:1.5}
+#v-coulisses .petit-note{font-size:12px;color:var(--sourdine)}
 </style>
+<footer class="coulisses g" id="coulisses" hidden>
+  <details><summary><span aria-hidden="true">🐰</span> <span data-en="Behind the scenes">Les coulisses de Petit nom</span></summary><div id="v-coulisses"></div></details>
+</footer>
 
 </main>
 <dialog id="apropos" aria-label="À propos" data-en-label="About"><button class="fermer" id="fermer-apropos" aria-label="Fermer" data-en-label="Close">×</button><div id="v-apropos" class="prose"></div></dialog>
@@ -404,9 +418,24 @@ if (PUBLIC) { const sc = document.createElement("script"); sc.async = true; sc.s
   sc.dataset.goatcounter = "https://ydufresne.goatcounter.com/count"; document.head.appendChild(sc); }
 // Le nombre de visites s'ajoute à la pastille « Gratuit, sans pub » (compteur public de GoatCounter),
 // dès la première visite.
-if (PUBLIC) fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-  const n = j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : 0; if (!(n >= 1)) return;
+// Visites : le compte des coulisses (pages seulement, mis à jour aux 6 heures) est plus juste que le compteur
+// public de GoatCounter, qui additionne aussi les recherches et les partages. Ce dernier sert de repli.
+const COULISSES = fetch("https://raw.githubusercontent.com/YannickDufresne/prenoms-quebec/main/coulisses.json", {cache: "no-store"})
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+if (PUBLIC) COULISSES.then(c => c && c.visites ? c.visites : fetch("https://ydufresne.goatcounter.com/counter/TOTAL.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null).then(j => j ? parseInt(String(j.count).replace(/\D/g, ""), 10) : 0)).then(n => { if (!(n >= 1)) return;
   document.querySelector(".cadeau").insertAdjacentHTML("beforeend", t(` · déjà ${fmt(n)} visites`, ` · ${fmt(n)} visits so far`)); }).catch(() => {});
+// Événement anonyme GoatCounter (recherches, partages) : rien de personnel, aucun témoin.
+const compter = (path, title) => { if (PUBLIC && window.goatcounter && window.goatcounter.count) window.goatcounter.count({path, title: title || path, event: true}); };
+// Partager : menu natif du téléphone (Messenger, Facebook, Messages…), sinon copie du lien.
+// ?ref=partage permet de compter les visites venues d'un lien partagé.
+async function partager(url, titre, texte, bouton, cle) {
+  compter("partage/" + cle);
+  try { if (navigator.share) { await navigator.share({title: titre, text: texte, url}); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); const avant = bouton.innerHTML; bouton.textContent = t("Lien copié ✓", "Link copied ✓"); setTimeout(() => bouton.innerHTML = avant, 2500); }
+  catch (e) { prompt(t("Copiez ce lien :", "Copy this link:"), url); } }
+document.getElementById("partager-site").onclick = e => partager(EN ? "https://petitnom.quebec/?lang=en&ref=partage" : "https://petitnom.quebec/?ref=partage",
+  "Petit nom", t("Le guide des prénoms d'ici : popularité, origine et sens des prénoms donnés au Québec depuis 1980.", "The guide to Quebec first names: popularity, origin and meaning of names given in Quebec since 1980."), e.currentTarget, "site");
 const comptes = new Set();
 let minuteur = null;
 let PALMARES = [], NB_CHERCHE = {}, depuisPalmares = false;   // un clic dans « Les plus cherchés » ne compte pas (sinon le palmarès s'auto-alimente)
@@ -606,10 +635,8 @@ function resumeRecherche() {
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="partager" id="partager">${t("Partager ce prénom", "Share this name")} <span aria-hidden="true">↗</span></button>`);
     sel("partager").onclick = async () => {
       // Prénom mixte avec Fille / Garçon choisi : la page de ce sexe (image rose ou bleue).
-      const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en` : `https://petitnom.quebec/prenom/${slug(p1.n)}/${choix ? (p1.s === "F" ? "filles/" : "garcons/") : ""}`;
-      try { if (navigator.share) { await navigator.share({title: `${nomAff(p1)} · Petit nom`, url}); return; } } catch (e) { if (e.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(url); sel("partager").textContent = t("Lien copié ✓", "Link copied ✓"); }
-      catch (e) { prompt(t("Copiez ce lien :", "Copy this link:"), url); } };
+      const url = EN ? `https://petitnom.quebec/?q=${encodeURIComponent(nomAff(p1))}&lang=en&ref=partage` : `https://petitnom.quebec/prenom/${slug(p1.n)}/${choix ? (p1.s === "F" ? "filles/" : "garcons/") : ""}?ref=partage`;
+      partager(url, `${nomAff(p1)} · Petit nom`, t(`${nomAff(p1)} au Québec : popularité, origine et sens du prénom.`, `${nomAff(p1)} in Quebec: popularity, origin and meaning of the name.`), sel("partager"), p1.n); };
     el.querySelectorAll(".sexe-nom button").forEach(b => b.onclick = () => { choixSexe = b.dataset.sx; rafraichir(); });
   } else {
     const sug = P.filter(d => d.n.startsWith(q)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 8);
@@ -1056,6 +1083,26 @@ fetch("https://raw.githubusercontent.com/YannickDufresne/prenoms-quebec/main/plu
   PALMARES = j.prenoms.map(x => x.n); j.prenoms.forEach(x => NB_CHERCHE[x.n] = x.c); if (!sel("q").value) resumeRecherche(); }).catch(() => {});
 // « Petit nom » ramène à l'accueil (en gardant la langue).
 if (EN) sel("accueil").href = "./?lang=en";
+// Les coulisses : chiffres anonymes de GoatCounter, compilés aux 6 heures (code/2026-12-18_09_coulisses.py).
+const PAYS_FR = {"Canada": "Canada", "United States": "États-Unis", "France": "France", "Netherlands": "Pays-Bas", "Belgium": "Belgique", "Brazil": "Brésil",
+  "Switzerland": "Suisse", "United Kingdom": "Royaume-Uni", "Germany": "Allemagne", "Mexico": "Mexique", "Spain": "Espagne", "Italy": "Italie", "Morocco": "Maroc", "Senegal": "Sénégal", "Japan": "Japon"};
+const SRC_EN = {"Lien direct ou application": "Direct link or app", "Liens partagés": "Shared links"};
+COULISSES.then(c => { if (!c || !c.visites) return;
+  const nomP = n => { const d = P.filter(x => x.n === n).sort((a, b) => b.t - a.t)[0]; return d ? nomAff(d) : esc(n); };
+  const tot = c.sources.reduce((a, x) => a + x.c, 0) || 1;
+  const jours = Math.max(1, Math.round((Date.now() - new Date(c.depuis)) / 864e5));
+  sel("v-coulisses").innerHTML = `<div class="tuiles">
+    <div><b>${fmt(c.visites)}</b><span>${t("visites", "visits")}</span></div>
+    <div><b>${fmt(c.recherches)}</b><span>${t("prénoms cherchés", "names searched")}</span></div>
+    <div><b>${fmt(c.partages)}</b><span>${t("partages", "shares")}</span></div>
+    <div><b>${fmt(c.nb_pays)}</b><span>${t("pays", c.nb_pays > 1 ? "countries" : "country")}</span></div></div>
+    ${c.sources.length ? `<p><b>${t("D'où arrivent les visiteurs", "Where visitors come from")}</b> : ${c.sources.map(x => `${esc(EN ? (SRC_EN[x.nom] || x.nom) : x.nom)}\u00a0${Math.round(100 * x.c / tot)}\u00a0%`).join(" · ")}</p>` : ""}
+    <p><b>${t("Arrivés par une recherche Google", "Arrived from a Google search")}</b> : ${fmt(c.google)}${c.google ? "" : t(" pour l'instant", " so far")}</p>
+    ${c.pays.length ? `<p><b>${t("Pays", "Countries")}</b> : ${c.pays.map(x => `${esc(EN ? x.nom : (PAYS_FR[x.nom] || x.nom))}\u00a0${fmt(x.c)}`).join(" · ")}</p>` : ""}
+    ${c.plus_partages.length ? `<p><b>${t("Les prénoms les plus partagés", "Most shared names")}</b> : ${c.plus_partages.map(x => `${nomP(x.n)}\u00a0${x.c}`).join(" · ")}</p>` : ""}
+    <p class="petit-note">${t(`Depuis ${jours} jours. Mis à jour aux 6 heures. Chiffres anonymes de GoatCounter : aucun témoin, aucune donnée personnelle, seulement des totaux.`,
+      `Over ${jours} days. Updated every 6 hours. Anonymous GoatCounter figures: no cookies, no personal data, only totals.`)}</p>`;
+  sel("coulisses").hidden = false; });
 sel("nuage").on("plotly_click", ev => choisir(ev.points[0].customdata, true));
 sel("ouvrir-apropos").onclick = () => sel("apropos").showModal();
 sel("fermer-apropos").onclick = () => sel("apropos").close();

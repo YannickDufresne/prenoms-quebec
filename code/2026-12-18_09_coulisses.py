@@ -1,0 +1,88 @@
+"""Données publiques de petitnom.quebec tirées de GoatCounter (anonymes, sans témoins).
+
+Écrit deux fichiers lus par le site :
+- plus-cherches.json : prénoms cherchés au moins 2 fois dans les 7 derniers jours (palmarès sous la recherche);
+- coulisses.json : depuis le lancement, visites, recherches, partages, prénoms les plus partagés,
+  d'où arrivent les visiteurs (sources, Google, pays). Affiché dans « Les coulisses », au bas du site.
+Roulé toutes les 6 heures par .github/workflows/plus-cherches.yml. Le jeton GOATCOUNTER_TOKEN
+(lecture des statistiques seulement) vit dans les secrets du dépôt GitHub, jamais dans le code.
+On n'écrit un fichier que s'il a changé, pour ne pas multiplier les commits.
+"""
+import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
+
+JETON = os.environ.get("GOATCOUNTER_TOKEN")
+if not JETON:
+    sys.exit("GOATCOUNTER_TOKEN absent : rien à faire.")
+API = "https://ydufresne.goatcounter.com/api/v0/stats/"
+LANCEMENT = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+fin = datetime.datetime.now(datetime.timezone.utc).replace(minute=0, second=0, microsecond=0)
+iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def lire(page, **params):
+    req = urllib.request.Request(API + page + "?" + urllib.parse.urlencode(params),
+                                 headers={"Authorization": "Bearer " + JETON, "Content-Type": "application/json", "User-Agent": "petitnom-palmares"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:  # le message de GoatCounter, jamais le jeton
+        sys.exit(f"GoatCounter {e.code} : {e.read().decode('utf-8', 'replace')[:300]} ({page})")
+
+def chemins(debut):
+    """Tous les chemins (pages et événements) avec leur nombre de visiteurs."""
+    tout, vus = [], []
+    for _ in range(50):  # pagination : 100 chemins à la fois
+        p = {"start": iso(debut), "end": iso(fin), "limit": "100"}
+        if vus:
+            p["exclude_paths"] = ",".join(map(str, vus))
+        d = lire("hits", **p)
+        for h in d.get("hits", []):
+            vus.append(h["path_id"]); tout.append(h)
+        if not d.get("more"):
+            break
+    return tout
+
+def ecrire(fichier, sortie, cle):
+    ancien = None
+    if os.path.exists(fichier):
+        with open(fichier, encoding="utf-8") as f:
+            ancien = {k: v for k, v in json.load(f).items() if k != "maj"}
+    if ancien != {k: v for k, v in sortie.items() if k != "maj"}:
+        with open(fichier, "w", encoding="utf-8") as f:
+            json.dump(sortie, f, ensure_ascii=False, indent=1)
+        print("écrit :", fichier)
+
+dossier = sys.argv[1] if len(sys.argv) > 1 else "."
+
+# 1. Palmarès de la semaine
+semaine = chemins(fin - datetime.timedelta(days=7))
+pr = {h["path"][7:]: h["count"] for h in semaine if h.get("event") and h["path"].startswith("prenom/")}
+liste = [{"n": n, "c": c} for n, c in sorted(pr.items(), key=lambda x: (-x[1], x[0])) if c >= 2][:20]
+ecrire(os.path.join(dossier, "plus-cherches.json"), {"periode": "7 derniers jours", "maj": fin.strftime("%Y-%m-%dT%H:%MZ"), "prenoms": liste}, "prenoms")
+
+# 2. Coulisses, depuis le lancement
+tout = chemins(LANCEMENT)
+pages = [h for h in tout if not h.get("event")]
+ev = [h for h in tout if h.get("event")]
+partages = sorted(((h["path"][8:], h["count"]) for h in ev if h["path"].startswith("partage/")), key=lambda x: -x[1])
+SOURCES = {"(unknown)": "Lien direct ou application", "Slack Chat": "Slack", "www.facebook.com": "Facebook", "m.facebook.com": "Facebook",
+           "l.facebook.com": "Facebook", "lm.facebook.com": "Facebook", "Facebook": "Facebook", "Google": "Google", "partage": "Liens partagés"}
+src = {}
+for s in lire("toprefs", start=iso(LANCEMENT), end=iso(fin), limit="50").get("stats", []):
+    nom = SOURCES.get(s["name"], s["name"])
+    if "petitnom.quebec" in nom or "github.io" in nom:
+        continue  # navigation interne
+    src[nom] = src.get(nom, 0) + s["count"]
+pays = [(s["name"], s["count"]) for s in lire("locations", start=iso(LANCEMENT), end=iso(fin), limit="100").get("stats", []) if s["name"] and s["name"] != "(unknown)"]
+coulisses = {
+    "maj": fin.strftime("%Y-%m-%dT%H:%MZ"), "depuis": LANCEMENT.strftime("%Y-%m-%d"),
+    "visites": sum(h["count"] for h in pages),
+    "recherches": sum(h["count"] for h in ev if h["path"].startswith("prenom/")),
+    "partages": sum(c for _, c in partages),
+    "plus_partages": [{"n": n, "c": c} for n, c in partages if n != "site" and c >= 2][:6],
+    "partages_site": next((c for n, c in partages if n == "site"), 0),
+    "sources": [{"nom": n, "c": c} for n, c in sorted(src.items(), key=lambda x: -x[1]) if c >= 3][:7],
+    "google": src.get("Google", 0),
+    "pays": [{"nom": n, "c": c} for n, c in pays[:6]], "nb_pays": len(pays),
+}
+ecrire(os.path.join(dossier, "coulisses.json"), coulisses, None)
+print(coulisses["visites"], "visites,", coulisses["partages"], "partages,", coulisses["nb_pays"], "pays")

@@ -1,4 +1,4 @@
-# Met à jour plus-cherches.json toutes les 6 heures (palmarès « Les plus cherchés cette semaine »).
+# Met à jour plus-cherches.json et coulisses.json toutes les 6 heures (palmarès et coulisses du site).
 name: Plus cherchés
 on:
   schedule:
@@ -11,11 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 code/2026-12-17_09_plus_cherches.py plus-cherches.json
+      - run: python3 code/2026-12-18_09_coulisses.py .
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
       - run: |
           git config user.name "petitnom-bot"
           git config user.email "petitnom-bot@users.noreply.github.com"
-          git add plus-cherches.json
+          git add plus-cherches.json coulisses.json
           git diff --cached --quiet || (git commit -m "Plus cherchés : mise à jour" && git push)
