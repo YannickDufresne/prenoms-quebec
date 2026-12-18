@@ -273,12 +273,31 @@ ajouter("prenoms_parents",
           A1, et_en(propre(par$prenom)), ref - max(par$annee_mediane), A1),
   sprintf("Births in %d. Median age: today's age of half the people born since %d who have this name.", A1, A0))
 
+# Jeux de mots (script 11) : règle de prononciation, sans IA
+f_jm <- sort(list.files("donnees", pattern = "_jeux_de_mots\\.csv$", full.names = TRUE), decreasing = TRUE)
+if (length(f_jm) > 0) {
+  JM <- read_csv(f_jm[1], col_types = cols(.default = "c")) %>% filter(!categorie %in% c("association", "mème", "argot"))
+  if (all(c("CALIE", "FANNY") %in% JM$prenom)) {
+    n_jm <- L %>% filter(annee == A1, prenom %in% JM$prenom) %>% summarise(n = sum(n, na.rm = TRUE)) %>% pull(n)
+    jm6 <- L %>% filter(prenom %in% JM$prenom) %>% group_by(prenom, sexe) %>% summarise(n = sum(n, na.rm = TRUE), .groups = "drop") %>%
+      group_by(prenom) %>% summarise(sexe = sexe[which.max(n)], n = sum(n)) %>% arrange(desc(n)) %>% head(6)
+    ajouter("jeux_de_mots",
+      sprintf("Une règle de prononciation, sans IA, repère les prénoms qui se disent comme un sacre ou un mot vulgaire. Le plus québécois : %s, qui se prononce presque comme « câlisse ». Le plus donné : %s, qui a un sens vulgaire en anglais. Ils sont rares : seulement %s bébés nés en %d portent un prénom signalé.",
+              propre("CALIE"), propre("FANNY"), nbr(n_jm), A1),
+      barres(propre(jm6$prenom), jm6$n, jm6$sexe),
+      sprintf("Naissances %d-%d des prénoms signalés. Prononciation comparée à une liste de sacres, d'insultes et de mots vulgaires (français, anglais).", A0, A1),
+      sprintf("A pronunciation rule, with no AI, flags names that sound like a swear word or a vulgar word. The most Québécois: %s, which sounds almost like « câlisse », a Quebec swear word. The most common: %s, which has a vulgar meaning in English. They are rare: only %s babies born in %d have a flagged name.",
+              propre("CALIE"), propre("FANNY"), nbre(n_jm), A1),
+      sprintf("Births %d-%d of flagged names. Pronunciation compared with a list of swear words, insults and vulgar words (French, English).", A0, A1))
+  }
+}
+
 # Les prénoms anciens qui ne sont plus donnés n'ont pas été enrichis : avant 1990, la couverture
 # tombe sous 90 % et les moyennes seraient biaisées. On ne garde que les années bien couvertes.
 f_ia <- sort(list.files("donnees", pattern = "_prenoms_enrichis\\.csv$", full.names = TRUE), decreasing = TRUE)
 if (length(f_ia) > 0) {
   E <- read_csv(f_ia[1], col_types = cols(.default = "c")) %>%
-    mutate(across(c(son_dur, quebecitude, risque_moquerie), as.numeric),
+    mutate(across(c(son_dur, quebecitude), as.numeric),
            origine_categorie = paste0(toupper(substr(origine_categorie, 1, 1)), substring(origine_categorie, 2)),
            origine_categorie = if_else(origine_categorie == "Celtique", "Anglo-saxonne ou celtique", origine_categorie))
   couv <- simple(L) %>% group_by(annee) %>% summarise(c = sum(n[prenom %in% E$prenom]) / sum(n))
@@ -361,24 +380,9 @@ if (length(f_ia) > 0) {
               en(100 * ps("Lumière et astres", B0)), en(100 * ps("Lumière et astres", A1))),
       "Themes found by keywords in the meaning provided by the AI; an approximation.")
 
-    # Moquerie
-    mq <- E %>% filter(risque_moquerie >= 7, !is.na(moquerie_detail), moquerie_detail != "") %>% arrange(desc(risque_moquerie))
-    calie <- mq %>% filter(prenom == "CALIE")
-    if (nrow(calie) == 1) ajouter("moquerie_ia",
-      sprintf("Le modèle d'IA a repéré quelques prénoms à risque de moquerie. Le plus québécois : %s, jugé trop proche d'un sacre bien connu. Le plus donné : %s, qui a un sens coquin en anglais. Rassurez-vous, ces prénoms sont rares : %s des bébés de %d portent un prénom au risque jugé moyen ou élevé.",
-              propre("CALIE"), propre("FANNY"), fr(100 * (LE %>% filter(annee == A1) %>% summarise(p = sum(n[risque_moquerie >= 4]) / sum(n)) %>% pull(p))) %>% paste0(" %"), A1),
-      { mq6 <- L %>% filter(prenom %in% mq$prenom) %>% group_by(prenom, sexe) %>% summarise(n = sum(n), .groups = "drop") %>%
-          group_by(prenom) %>% summarise(sexe = sexe[which.max(n)], n = sum(n)) %>% arrange(desc(n)) %>% head(6)
-        barres(propre(mq6$prenom), mq6$n, mq6$sexe) },
-      sprintf("Naissances %d-%d des prénoms au risque de moquerie jugé élevé (7 ou plus sur 10, estimation par IA).", A0, A1),
-      sprintf("The AI model flagged a few names at risk of teasing. The most Québécois: %s, judged too close to a well-known Quebec swear word. The most common: %s, which has a naughty meaning in British English. Rest assured, these names are rare: %s%% of babies in %d have a name with a medium or high risk.",
-              propre("CALIE"), propre("FANNY"), en(100 * (LE %>% filter(annee == A1) %>% summarise(p = sum(n[risque_moquerie >= 4]) / sum(n)) %>% pull(p))), A1),
-      sprintf("Births %d-%d of names with a high risk of teasing (7 or more out of 10, AI estimate).", A0, A1))
-
     # Superlatifs IA parmi les prénoms donnés au moins 10 fois l'an dernier
     d1 <- LE %>% filter(annee == A1) %>% group_by(prenom) %>%
-      summarise(n = sum(n), sexe = sexe[which.max(n)], across(c(son_dur, facilite_multi, risque_moquerie), first),
-                moq = first(moquerie_detail), .groups = "drop") %>%
+      summarise(n = sum(n), sexe = sexe[which.max(n)], across(c(son_dur, facilite_multi), first), .groups = "drop") %>%
       mutate(facilite_multi = as.numeric(facilite_multi)) %>% filter(n >= 10)
     dur <- d1 %>% arrange(desc(son_dur), desc(n)) %>% head(3); doux <- d1 %>% arrange(son_dur, desc(n)) %>% head(3)
     et <- function(x) paste(x, collapse = ", ") %>% sub(", ([^,]*)$", " et \\1", .)
@@ -405,15 +409,15 @@ if (length(f_ia) > 0) {
       sprintf("The all-rounders: %s are easy to pronounce in just about any language. Conversely, %s are judged among the hardest to pronounce outside French.",
               et_en(propre(fac$prenom)), et_en(propre(dif$prenom))),
       sprintf("Births in %d. Green: the easiest; yellow: the hardest. Names given at least 10 times; ease estimated by AI, from -10 to +10.", A1))
-    fa <- d1 %>% filter(risque_moquerie >= 3, str_detect(coalesce(moq, ""), "anglais"), prenom %in% c("LOAN", "MEO", "JOHN", "LOU"))
+    fa <- d1 %>% filter(prenom %in% c("LOAN", "MEO", "LOU"))
     if (nrow(fa) >= 3) ajouter("faux_amis",
       sprintf("Gare aux voyages : certains prénoms ont un double sens en anglais. Selon l'IA, %s rappelle « loan » (un prêt), %s le « meow » du chat, et %s le « loo » des toilettes britanniques. Ils restent donnés à %s bébés en %d.",
               propre("LOAN"), propre("MEO"), propre("LOU"), nbr(sum(fa$n[fa$prenom %in% c("LOAN", "MEO", "LOU")])), A1),
       { f3 <- fa %>% filter(prenom %in% c("LOU", "LOAN", "MEO")) %>% arrange(desc(n)); barres(propre(f3$prenom), f3$n, f3$sexe) },
-      sprintf("Naissances en %d. Risque de moquerie et double sens estimés par IA.", A1),
+      sprintf("Naissances en %d. Double sens relevés par IA.", A1),
       sprintf("Watch out when travelling: some names have a double meaning in English. According to the AI, %s sounds like \"loan\", %s like a cat's \"meow\", and %s like the British \"loo\". They were still given to %s babies in %d.",
               propre("LOAN"), propre("MEO"), propre("LOU"), nbre(sum(fa$n[fa$prenom %in% c("LOAN", "MEO", "LOU")])), A1),
-      sprintf("Births in %d. Risk of teasing and double meanings estimated by AI.", A1))
+      sprintf("Births in %d. Double meanings flagged by AI.", A1))
   } else {
     message("Faits IA non produits : couverture insuffisante de l'enrichissement.")
   }

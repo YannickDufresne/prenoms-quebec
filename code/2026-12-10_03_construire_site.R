@@ -55,7 +55,7 @@ f_trad <- sort(list.files("donnees", pattern = "_prenoms_traduits\\.csv$", full.
 if (length(f_trad) > 0) {
   TR <- read_csv(f_trad[1], col_types = cols(.default = "c")) %>%
     mutate(across(everything(), ~ gsub("\uFFFD", "", .x, fixed = TRUE))) %>%
-    select(prenom, any_of(c("origine_detail_en", "signification_en", "moquerie_detail_en")))
+    select(prenom, any_of(c("origine_detail_en", "signification_en")))
   E <- left_join(E, TR, by = "prenom")
   cat("Traduction :", f_trad[1], "(", sum(E$prenom %in% TR$prenom), "prénoms )\n")
 }
@@ -85,9 +85,35 @@ P <- S %>%
             onn = if ("on_n" %in% names(.)) on_n else NA, onr = if ("on_rang" %in% names(.)) on_rang else NA,
             usn = if ("us_n" %in% names(.)) us_n else NA, usr = if ("us_rang" %in% names(.)) us_rang else NA)
 
-num <- c("syllabes_fr", "facilite_fr_en", "facilite_multi", "quebecitude", "son_dur", "risque_moquerie")
+# « Marqué par une époque » (sans IA, remplace l'ancien « risque de moquerie » estimé par IA).
+# Score de 0 à 10 = chute depuis le sommet × concentration des naissances sur 10 ans.
+#   chute : 1 - (moyenne des 5 dernières années / sommet de la moyenne mobile sur 5 ans)
+#   concentration : part des naissances 1980-2025 tombées dans la meilleure décennie, ramenée de 0
+#                   (répartition égale, 10/46) à 1 (toutes dans la même décennie)
+# Les « <5 » comptent pour 2. Non calculé sous 150 naissances, ni pour les composés écrits avec une espace
+# ou une initiale (J FRANCOIS), dont la chute vers 1990 vient d'un changement d'écriture au registre.
+epoque <- function(y, nom) {
+  v <- ifelse(is.na(y), 2, y); tot <- sum(v); k <- length(v)
+  if (tot < 150 || grepl(" ", nom)) return(NULL)
+  roll <- sapply(seq_len(k), function(i) mean(v[max(1, i - 2):min(k, i + 2)]))
+  chute <- max(0, 1 - mean(tail(v, 5)) / max(roll))
+  dec <- sapply(1:(k - 9), function(i) sum(v[i:(i + 9)])); i0 <- which.max(dec)
+  conc <- max(0, (max(dec) / tot - 10 / k) / (1 - 10 / k))
+  list(ep = round(10 * chute * conc, 1), de = annees[i0], pa = round(100 * max(dec) / tot), re = round(100 * (1 - chute)))
+}
+P$ep <- map2(P$y, P$n, epoque)
+
+# « Jeu de mots possible » (script 11) : règle de prononciation et liste courte d'associations, sans IA.
+f_jm <- sort(list.files("donnees", pattern = "_jeux_de_mots\\.csv$", full.names = TRUE), decreasing = TRUE)
+JM <- if (length(f_jm) > 0) read_csv(f_jm[1], col_types = cols(.default = "c")) %>%
+  filter(prenom %in% S$prenom) %>%
+  split(.$prenom) %>%
+  map(~ list(niv = .x$niveau, mot = coalesce(.x$affiche, ""), cat = .x$categorie, langue = .x$langue, raison = coalesce(.x$raison, ""), raison_en = coalesce(.x$raison_en, ""))) else list()
+
+num <- c("syllabes_fr", "facilite_fr_en", "facilite_multi", "quebecitude", "son_dur")
 E_liste <- E %>%
   filter(prenom %in% S$prenom) %>%
+  select(-any_of(c("risque_moquerie", "moquerie_detail", "moquerie_detail_en"))) %>%   # remplacé par jm et ep
   mutate(across(all_of(num), as.integer)) %>%
   select(-source) %>%
   split(.$prenom) %>%
@@ -113,7 +139,8 @@ donnees <- list(
   p = P,
   e = E_liste,
   faits = FAITS,
-  insp = INSP
+  insp = INSP,
+  jm = JM
 )
 
 json <- toJSON(donnees, auto_unbox = TRUE, na = "null", null = "null", digits = NA)

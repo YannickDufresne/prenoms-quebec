@@ -434,6 +434,20 @@
     "note_en": "Births in 2025. Median age: today's age of half the people born since 1980 who have this name."
   },
   {
+    "id": "jeux_de_mots",
+    "texte": "Une règle de prononciation, sans IA, repère les prénoms qui se disent comme un sacre ou un mot vulgaire. Le plus québécois : Calie, qui se prononce presque comme « câlisse ». Le plus donné : Fanny, qui a un sens vulgaire en anglais. Ils sont rares : seulement 21 bébés nés en 2025 portent un prénom signalé.",
+    "graphique": {
+      "type": "barres",
+      "libelles": ["Maude", "Fanny", "Fannie", "Randy", "Chris", "Maud"],
+      "valeurs": [10315, 2838, 744, 425, 243, 208],
+      "sexes": ["F", "F", "F", "M", "M", "F"],
+      "avant": null
+    },
+    "note": "Naissances 1980-2025 des prénoms signalés. Prononciation comparée à une liste de sacres, d'insultes et de mots vulgaires (français, anglais).",
+    "texte_en": "A pronunciation rule, with no AI, flags names that sound like a swear word or a vulgar word. The most Québécois: Calie, which sounds almost like « câlisse », a Quebec swear word. The most common: Fanny, which has a vulgar meaning in English. They are rare: only 21 babies born in 2025 have a flagged name.",
+    "note_en": "Births 1980-2025 of flagged names. Pronunciation compared with a list of swear words, insults and vulgar words (French, English)."
+  },
+  {
     "id": "sonorite_ia",
     "texte": "Les prénoms de filles sont de plus en plus doux à l'oreille : selon la sonorité estimée par IA (de -10, très doux, à +10, très dur), leur moyenne est passée de -1,6 en 1980 à -3,3 en 2025. Ceux des garçons restent neutres (1,8 à 0,2) : l'écart entre les deux se creuse.",
     "graphique": {
@@ -570,20 +584,6 @@
     "note_en": "Themes found by keywords in the meaning provided by the AI; an approximation."
   },
   {
-    "id": "moquerie_ia",
-    "texte": "Le modèle d'IA a repéré quelques prénoms à risque de moquerie. Le plus québécois : Calie, jugé trop proche d'un sacre bien connu. Le plus donné : Fanny, qui a un sens coquin en anglais. Rassurez-vous, ces prénoms sont rares : 0,2 % des bébés de 2025 portent un prénom au risque jugé moyen ou élevé.",
-    "graphique": {
-      "type": "barres",
-      "libelles": ["Fanny", "Willy", "Isis", "Calie", "Christ", "Maryjane"],
-      "valeurs": [2838, 34, 17, 7, 6, 5],
-      "sexes": ["F", "M", "F", "F", "M", "F"],
-      "avant": null
-    },
-    "note": "Naissances 1980-2025 des prénoms au risque de moquerie jugé élevé (7 ou plus sur 10, estimation par IA).",
-    "texte_en": "The AI model flagged a few names at risk of teasing. The most Québécois: Calie, judged too close to a well-known Quebec swear word. The most common: Fanny, which has a naughty meaning in British English. Rest assured, these names are rare: 0.2% of babies in 2025 have a name with a medium or high risk.",
-    "note_en": "Births 1980-2025 of names with a high risk of teasing (7 or more out of 10, AI estimate)."
-  },
-  {
     "id": "sons_extremes",
     "texte": "Les plus durs à l'oreille, selon l'IA : Zack, Jack et Blake. Les plus doux : Lola, Liam et Alice. Surprise : Liam, 3e prénom le plus donné aux garçons, est l'un des plus doux du palmarès.",
     "graphique": {
@@ -621,8 +621,8 @@
       "sexes": ["F", "F", "M"],
       "avant": null
     },
-    "note": "Naissances en 2025. Risque de moquerie et double sens estimés par IA.",
+    "note": "Naissances en 2025. Double sens relevés par IA.",
     "texte_en": "Watch out when travelling: some names have a double meaning in English. According to the AI, Loan sounds like \"loan\", Méo like a cat's \"meow\", and Lou like the British \"loo\". They were still given to 193 babies in 2025.",
-    "note_en": "Births in 2025. Risk of teasing and double meanings estimated by AI."
+    "note_en": "Births in 2025. Double meanings flagged by AI."
   }
 ]
