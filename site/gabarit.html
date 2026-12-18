@@ -636,6 +636,7 @@ function resumeRecherche() {
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
     // Partager : la page du prénom (petitnom.quebec/prenom/...), qui a son propre aperçu; en anglais, le site avec ?q=.
+    document.querySelectorAll("#partager").forEach(b => b.remove());   // un seul bouton, même si la fiche est redessinée
     const ancre = [...sel("q-fiche").querySelectorAll(".inspi, .reperes")].pop();
     const bouton = `<button class="partager partager-fiche" id="partager">${t(`Partager ${nomAff(p1)}`, `Share ${nomAff(p1)}`)} <span aria-hidden="true">↗</span></button>`;
     if (ancre) ancre.insertAdjacentHTML("afterend", bouton); else sel("q-sembl").insertAdjacentHTML("beforeend", bouton);
