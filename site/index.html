@@ -328,9 +328,9 @@ main{display:block;padding-block:18px 48px}
 .pal .distrib span.ici{background:var(--jaune);box-shadow:inset 0 0 0 1.5px var(--encre)}
 .pal .distrib b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:14px;line-height:1.1;color:var(--encre)}
 .pal .bornes{display:flex;justify-content:space-between;font-size:12px;color:var(--sourdine)}
-.pal li.moi button,.pal .l.moi button{color:var(--accent)}
+.pal li.moi button,.pal .l.moi button{color:var(--moi,var(--accent))}
 .pal .l.moi{border-top:1px dashed var(--bg);border-bottom:1px dashed var(--bg);padding:4px 0;margin:6px 0}
-.pal .l.moi .tag{color:var(--accent);font-weight:600}
+.pal .l.moi .tag{color:var(--moi,var(--accent));font-weight:600}
 .pal .det{font-size:13px;color:var(--sourdine);margin:6px 0 0}
 .def{font-size:13px;color:var(--sourdine);margin:4px 0 10px;max-width:900px}
 .def b{color:var(--encre);font-weight:600}
@@ -858,13 +858,13 @@ function dessinerPalmares(L) {
   // Sans filtre de sexe, le prénom cherché n'est placé qu'une fois (son sexe le plus fréquent).
   const V = toutesVedettes().filter((d, i, a) => sel("sexe").value || a.findIndex(x => x.n === d.n) === i), estV = d => V.includes(d);
   const groupe = (tag, ds, f, val) => `<div class="l"><span class="tag">${tag}</span><ol>${ds.map(d =>
-    `<li${estV(d) ? ' class="moi"' : ""}><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></li>`).join("")}</ol></div>`;
+    `<li${estV(d) ? ` class="moi"${couleurAjout(d.n) ? ` style="--moi:${couleurAjout(d.n)}"` : ""}` : ""}><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></li>`).join("")}</ol></div>`;
   // Rang avec égalités (comme aux Olympiques) : 1 + nombre de prénoms strictement au-dessus.
   const rangDe = (x, f, d) => { const v = f(d), r = x.ordre.filter(y => f(y) > v).length + 1, eg = x.ordre.filter(y => f(y) === v).length;
     return ordinal(r) + (eg > 1 ? t(" ex æquo", " (tie)") : "") + t(" sur ", " of ") + fmt(x.ordre.length); };
   // Le prénom cherché, à sa position, s'il n'est pas déjà dans les listes affichées.
   const position = (x, f, val, deja) => V.filter(d => !deja.includes(d) && x.ordre.includes(d)).map(d =>
-    `<div class="l moi"><span class="tag">★ ${rangDe(x, f, d)}</span><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></div>`).join("");
+    `<div class="l moi"${couleurAjout(d.n) ? ` style="--moi:${couleurAjout(d.n)}"` : ""}><span class="tag">★ ${rangDe(x, f, d)}</span><div class="nv">${btn(d)}<span class="v">${val(f(d))}</span></div></div>`).join("");
   const carte = (crit, f, tags, val, borne) => {
     const x = extremes(L, f); if (!x) return "";
     const moi = position(x, f, val, [...x.haut, ...x.bas]);
@@ -872,11 +872,13 @@ function dessinerPalmares(L) {
     // bornes nommées aux extrémités; la valeur du prénom cherché est en couleur, avec une étoile.
     let distrib = "";
     if (borne) {
-      const vs = V.filter(d => x.ordre.includes(d)).map(f), n = Array(21).fill(0);
+      const ici = V.filter(d => x.ordre.includes(d)), vs = ici.map(f), n = Array(21).fill(0);
+      // Une étoile par barre, de la couleur de sa courbe (le prénom cherché d'abord; encre s'il est seul); les noms au survol.
+      const dans = i => ici.filter(d => Math.round(f(d)) === i - 10), coulEt = i => { const D = dans(i); return D.some(d => !couleurAjout(d.n)) ? (ajoutsActifs().length ? css(vedettes()[0].s === "F" ? "--f" : "--m") : css("--encre")) : couleurAjout(D[0].n); };
       x.ordre.forEach(d => { const v = Math.round(f(d)); if (v >= -10 && v <= 10) n[v + 10]++; });
       const mx = Math.max(...n);
       distrib = `<div class="distrib" title="${t("Nombre de prénoms de la sélection à chaque valeur", "Number of names in the selection at each value")}">${n.map((k, i) =>
-        `<span class="${vs.includes(i - 10) ? "ici" : ""}" style="height:${k ? Math.max(8, 100 * k / mx) : 0}%">${vs.includes(i - 10) ? "<b>★</b>" : ""}</span>`).join("")}</div>
+        `<span class="${vs.includes(i - 10) ? "ici" : ""}" style="height:${k ? Math.max(8, 100 * k / mx) : 0}%"${vs.includes(i - 10) ? ` title="${esc(etOu([...new Set(dans(i).map(d => nomAff(d)))]))}"` : ""}>${vs.includes(i - 10) ? `<b style="color:${coulEt(i)}">★</b>` : ""}</span>`).join("")}</div>
         <div class="bornes"><span>${VARS[borne].bornes[0]}</span><span>${VARS[borne].bornes[1]}</span></div>`;
     }
     return `<div><span class="crit">${crit}</span>${groupe(tags[0], x.haut, f, val)}${moi}${groupe(tags[1], x.bas, f, val)}${distrib}</div>`;
