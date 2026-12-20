@@ -8,7 +8,7 @@ Roulé toutes les 6 heures par .github/workflows/plus-cherches.yml. Le jeton GOA
 (lecture des statistiques seulement) vit dans les secrets du dépôt GitHub, jamais dans le code.
 On n'écrit un fichier que s'il a changé, pour ne pas multiplier les commits.
 """
-import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 JETON = os.environ.get("GOATCOUNTER_TOKEN")
 if not JETON:
@@ -18,14 +18,35 @@ LANCEMENT = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
 fin = datetime.datetime.now(datetime.timezone.utc).replace(minute=0, second=0, microsecond=0)
 iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
+def panne(message):
+    """GoatCounter répond parfois 404 ou 5xx quelques minutes (vu le 18 et le 20 déc.). On garde alors les fichiers
+    précédents sans faire échouer l'action, sauf si les chiffres affichés ont plus de deux jours : là, l'échec
+    (et le courriel de GitHub) signale un vrai problème, comme un jeton expiré."""
+    try:
+        maj = datetime.datetime.fromisoformat(json.load(open("coulisses.json", encoding="utf-8"))["maj"].replace("Z", "+00:00"))
+        vieux = datetime.datetime.now(datetime.timezone.utc) - maj > datetime.timedelta(days=2)
+    except Exception:
+        vieux = True
+    print(message)
+    sys.exit(1 if vieux else 0)
+
 def lire(page, **params):
     req = urllib.request.Request(API + page + "?" + urllib.parse.urlencode(params),
                                  headers={"Authorization": "Bearer " + JETON, "Content-Type": "application/json", "User-Agent": "petitnom-palmares"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:  # le message de GoatCounter, jamais le jeton
-        sys.exit(f"GoatCounter {e.code} : {e.read().decode('utf-8', 'replace')[:300]} ({page})")
+    for essai, attente in enumerate([20, 60, None]):   # trois essais : maintenant, dans 20 s, puis dans 60 s
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:  # le message de GoatCounter, jamais le jeton
+            message = f"GoatCounter {e.code} : {e.read().decode('utf-8', 'replace')[:300]} ({page}, essai {essai + 1})"
+            if e.code in (401, 403):
+                sys.exit(message)   # jeton refusé : inutile de réessayer
+        except (urllib.error.URLError, TimeoutError) as e:
+            message = f"GoatCounter injoignable : {e} ({page}, essai {essai + 1})"
+        print(message)
+        if attente:
+            time.sleep(attente)
+    panne(message + " : fichiers précédents gardés.")
 
 def chemins(debut):
     """Tous les chemins (pages et événements) avec leur nombre de visiteurs."""
