@@ -1272,6 +1272,10 @@ sel("reinit").onclick = () => { document.querySelectorAll("#filtres input[type=t
   document.querySelectorAll("#filtres select").forEach(s => s.value = ""); poserGenre(""); rafraichir(); };
 // Lien direct : petitnom.quebec/?q=Mika ouvre la fiche de Mika.
 try { const q0 = new URLSearchParams(location.search).get("q"); if (q0) sel("q").value = q0;
+  // Adresse canonique pour Google : ?q=Mika renvoie à la page de Mika (petitnom.quebec/prenom/mika/), tout le reste à l'accueil.
+  // Posée seulement ici (pas dans le HTML), comme le recommande Google quand elle dépend de l'adresse.
+  const qn = q0 ? normaliser(q0) : "", canon = document.createElement("link"); canon.rel = "canonical";
+  canon.href = "https://petitnom.quebec/" + (qn && !EN && P.some(d => d.n === qn) ? `prenom/${slug(qn)}/` : ""); document.head.appendChild(canon);
   const a0 = new URLSearchParams(location.search).get("avec");
   if (a0) AJOUTS = [...new Set(a0.split(",").map(normaliser).filter(n => n && P.some(d => d.n === n)))].slice(0, MAX_AJOUTS); } catch (e) {}
 // Lien partagé vers la constellation (?vue=nuage&ax=...&ay=...&g=...&de=...&a=...&top=...) : même vue, puis on nettoie l'adresse.
