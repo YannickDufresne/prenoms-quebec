@@ -153,10 +153,8 @@ h1 a:hover{opacity:.8}
 #q-comp td:first-child i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
 #q-comp tr.principal td:first-child{font-weight:700}
 #q-comp .note{font-size:12px;color:var(--sourdine);margin-top:4px}
-#q-comp .seul{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:13px;color:var(--sourdine)}
-#q-comp .seul::before,#q-comp .seul::after{content:"";flex:1;border-top:1px solid var(--ligne)}
-#q-comp .seul i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
-#q-comp .seul b{color:var(--encre);font-weight:700}
+#q-fiche .bref{margin:14px 0 -4px;font-size:13px;color:var(--sourdine)}
+#q-fiche .bref b{color:var(--encre);font-weight:700}
 #q-res .qui{font-weight:700}
 @media (max-width:420px){#q-comp table{font-size:13px}#q-comp td,#q-comp th{padding-left:4px;padding-right:4px}#q-comp td:first-child i{margin-right:5px}}
 #q-res .rang-clair{font-size:15px;margin:2px 0 2px}
@@ -513,6 +511,8 @@ const orig = o => EN ? ORIG_EN[o] || o : o;
 const tend = k => EN ? ({"en hausse": "rising", "stable": "stable", "en baisse": "falling", "trop rare": "too rare"}[k] || k) : k;
 const conf = k => EN ? ({"faible": "low", "moyenne": "medium", "élevée": "high"}[k] || k) : k;
 const ordinal = r => EN ? r + (r % 100 >= 11 && r % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][r % 10] || "th") : (r === 1 ? "1<sup>er</sup>" : r + "<sup>e</sup>");
+// « de Luce », mais « d'Élise » (élision devant une voyelle).
+const de = nom => (/^[aeiouàâäéèêëîïôöùûü]/i.test(nom) ? "d'" : "de ") + nom;
 const gsx = s => s === "F" ? t("filles", "girls") : t("garçons", "boys");
 /* ---------- Préparation ---------- */
 const AN = DONNEES.meta.annees, E = DONNEES.e, DER = AN[AN.length - 1];
@@ -690,14 +690,14 @@ function resumeRecherche() {
     const sem = semblables(p1, 8);
     // Rang dans la période choisie, parmi les prénoms du même sexe (égalités au même rang).
     const rangPer = d => d.c > 0 ? 1 + P.filter(x => x.s === d.s && x.c > d.c).length : null, rp = rangPer(p1);
-    const qui = ajoutsActifs().length ? `<span class="qui">${nomAff(p1)}</span> · ` : "";   // avec des prénoms comparés, on nomme celui dont on parle
+    const qui = `<span class="qui">${nomAff(p1)}</span> · `;   // on nomme toujours le prénom dont on parle (utile surtout avec des prénoms comparés)
     el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${qui}${p1.c ? `${fmt(p1.c)} ${gs(p1)} ${t(p1.s === "F" ? "nées" : "nés", "born")} ${perTxt()}` : `${t("moins de 5", "fewer than 5")} ${gs(p1)} ${PER.includes("-") ? t("par année ", "per year ") + perTxt() : perTxt()}`}</span>
       <span>${fmt(p1.t)} ${t("depuis 1980", "since 1980")}</span></div>
       ${rp ? `<div class="rang-clair">${EN ? `${rp === 1 ? "The most" : ordinal(rp) + " most"} popular name for ${gs(p1)} ${perTxt()}` : `${rp === 1 ? "Le prénom le plus donné" : `${ordinal(rp)} prénom le plus donné`} aux ${gs(p1)} ${perTxt()}`}</div>` : ""}<div class="res">
       <span class="petit">${p1.tr === "trop rare" ? t("trop peu de naissances pour une tendance", "too few births for a trend") : t("tendance : ", "trend: ") + tend(p1.tr)}</span>${ib("rang")}</div>
       ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>${t("Aussi", "Also")} ${fmt(p2.t)} ${gs(p2)} ${t("depuis 1980", "since 1980")}${p2.d ? t(`, dont ${fmt(p2.d)} en ${DER}`, `, including ${fmt(p2.d)} in ${DER}`) : ""}.</div>` : ""}
 `;
-    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${ajoutsActifs().length ? t(`Prénoms qui ressemblent à ${nomAff(p1)}`, `Names similar to ${nomAff(p1)}`) : t("Prénoms qui lui ressemblent", "Similar names")}${ib("sembl")}</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div>
+    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${t(`Prénoms qui ressemblent à ${nomAff(p1)}`, `Names similar to ${nomAff(p1)}`)}${ib("sembl")}</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div>
         <span class="petit">${t("Ressemblance de son, d'origine, d'époque et de caractère.", "Similar in sound, origin, era and character.")}</span></div>` : "";
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
@@ -1046,13 +1046,13 @@ function ouvrirFiche(cle) {
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
   const signe = x => x > 0 ? "+" + x : x;
   // Quelques repères visibles d'emblée; le reste se déroule au besoin.
-  let h = `<div id="courbe"></div><div id="q-comp"></div><div class="reperes">
+  let h = `<div id="courbe"></div><div id="q-comp"></div><p class="bref">${t(`<b>${nomAff(d)}</b> en bref`, `<b>${nomAff(d)}</b> at a glance`)}</p><div class="reperes">
     ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
     ${d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
     ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocInspi(d)}${blocJeu(d)}
-    <details><summary><span><b>${t("Toutes ses caractéristiques", "All its characteristics")}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
+    <details><summary><span><b>${t(`Toutes les caractéristiques ${de(nomAff(d))}`, `All of ${nomAff(d)}'s characteristics`)}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
   if (e) {
     h += `<dt>${t("Origine", "Origin")}</dt><dd>${esc(e.origine_detail)}</dd>
@@ -1083,8 +1083,7 @@ function dessinerComparaison(d, A) {
     <td>${x.am ? (ANNEE_REF - x.am) + (tronque(x) ? "+" : "") : fmt(null)}</td><td>${x.ep ? dec1(x.ep.ep) : fmt(null)}</td></tr>`;
   el.innerHTML = `<table><thead><tr><th>${t("En comparaison", "Compared")}</th><th>${t("Naissances", "Births")} ${PER}</th><th>${t("Rang", "Rank")}</th><th>${t("Âge médian", "Median age")}</th><th>${t("Époque", "Era")}${ib("ep")}</th></tr></thead><tbody>
     ${ligne(d, css(d.s === "F" ? "--f" : "--m"), true)}${A.map(n => ligne(entreesDe(n)[0], couleurAjout(n), false)).join("")}</tbody></table>
-    <div class="note">${t("Rang parmi les prénoms du même sexe (F : filles, G : garçons) pour la période choisie. Âge médian : « + » si le prénom était déjà donné avant 1980. Époque : « Marqué par une époque », de 0 (intemporel) à 10 (daté).", "Rank among names of the same sex (F: girls, M: boys) for the chosen period. Median age: “+” if the name was already given before 1980. Era: “Tied to an era”, from 0 (timeless) to 10 (dated).")}</div>
-    <div class="seul"><span><i style="background:${css(d.s === "F" ? "--f" : "--m")}"></i>${t(`La suite de la fiche porte sur <b>${nomAff(d)}</b>`, `The rest of this card is about <b>${nomAff(d)}</b>`)}</span></div>`;
+    <div class="note">${t("Rang parmi les prénoms du même sexe (F : filles, G : garçons) pour la période choisie. Âge médian : « + » si le prénom était déjà donné avant 1980. Époque : « Marqué par une époque », de 0 (intemporel) à 10 (daté).", "Rank among names of the same sex (F: girls, M: boys) for the chosen period. Median age: “+” if the name was already given before 1980. Era: “Tied to an era”, from 0 (timeless) to 10 (dated).")}</div>`;
 }
 // Courbe de la fiche : le prénom cherché (filles et garçons), puis les prénoms ajoutés pour comparer.
 function dessinerCourbe(d) {
