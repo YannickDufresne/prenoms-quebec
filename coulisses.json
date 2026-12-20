@@ -1,13 +1,13 @@
 {
- "maj": "2026-12-19T21:00Z",
+ "maj": "2026-12-20T10:00Z",
  "depuis": "2026-12-01",
- "visites": 124,
- "recherches": 257,
- "partages": 1,
+ "visites": 128,
+ "recherches": 271,
+ "partages": 2,
  "plus_partages": [],
  "partages_site": 1,
  "partages_types": {
-  "fiches": 0,
+  "fiches": 1,
   "faits": 0,
   "constellation": 0,
   "site": 1
@@ -15,7 +15,7 @@
  "sources": [
   {
    "nom": "Lien direct ou application",
-   "c": 103
+   "c": 106
   },
   {
    "nom": "Slack",
@@ -26,7 +26,7 @@
  "pays": [
   {
    "nom": "Canada",
-   "c": 108
+   "c": 112
   },
   {
    "nom": "United States",
