@@ -144,6 +144,16 @@ h1 a:hover{opacity:.8}
 #q-plus .champ{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
 #q-plus input{width:150px;border:0;border-radius:999px;background:var(--bg);padding:5px 12px;font:inherit;font-size:14px;color:var(--encre)}
 #q-plus .champ button{border:0;background:var(--bg);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;color:var(--encre);cursor:pointer}
+#q-plus .champ button.exact{background:var(--encre);color:var(--bg);font-weight:700}
+#q-comp{margin:12px 0 0}
+#q-comp table{border-collapse:collapse;font-size:14px;width:100%}
+#q-comp th{font-weight:400;font-size:12px;line-height:1.25;color:var(--sourdine);text-align:right;padding:0 6px 4px;vertical-align:bottom}
+#q-comp th:first-child,#q-comp td:first-child{text-align:left;padding-left:0}
+#q-comp td{padding:5px 6px;text-align:right;border-top:1px solid var(--ligne);white-space:nowrap;font-variant-numeric:tabular-nums}
+#q-comp td:first-child i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+#q-comp tr.principal td:first-child{font-weight:700}
+#q-comp .note{font-size:12px;color:var(--sourdine);margin-top:4px}
+@media (max-width:420px){#q-comp table{font-size:13px}#q-comp td,#q-comp th{padding-left:4px;padding-right:4px}#q-comp td:first-child i{margin-right:5px}}
 #q-res .rang-clair{font-size:15px;margin:2px 0 2px}
 #q-res .rang-clair sup{font-size:.7em}
 #q-res .res{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
@@ -717,14 +727,18 @@ function dessinerAjouts() {
   ouvrir.onclick = () => {
     ouvrir.outerHTML = `<span class="champ"><input id="q2" type="search" placeholder="${t("ex. Luce", "e.g. Luce")}" autocomplete="off" spellcheck="false" aria-label="${t("Prénom à comparer", "Name to compare")}"><span id="q2-sug"></span></span>`;
     const q2 = sel("q2"), sug = sel("q2-sug"), exclus = new Set([V[0].n, ...A]);
+    // Le prénom tapé exactement vient en premier, mis en évidence (« + Mika » avant Mikaël).
     const proposer = () => { const q = normaliser(q2.value);
-      const L = q ? P.filter(d => d.n.startsWith(q) && !exclus.has(d.n)).sort((a, b) => b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 5) : [];
-      sug.innerHTML = L.map(d => `<button data-n="${esc(d.n)}">${nomAff(d)}</button>`).join("");
-      sug.querySelectorAll("button").forEach(b => b.onclick = () => ajouter(b.dataset.n));
+      const L = q ? P.filter(d => d.n.startsWith(q) && !exclus.has(d.n)).sort((a, b) => (b.n === q) - (a.n === q) || b.t - a.t).filter((d, i, a) => a.findIndex(x => x.n === d.n) === i).slice(0, 5) : [];
+      sug.innerHTML = L.map(d => d.n === q ? `<button data-n="${esc(d.n)}" class="exact">+ ${nomAff(d)}</button>` : `<button data-n="${esc(d.n)}">${nomAff(d)}</button>`).join("");
+      sug.querySelectorAll("button").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => ajouter(b.dataset.n); });
       return L; };
     q2.oninput = proposer;
     q2.onkeydown = e => { if (e.key === "Escape") dessinerAjouts();
       if (e.key === "Enter") { const q = normaliser(q2.value), L = proposer(); const n = L.some(d => d.n === q) ? q : L.length ? L[0].n : null; if (n) ajouter(n); } };
+    // Quitter la case avec un prénom exact l'ajoute aussi (pas besoin d'Entrée); sinon, la case se referme si elle est vide.
+    q2.onblur = () => { const q = normaliser(q2.value);
+      if (q && !exclus.has(q) && P.some(d => d.n === q)) ajouter(q); else if (!q) dessinerAjouts(); };
     q2.focus();
   };
 }
@@ -1023,7 +1037,7 @@ function ouvrirFiche(cle) {
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
   const signe = x => x > 0 ? "+" + x : x;
   // Quelques repères visibles d'emblée; le reste se déroule au besoin.
-  let h = `<div id="courbe"></div><div class="reperes">
+  let h = `<div id="courbe"></div><div id="q-comp"></div><div class="reperes">
     ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
@@ -1049,6 +1063,19 @@ function ouvrirFiche(cle) {
   if (bp && an) an.after(bp);
   dessinerCourbe(d);
 }
+/* Tableau « En comparaison », sous la courbe : quelques chiffres clés, une ligne par prénom (même couleur que sa courbe).
+   Le reste de la fiche (origine, sens, caractéristiques) reste celui du prénom cherché. */
+function dessinerComparaison(d, A) {
+  const el = sel("q-comp"); if (!el) return;
+  if (!A.length) { el.innerHTML = ""; return; }
+  const rang = x => x.c > 0 ? 1 + P.filter(y => y.s === x.s && y.c > x.c).length : null;
+  const ligne = (x, coul, principal) => `<tr${principal ? ' class="principal"' : ""}><td><i style="background:${coul}"></i>${nomAff(x)} <small style="color:var(--sourdine)">${x.s === "F" ? t("F", "F") : t("G", "M")}</small></td>
+    <td>${x.c > 0 ? fmt(x.c) : t("moins de 5", "under 5")}</td><td>${rang(x) ? ordinal(rang(x)) : fmt(null)}</td>
+    <td>${x.am ? (ANNEE_REF - x.am) + (tronque(x) ? "+" : "") : fmt(null)}</td><td>${x.ep ? dec1(x.ep.ep) : fmt(null)}</td></tr>`;
+  el.innerHTML = `<table><thead><tr><th>${t("En comparaison", "Compared")}</th><th>${t("Naissances", "Births")} ${PER}</th><th>${t("Rang", "Rank")}</th><th>${t("Âge médian", "Median age")}</th><th>${t("Époque", "Era")}${ib("ep")}</th></tr></thead><tbody>
+    ${ligne(d, css(d.s === "F" ? "--f" : "--m"), true)}${A.map(n => ligne(entreesDe(n)[0], couleurAjout(n), false)).join("")}</tbody></table>
+    <div class="note">${t("Rang parmi les prénoms du même sexe (F : filles, G : garçons) pour la période choisie. Âge médian : « + » si le prénom était déjà donné avant 1980. Époque : « Marqué par une époque », de 0 (intemporel) à 10 (daté).", "Rank among names of the same sex (F: girls, M: boys) for the chosen period. Median age: “+” if the name was already given before 1980. Era: “Tied to an era”, from 0 (timeless) to 10 (dated).")}</div>`;
+}
 // Courbe de la fiche : le prénom cherché (filles et garçons), puis les prénoms ajoutés pour comparer.
 function dessinerCourbe(d) {
   if (!sel("courbe")) return;
@@ -1067,6 +1094,7 @@ function dessinerCourbe(d) {
   P0.forEach(x => { const sx = x.s === "F" ? t("Filles", "Girls") : t("Garçons", "Boys");
     ligne(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m"), x.s === "F" ? "solid" : "dot"); });
   A.forEach(n => ligne(entreesDe(n)[0], nomAff(entreesDe(n)[0]), couleurAjout(n), "solid"));
+  dessinerComparaison(d, A);
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
     hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(lignesInspi(d)), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
@@ -1210,6 +1238,7 @@ function rafraichir() {
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
   if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(lignesInspi(parCle[cleV]))});
+  if (cleV) dessinerComparaison(parCle[cleV], ajoutsActifs());   // les chiffres suivent la période choisie
   imageCourbe();
   dessinerNuage(L);
   setTimeout(() => document.querySelectorAll(".js-plotly-plot").forEach(el => Plotly.Plots.resize(el)), 0);
