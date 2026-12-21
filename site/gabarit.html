@@ -303,6 +303,7 @@ h1 a:hover{opacity:.8}
 <style>
 main{display:block;padding-block:18px 48px}
 .vue{display:none}.vue.active{display:block}
+.leg-tend{margin:4px 0 0;font-size:13px;color:var(--sourdine)}.leg-tend .pt{font-weight:700;letter-spacing:1px}
 .controles{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .signe{margin-top:22px;padding-top:12px;border-top:1px solid var(--ligne);font-size:14px;color:var(--sourdine)}.signe a{color:var(--encre)}
 #palmares{margin:34px 0 8px}
@@ -370,13 +371,14 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
       <div id="nuage"></div>
       <div class="carte-pied"><label class="pilule"><span aria-hidden="true">↔</span><select id="ax" aria-label="Axe horizontal" data-en-label="Horizontal axis"></select></label><button class="partager-nuage" id="partager-nuage"></button></div>
     </div>
+    <p class="leg-tend" id="leg-tend"></p>
     <p class="def" id="def-axes"></p>
     <details class="reglages">
       <summary><span><b data-en="Filter and adjust">Filtrer et ajuster</b><small data-en="letters, syllables, origin, trend, dot size…">lettres, syllabes, origine, tendance, taille des points…</small></span><i aria-hidden="true">+</i></summary>
       <div class="controles">
       <div class="f"><span data-en="Dot size">Taille des points</span><select id="taille"><option value="frequents" data-en="Most common = biggest">Plus fréquents en gros</option><option value="rares" data-en="Rarest = biggest">Plus rares en gros</option><option value="egale" data-en="Same size">Taille égale</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> <span data-en="Show names">Noms visibles</span></label>
-      <label class="case"><input type="checkbox" id="lissage" checked> <span data-en="Trend lines">Courbes de tendance</span></label>
+      <label class="case"><input type="checkbox" id="lissage" checked> <span data-en="Trend lines">Courbes de tendance</span></label><button type="button" class="info" data-info="loess" aria-label="Méthode">i</button>
     </div>
 <div id="filtres" aria-label="Filtres" data-en-label="Filters">
   <div class="f"><span data-en="Letters">Lettres</span><span class="duo"><input type="number" id="lmin" min="1" max="20"> <span data-en="to">à</span> <input type="number" id="lmax" min="1" max="20"></span></div>
@@ -802,6 +804,8 @@ const hasard = d => { let h = 2166136261; for (const ch of d.n + "|" + d.s) { h 
 const INFO = {
   inspi: [`Les pics sont repérés quand les naissances d'une année atteignent au moins 40 et 2,3 fois la moyenne des trois années précédentes (graphies d'un même son regroupées). Chaque référence vient d'une recherche documentaire sourcée, en privilégiant les dates de diffusion au Québec. Une coïncidence de dates n'est pas une preuve : Lieberson (A Matter of Taste, 2000) a montré que les médias suivent souvent une mode déjà lancée. D'où la mention « montait déjà avant » quand c'est le cas. Pilote de 30 pics, à compléter.`,
           `Spikes are flagged when a year's births reach at least 40 and 2.3 times the average of the three previous years (spellings of the same sound combined). Each reference comes from sourced documentary research, favouring Quebec broadcast dates. A coincidence of dates is not proof: Lieberson (A Matter of Taste, 2000) showed that media often follow a trend already under way, hence the mention "already rising before" when that is the case. Pilot of 30 spikes, to be expanded.`],
+  loess: [`Les pointillés montrent la tendance moyenne : pour chaque position sur l'axe horizontal, la valeur typique sur l'axe vertical des prénoms voisins. Une sorte de moyenne mobile, qui donne plus de poids aux prénoms les plus proches et aux plus donnés. Une ligne qui monte veut dire que les deux mesures vont ensemble; une ligne plate, qu'elles n'ont pas de lien. Méthode : régression locale LOESS (Cleveland, 1979), calculée séparément pour les filles et les garçons, sur 60 % des prénoms de la sélection pour chaque point, pondérée par les naissances de la période.`,
+          `The dotted lines show the average trend: for each position on the horizontal axis, the typical value on the vertical axis among nearby names. A kind of moving average, giving more weight to the closest names and to the most given ones. A rising line means the two measures go together; a flat line, that they are unrelated. Method: LOESS local regression (Cleveland, 1979), computed separately for girls and boys, using 60% of the names in the selection for each point, weighted by births in the period.`],
   celeb: [`Tiré de Wikidata, la base de données libre derrière Wikipédia, sans IA : les personnes dont le prénom inscrit est celui-ci, du même sexe, classées par notoriété, soit le nombre de Wikipédias (langues) qui leur consacrent un article, l'indicateur du projet Pantheon du MIT (Yu et al., 2016). La fleur de lys marque la plus connue des personnes nées au Québec, mise en premier quand il y en a une. Exclues : les personnes condamnées, l'industrie du film pour adultes, les personnes nées après 2008. Wikidata est incomplet : il manque des gens connus, et cette notoriété favorise les sportifs. Données du 21 décembre 2026.`,
           `From Wikidata, the free database behind Wikipedia, with no AI: people whose recorded first name is this one, of the same sex, ranked by fame, measured as the number of Wikipedias (languages) with an article about them, the indicator of MIT's Pantheon project (Yu et al., 2016). The fleur-de-lis marks the best-known person born in Quebec, listed first when there is one. Excluded: people convicted of crimes, the adult film industry, people born after 2008. Wikidata is incomplete: some well-known people are missing, and this measure of fame favours athletes. Data as of December 21, 2026.`],
   sembl: [`Distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son 3 (distance de Levenshtein, 1966, entre les transcriptions phonétiques en français); part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacune; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacune. Le pourcentage vaut 1 moins la distance pondérée. Sont exclus : les graphies qui se prononcent pareil et les prénoms donnés à moins de 30 enfants depuis 1980. Les poids sont un premier jet, non calibrés.`,
@@ -977,9 +981,14 @@ function dessinerNuage(L) {
     }
     return {X, Y};
   };
-  if (sel("lissage").checked) (epi ? [[L, "--sourdine"]] : [["F", "--f"], ["M", "--m"]].map(([k, c]) => [L.filter(d => d.s === k), c]))
-    .forEach(([D, c]) => { const l = loess(D); if (l) traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false,
-      line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8}); });
+  // Chaque ligne pointillée porte son nom au bout, pour qu'on sache ce qu'elle est sans lire la note.
+  const etiqTend = [];
+  if (sel("lissage").checked) (epi ? [[L, "--sourdine", t("tendance", "trend")]] : [["F", "--f", t("tendance des filles", "girls' trend")], ["M", "--m", t("tendance des garçons", "boys' trend")]].map(([k, c, lab]) => [L.filter(d => d.s === k), c, lab]))
+    .forEach(([D, c, lab]) => { const l = loess(D); if (!l) return;
+      traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false, line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8});
+      const i = l.X.length - 1;
+      etiqTend.push({x: vx.log ? Math.log10(l.X[i]) : l.X[i], y: vy.log ? Math.log10(l.Y[i]) : l.Y[i], xref: "x", yref: "y", text: "<i>" + lab + "</i>", showarrow: false,
+        xanchor: "right", yanchor: "bottom", yshift: 3, font: {size: 12, color: css(c)}, bgcolor: css("--bg") + "e6", borderpad: 2}); });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
   const V = toutesVedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
@@ -991,7 +1000,7 @@ function dessinerNuage(L) {
   // Les titres d'axes sont les menus au-dessus et sous le graphique.
   const axe = v => Object.assign(axeBase(), {type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 28, l: 44}, xaxis: axe(vx), yaxis: axe(vy),
-    legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, annotations: etiqTend, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
   // Partage de la constellation telle qu'affichée (axes, genre, années, prénom en vedette).
   const Vn = vedettes(), nomV = Vn.length ? etOu([nomAff(Vn[0]), ...ajoutsActifs().map(n => nomAff(entreesDe(n)[0]))]) : "";
   sel("partager-nuage").innerHTML = (nomV ? t(`Partager la constellation de ${nomV}`, `Share ${nomV}'s constellation`) : t("Partager cette constellation", "Share this constellation")) + ' <span aria-hidden="true">↗</span>';
@@ -999,6 +1008,7 @@ function dessinerNuage(L) {
     t(`Horizontal : ${vx.lab} · vertical : ${vy.lab} · nés ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}`, `Horizontal: ${vx.lab} · vertical: ${vy.lab} · born ${PER.includes("-") ? PER.replace("-", " to ") : "in " + PER}`), "petitnom-constellation");
   const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
     : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
+  sel("leg-tend").innerHTML = sel("lissage").checked ? t(`<span class="pt">⋯</span> Pointillés : la tendance moyenne ${epi ? "des prénoms" : "des filles et des garçons"}, une sorte de moyenne mobile des prénoms voisins.`, `<span class="pt">⋯</span> Dotted lines: the average trend ${epi ? "of the names" : "for girls and for boys"}, a kind of moving average of nearby names.`) + ib("loess") : "";
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
     ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour: sex"}; arrows: recent trend (births in the last 5 years compared with the previous 5), whatever the chosen period${sel("lissage").checked ? "; dotted lines: LOESS trend curve (Cleveland, 1979) by sex, computed on all names in the selection and weighted by births in the period" : ""}${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
     : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur : sexe"}; flèches : tendance récente (naissances des 5 dernières années comparées aux 5 précédentes), peu importe la période choisie${sel("lissage").checked ? "; pointillés : courbe de tendance LOESS (Cleveland, 1979) par sexe, calculée sur tous les prénoms de la sélection et pondérée par les naissances de la période" : ""}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
