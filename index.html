@@ -122,7 +122,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .sexe-nom button{border:0;border-radius:999px;padding:5px 14px;font:inherit;font-size:15px;background:var(--bg);color:var(--encre);cursor:pointer}
 .sexe-nom button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--encre);font-weight:600}
 .sexe-nom small,.sembl small{color:var(--sourdine);font-weight:400}
-.sembl{margin-top:14px}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
+.sembl{margin-top:14px}.sembl-sous{margin:2px 0 0;font-size:14px;color:var(--sourdine)}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
 #q-sembl button{border:0;background:var(--bg);border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font:inherit;font-size:15px;color:var(--encre);cursor:pointer}
 #q-sembl button:hover{background:var(--encre);color:var(--bg)}#q-sembl .petit{font-size:13px;color:var(--sourdine)}
 
@@ -697,8 +697,7 @@ function resumeRecherche() {
       <span class="petit">${p1.tr === "trop rare" ? t("trop peu de naissances pour une tendance", "too few births for a trend") : t("tendance : ", "trend: ") + tend(p1.tr)}</span>${ib("rang")}</div>
       ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>${t("Aussi", "Also")} ${fmt(p2.t)} ${gs(p2)} ${t("depuis 1980", "since 1980")}${p2.d ? t(`, dont ${fmt(p2.d)} en ${DER}`, `, including ${fmt(p2.d)} in ${DER}`) : ""}.</div>` : ""}
 `;
-    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${t(`Prénoms qui ressemblent à ${nomAff(p1)}`, `Names similar to ${nomAff(p1)}`)}${ib("sembl")}</b><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div>
-        <span class="petit">${t("Ressemblance de son, d'origine, d'époque et de caractère.", "Similar in sound, origin, era and character.")}</span></div>` : "";
+    sel("q-sembl").innerHTML = sem.length ? `<div class="sembl"><b>${t(`Si vous aimez ${nomAff(p1)}…`, `If you like ${nomAff(p1)}…`)}${ib("sembl")}</b><p class="sembl-sous">${t("Proches par le son, mais aussi par l'époque, l'origine et le style.", "Close in sound, but also in era, origin and style.")}</p><div>${sem.map(x => `<button data-q="${esc(x.d.n)}">${nomAff(x.d)} <small>${Math.round(100 * x.sim)}${t(" %", "%")}</small></button>`).join("")}</div></div>` : "";
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
     // Partager : la page du prénom (petitnom.quebec/prenom/...), qui a son propre aperçu; en anglais, le site avec ?q=.
