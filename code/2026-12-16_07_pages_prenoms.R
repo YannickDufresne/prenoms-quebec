@@ -43,6 +43,21 @@ insp_html <- function(n, s) {
   x <- keep(INEXPL, ~ n %in% unlist(.x$g) && .x$s == s)
   if (length(x)) sprintf("<h2>Un pic inexpliqué</h2><p>Pic en %s : aucune référence trouvée pour l'instant. Une idée? Écrivez-moi à partir de <a href=\"/\">Petit nom</a>.</p>", paste(unlist(x[[1]]$a), collapse = " et ")) else ""
 }
+# Personnes célèbres du même prénom (script 12, Wikidata) : fleur de lys pour la plus connue née au Québec
+LYS <- '<svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;margin-right:4px" aria-label="Personne née au Québec"><path d="M12 1.6C14.3 4.2 15 7 14.3 9.6 13.9 11 13.1 12.1 12.6 12.9H11.4C10.9 12.1 10.1 11 9.7 9.6 9 7 9.7 4.2 12 1.6ZM11.2 12.9C10.4 10.4 8.5 8.5 6.4 8.3 4.6 8.1 3.4 9.6 4.1 11.1 4.6 12.1 6 12.3 6.6 11.5 7 10.9 6.7 10.1 6 10 7.9 9.8 9.9 11 10.3 12.9ZM12.8 12.9C13.6 10.4 15.5 8.5 17.6 8.3 19.4 8.1 20.6 9.6 19.9 11.1 19.4 12.1 18 12.3 17.4 11.5 17 10.9 17.3 10.1 18 10 16.1 9.8 14.1 11 13.7 12.9ZM6.8 13.3H17.2V14.9H6.8ZM10.9 15.3H13.1L12.9 16.6C13.8 17.2 15.3 17.1 16 16.2 16.5 18 15.2 19.4 13.5 19 12.8 18.8 12.3 18.3 12 17.6 11.7 18.3 11.2 18.8 10.5 19 8.8 19.4 7.5 18 8 16.2 8.7 17.1 10.2 17.2 11.1 16.6Z"/></svg>'
+celeb_html <- function(n, s, nom) {
+  L <- D$celeb[[paste0(n, "|", s)]]
+  if (is.null(L)) return("")
+  li <- map_chr(L, function(x) {
+    nai <- x[[4]]; dec <- x[[5]]
+    vie <- if (nai != 0 && dec != 0) paste0(nai, "-", dec) else if (nai != 0) paste0(if (s == "F") "née en " else "né en ", nai) else ""
+    desc <- paste(c(if (nzchar(x[[2]])) x[[2]], if (nzchar(vie)) vie), collapse = ", ")
+    art <- if (nzchar(x[[6]])) c("fr", x[[6]]) else c("en", x[[7]])
+    url <- sprintf("https://%s.wikipedia.org/wiki/%s", art[1], URLencode(gsub(" ", "_", art[2]), reserved = TRUE))
+    sprintf('<li>%s<a href="%s" rel="noopener">%s</a>%s</li>', if (x[[8]] == 1) LYS else "", url, esc(x[[1]]), if (nzchar(desc)) paste0(", ", esc(desc)) else "") })
+  sprintf('<h2>%s s\'appellent aussi %s</h2><ul>%s</ul><p class="sous">Source : Wikidata, personnes classées par nombre d\'articles Wikipédia.</p>',
+          if (s == "F") "Elles" else "Ils", esc(nom), paste(li, collapse = ""))
+}
 info <- function(n, k) { e <- D$e[[n]]; if (is.null(e) || vide(e[[k]])) NA else e[[k]] }
 princ <- princ %>% mutate(nom = map_chr(n, propre), orig = map_chr(n, info, "origine_categorie"), api = map_chr(n, info, "api_fr"))
 
@@ -133,7 +148,7 @@ for (i in seq_len(nrow(princ))) {
   page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url, paste0(url, "apercu.png")),
     sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">%s%s</p></header><main>', esc(nom), genre,
             if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
-    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), insp_html(n, pr$s), fiche, liens,
+    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), insp_html(n, pr$s), celeb_html(n, pr$s, nom), fiche, liens,
     sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
   if (pr$sl %in% mixtes) page <- sub("<h2>Naissances par année au Québec</h2>", sprintf('<p>Voir seulement : <a href="/prenom/%s/filles/">les filles</a> · <a href="/prenom/%s/garcons/">les garçons</a></p><h2>Naissances par année au Québec</h2>', pr$sl, pr$sl), page, fixed = TRUE)
   dir.create(file.path("site/prenom", pr$sl), showWarnings = FALSE)
@@ -154,7 +169,7 @@ for (i in seq_len(nrow(princ))) {
                       nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "moins de 5", DER, autre)
     ps <- paste0(tete(sprintf("%s (%s) : popularité au Québec · Petit nom", nom, mot), ds_txt, us, paste0(us, "apercu.png")),
       sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">Prénom de %s · aussi donné aux %s</p></header><main>', esc(nom), if (sx == "F") "fille" else "garçon", autre),
-      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), insp_html(p1$n, sx), fiche,
+      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), insp_html(p1$n, sx), celeb_html(p1$n, sx, nom), fiche,
       sprintf('<p><a href="/prenom/%s/">Tout sur %s (filles et garçons)</a></p>', pr$sl, esc(nom)),
       sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
     dir.create(file.path("site/prenom", pr$sl, DOSS[[sx]]), showWarnings = FALSE)

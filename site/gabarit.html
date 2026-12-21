@@ -83,6 +83,10 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .cherche{margin-top:26px;background:color-mix(in srgb,var(--t),var(--t2) 14%);border-radius:26px;padding:20px 22px 18px;max-width:700px}
 #q-fiche #courbe{height:190px;margin:10px -4px 0}
 #q-fiche .reperes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#q-fiche .celeb{margin:12px 0 0;font-size:14px;line-height:1.45}#q-fiche .celeb>b{font-weight:700}
+#q-fiche .celeb ul{list-style:none;margin:4px 0 0;padding:0}#q-fiche .celeb li{margin:2px 0}
+#q-fiche .celeb a{color:var(--encre)}#q-fiche .celeb small{color:var(--sourdine);font-size:13px}
+#q-fiche .celeb .lys{width:13px;height:13px;fill:currentColor;vertical-align:-1px;margin-right:4px}
 #q-fiche .inspi{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--encre)}
 #q-fiche .inspi b{font-weight:700}
 #q-fiche .inspi a{color:inherit}
@@ -702,7 +706,7 @@ function resumeRecherche() {
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
     // Partager : la page du prénom (petitnom.quebec/prenom/...), qui a son propre aperçu; en anglais, le site avec ?q=.
     document.querySelectorAll("#partager").forEach(b => b.remove());   // un seul bouton, même si la fiche est redessinée
-    const ancre = [...sel("q-fiche").querySelectorAll(".inspi, .reperes")].pop();
+    const ancre = [...sel("q-fiche").querySelectorAll(".celeb, .inspi, .reperes")].pop();
     const bouton = `<button class="partager partager-fiche" id="partager">${t(`Partager ${nomAff(p1)}`, `Share ${nomAff(p1)}`)} <span aria-hidden="true">↗</span></button>`;
     if (ancre) ancre.insertAdjacentHTML("afterend", bouton); else sel("q-sembl").insertAdjacentHTML("beforeend", bouton);
     sel("partager").onclick = async () => {
@@ -798,6 +802,8 @@ const hasard = d => { let h = 2166136261; for (const ch of d.n + "|" + d.s) { h 
 const INFO = {
   inspi: [`Les pics sont repérés quand les naissances d'une année atteignent au moins 40 et 2,3 fois la moyenne des trois années précédentes (graphies d'un même son regroupées). Chaque référence vient d'une recherche documentaire sourcée, en privilégiant les dates de diffusion au Québec. Une coïncidence de dates n'est pas une preuve : Lieberson (A Matter of Taste, 2000) a montré que les médias suivent souvent une mode déjà lancée. D'où la mention « montait déjà avant » quand c'est le cas. Pilote de 30 pics, à compléter.`,
           `Spikes are flagged when a year's births reach at least 40 and 2.3 times the average of the three previous years (spellings of the same sound combined). Each reference comes from sourced documentary research, favouring Quebec broadcast dates. A coincidence of dates is not proof: Lieberson (A Matter of Taste, 2000) showed that media often follow a trend already under way, hence the mention "already rising before" when that is the case. Pilot of 30 spikes, to be expanded.`],
+  celeb: [`Tiré de Wikidata, la base de données libre derrière Wikipédia, sans IA : les personnes dont le prénom inscrit est celui-ci, du même sexe, classées par notoriété, soit le nombre de Wikipédias (langues) qui leur consacrent un article, l'indicateur du projet Pantheon du MIT (Yu et al., 2016). La fleur de lys marque la plus connue des personnes nées au Québec, mise en premier quand il y en a une. Exclues : les personnes condamnées, l'industrie du film pour adultes, les personnes nées après 2008. Wikidata est incomplet : il manque des gens connus, et cette notoriété favorise les sportifs. Données du 21 décembre 2026.`,
+          `From Wikidata, the free database behind Wikipedia, with no AI: people whose recorded first name is this one, of the same sex, ranked by fame, measured as the number of Wikipedias (languages) with an article about them, the indicator of MIT's Pantheon project (Yu et al., 2016). The fleur-de-lis marks the best-known person born in Quebec, listed first when there is one. Excluded: people convicted of crimes, the adult film industry, people born after 2008. Wikidata is incomplete: some well-known people are missing, and this measure of fame favours athletes. Data as of December 21, 2026.`],
   sembl: [`Distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son 3 (distance de Levenshtein, 1966, entre les transcriptions phonétiques en français); part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacune; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacune. Le pourcentage vaut 1 moins la distance pondérée. Sont exclus : les graphies qui se prononcent pareil et les prénoms donnés à moins de 30 enfants depuis 1980. Les poids sont un premier jet, non calibrés.`,
           `Gower distance (1971), which combines variables of different types by scaling each difference between 0 and 1. Weights: sound 3 (Levenshtein distance, 1966, between French phonetic transcriptions); share of girls 1.5; origin, Quebec tradition, sound and era (median year of birth) 1 each; ease in all languages, syllables, letters and popularity 0.5 each. The percentage is 1 minus the weighted distance. Excluded: spellings pronounced the same and names given to fewer than 30 children since 1980. The weights are a first draft, not calibrated.`],
   rang: [`Naissances : Banque de prénoms de Retraite Québec (enfants admissibles à l'Allocation famille, y compris ceux arrivés au Québec après la naissance). Les années à 1 à 4 naissances sont masquées par la source et comptées 0 dans les totaux. Rang : rang de compétition parmi les prénoms du même sexe pour la période choisie (les ex æquo partagent le rang). Tendance : naissances des 5 dernières années comparées aux 5 précédentes; en hausse si ×1,5 ou plus, en baisse si ÷1,5 ou plus, trop rare sous 25 naissances en 10 ans.`,
@@ -1012,6 +1018,16 @@ const INSP = {}, INEXPL = {};
 ((DONNEES.insp || {}).items || []).forEach(it => it.g.forEach(n => (INSP[n + "|" + it.s] = INSP[n + "|" + it.s] || []).push(it)));
 ((DONNEES.insp || {}).inexpliques || []).forEach(it => it.g.forEach(n => INEXPL[n + "|" + it.s] = it));
 const etOu = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + t(" et ", " and ") + a[a.length - 1];
+/* Personnes célèbres du même prénom (script 12, Wikidata, sans IA) : la plus connue née au Québec d'abord (fleur de lys), puis les plus connues. */
+const LYS = `<svg class="lys" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6C14.3 4.2 15 7 14.3 9.6 13.9 11 13.1 12.1 12.6 12.9H11.4C10.9 12.1 10.1 11 9.7 9.6 9 7 9.7 4.2 12 1.6ZM11.2 12.9C10.4 10.4 8.5 8.5 6.4 8.3 4.6 8.1 3.4 9.6 4.1 11.1 4.6 12.1 6 12.3 6.6 11.5 7 10.9 6.7 10.1 6 10 7.9 9.8 9.9 11 10.3 12.9ZM12.8 12.9C13.6 10.4 15.5 8.5 17.6 8.3 19.4 8.1 20.6 9.6 19.9 11.1 19.4 12.1 18 12.3 17.4 11.5 17 10.9 17.3 10.1 18 10 16.1 9.8 14.1 11 13.7 12.9ZM6.8 13.3H17.2V14.9H6.8ZM10.9 15.3H13.1L12.9 16.6C13.8 17.2 15.3 17.1 16 16.2 16.5 18 15.2 19.4 13.5 19 12.8 18.8 12.3 18.3 12 17.6 11.7 18.3 11.2 18.8 10.5 19 8.8 19.4 7.5 18 8 16.2 8.7 17.1 10.2 17.2 11.1 16.6Z"/></svg>`;
+function blocCeleb(d) {
+  const L = (DONNEES.celeb || {})[d.n + "|" + d.s]; if (!L) return "";
+  const vie = (n, m) => n && m ? `${n}-${m}` : n ? t(d.s === "F" ? `née en ${n}` : `né en ${n}`, `born ${n}`) : "";
+  const lien = (f, e) => { const [l, a] = EN ? (e ? ["en", e] : ["fr", f]) : (f ? ["fr", f] : ["en", e]); return `https://${l}.wikipedia.org/wiki/${encodeURIComponent(a.replace(/ /g, "_"))}`; };
+  return `<div class="celeb"><b>${t(d.s === "F" ? `Elles s'appellent aussi ${nomAff(d)}` : `Ils s'appellent aussi ${nomAff(d)}`, `Also named ${nomAff(d)}`)}${ib("celeb")}</b><ul>${L.map(([nom, dfr, den, n, m, f, e, qc]) => {
+    const desc = [EN ? den || "" : dfr || "", vie(n, m)].filter(Boolean).join(", ");
+    return `<li>${qc ? `<span title="${t(d.s === "F" ? "Née au Québec" : "Né au Québec", "Born in Quebec")}">${LYS}</span>` : ""}<a href="${lien(f, e)}" target="_blank" rel="noopener">${esc(nom)}</a>${desc ? ` <small>${esc(desc)}</small>` : ""}</li>`; }).join("")}</ul></div>`;
+}
 function blocInspi(d) {
   const k = d.n + "|" + d.s, L = INSP[k] || [], X = INEXPL[k];
   let h = L.map(it => `<p class="inspi"><b>${it.a ? t("Inspiration probable", "Likely inspiration") + " (" + it.a + ")" : t("Pic de ", "Spike of ") + it.pic}</b>${t(" : ", ": ")}${esc(t(it.fr, it.en))}.${it.v === "B" && it.a ? t(" Le prénom montait déjà avant.", " The name was already rising before.") : ""} <a href="${esc(it.src)}" target="_blank" rel="noopener">${esc(it.srcn)}</a>${ib("inspi")}</p>`).join("");
@@ -1052,7 +1068,7 @@ function ouvrirFiche(cle) {
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
     ${d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
-    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocInspi(d)}${blocJeu(d)}
+    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocCeleb(d)}${blocInspi(d)}${blocJeu(d)}
     <details><summary><span><b>${t(`Toutes les caractéristiques ${de(nomAff(d))}`, `All of ${nomAff(d)}'s characteristics`)}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
   if (e) {
@@ -1069,7 +1085,7 @@ function ouvrirFiche(cle) {
   h += `</div><div class="note">${tronque(d) ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
   // Le bouton « Partager » (créé avec les prénoms semblables) remonte sous la courbe, au moment « tiens donc! ».
-  const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".inspi, .reperes")].pop();
+  const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".celeb, .inspi, .reperes")].pop();
   if (bp && an) an.after(bp);
   dessinerCourbe(d);
 }

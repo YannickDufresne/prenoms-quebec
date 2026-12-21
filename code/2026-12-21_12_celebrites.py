@@ -119,7 +119,7 @@ def entrees(pilote):
         vus.add(k); out.append((r["prenom"], r["sexe"], graphie.get(r["prenom"], r["prenom"].capitalize())))
     return out
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--site" not in sys.argv:
     pilote = "--pilote" in sys.argv
     sortie = SORTIE.replace(".json", "_pilote.json") if pilote else SORTIE
     if not os.path.exists(sortie) and not pilote and os.path.exists(SORTIE.replace(".json", "_pilote.json")):
@@ -137,3 +137,29 @@ if __name__ == "__main__":
         deja.update(r); sauver()
         print(len(deja), "entrées", flush=True); time.sleep(2)
     print("fini :", len(deja), "entrées,", sum(1 for v in deja.values() if v), "avec au moins une personne")
+
+
+# ---------- Version compacte pour le site (python3 code/2026-12-21_12_celebrites.py --site) ----------
+# Par entrée « PRENOM|S » : jusqu'à 3 personnes [nom, description fr, description en, naissance, décès, article fr, article en, né au Québec],
+# la plus connue née au Québec d'abord, puis les plus connues. Les articles sont les titres Wikipédia (sans le domaine).
+def abreger(t):
+    t = re.sub(r"\s*\([^)]*\d{3,4}[^)]*\)", "", (t or "").strip()).strip().rstrip(".")
+    return t if len(t) <= 60 else t.split(",")[0].strip()
+
+def titre(url):
+    return urllib.parse.unquote(url.rsplit("/wiki/", 1)[1]) if url else ""
+
+def compacter():
+    d = json.load(open(SORTIE)); out = {}
+    for k, v in d.items():
+        qc = [x for x in v if x.get("qc")][:1]
+        choix = qc + [x for x in v if x not in qc][:3 - len(qc)]
+        if choix:
+            out[k] = [[x.get("nom") or x.get("nomen"), abreger(x.get("dfr")), abreger(x.get("den")), x.get("nais") or 0, x.get("deces") or 0,
+                       titre(x.get("fr")), titre(x.get("en")), 1 if x.get("qc") else 0] for x in choix]
+    f = SORTIE.replace(".json", "_site.json")
+    json.dump(out, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f, len(out), "entrées,", os.path.getsize(f) // 1024, "ko")
+
+if __name__ == "__main__" and "--site" in sys.argv:
+    compacter()

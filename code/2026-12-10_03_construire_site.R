@@ -127,6 +127,10 @@ FAITS <- if (length(f_faits) > 0) fromJSON(f_faits[1], simplifyVector = FALSE) e
 f_insp <- sort(list.files("donnees", pattern = "_inspirations\\.json$", full.names = TRUE), decreasing = TRUE)
 INSP <- if (length(f_insp) > 0) fromJSON(f_insp[1], simplifyVector = FALSE) else list()
 
+# Personnes célèbres par prénom (script 12, Wikidata, version compacte)
+f_celeb <- sort(list.files("donnees", pattern = "_celebrites_site\\.json$", full.names = TRUE), decreasing = TRUE)
+CELEB <- if (length(f_celeb) > 0) fromJSON(f_celeb[1], simplifyVector = FALSE) else list()
+
 donnees <- list(
   meta = list(annees = annees,
               source = "Retraite Québec, Banque de prénoms (Filles, Garçons), Données Québec, CC-BY 4.0, mise à jour du 4 novembre 2026",
@@ -140,6 +144,7 @@ donnees <- list(
   e = E_liste,
   faits = FAITS,
   insp = INSP,
+  celeb = CELEB,
   jm = JM
 )
 
