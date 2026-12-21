@@ -303,7 +303,7 @@ h1 a:hover{opacity:.8}
 <style>
 main{display:block;padding-block:18px 48px}
 .vue{display:none}.vue.active{display:block}
-.leg-tend{margin:4px 0 0;font-size:13px;color:var(--sourdine)}.leg-tend .pt{font-weight:700;letter-spacing:1px}
+.leg-tend{margin:4px 0 0;font-size:13px;color:var(--sourdine)}.leg-tend .pt{width:22px;height:6px;vertical-align:middle;margin:0 2px 0 6px}.leg-tend .pt:first-child{margin-left:0}
 .controles{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
 .signe{margin-top:22px;padding-top:12px;border-top:1px solid var(--ligne);font-size:14px;color:var(--sourdine)}.signe a{color:var(--encre)}
 #palmares{margin:34px 0 8px}
@@ -981,14 +981,9 @@ function dessinerNuage(L) {
     }
     return {X, Y};
   };
-  // Chaque ligne pointillée porte son nom au bout, pour qu'on sache ce qu'elle est sans lire la note.
-  const etiqTend = [];
-  if (sel("lissage").checked) (epi ? [[L, "--sourdine", t("tendance", "trend")]] : [["F", "--f", t("tendance des filles", "girls' trend")], ["M", "--m", t("tendance des garçons", "boys' trend")]].map(([k, c, lab]) => [L.filter(d => d.s === k), c, lab]))
-    .forEach(([D, c, lab]) => { const l = loess(D); if (!l) return;
-      traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false, line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8});
-      const i = l.X.length - 1;
-      etiqTend.push({x: vx.log ? Math.log10(l.X[i]) : l.X[i], y: vy.log ? Math.log10(l.Y[i]) : l.Y[i], xref: "x", yref: "y", text: "<i>" + lab + "</i>", showarrow: false,
-        xanchor: "right", yanchor: "bottom", yshift: 3, font: {size: 12, color: css(c)}, bgcolor: css("--bg") + "e6", borderpad: 2}); });
+  if (sel("lissage").checked) (epi ? [[L, "--sourdine"]] : [["F", "--f"], ["M", "--m"]].map(([k, c]) => [L.filter(d => d.s === k), c]))
+    .forEach(([D, c]) => { const l = loess(D); if (l) traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false,
+      line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8}); });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
   const V = toutesVedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
@@ -1000,7 +995,7 @@ function dessinerNuage(L) {
   // Les titres d'axes sont les menus au-dessus et sous le graphique.
   const axe = v => Object.assign(axeBase(), {type: v.log ? "log" : "linear", zerolinewidth: 1}, v.log ? {dtick: 1} : {});
   Plotly.react("nuage", traces, Object.assign({margin: {t: 34, r: 8, b: 28, l: 44}, xaxis: axe(vx), yaxis: axe(vy),
-    legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, annotations: etiqTend, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    legend: {orientation: "h", x: 1, xanchor: "right", y: 1.06, font: {color: css("--encre")}}, hoverlabel: bulle(), dragmode: false}, fond), {displayModeBar: false, responsive: true});
   // Partage de la constellation telle qu'affichée (axes, genre, années, prénom en vedette).
   const Vn = vedettes(), nomV = Vn.length ? etOu([nomAff(Vn[0]), ...ajoutsActifs().map(n => nomAff(entreesDe(n)[0]))]) : "";
   sel("partager-nuage").innerHTML = (nomV ? t(`Partager la constellation de ${nomV}`, `Share ${nomV}'s constellation`) : t("Partager cette constellation", "Share this constellation")) + ' <span aria-hidden="true">↗</span>';
@@ -1008,7 +1003,11 @@ function dessinerNuage(L) {
     t(`Horizontal : ${vx.lab} · vertical : ${vy.lab} · nés ${PER.includes("-") ? "de " + PER.replace("-", " à ") : "en " + PER}`, `Horizontal: ${vx.lab} · vertical: ${vy.lab} · born ${PER.includes("-") ? PER.replace("-", " to ") : "in " + PER}`), "petitnom-constellation");
   const tl = EN ? {frequents: `the biggest dots are the names given most in ${PER}`, rares: `the biggest dots are the names given least in ${PER}`, egale: "same size for all dots"}[mt]
     : {frequents: `les plus gros points sont les prénoms les plus donnés en ${PER}`, rares: `les plus gros points sont les prénoms les moins donnés en ${PER}`, egale: "taille égale pour tous les points"}[mt];
-  sel("leg-tend").innerHTML = sel("lissage").checked ? t(`<span class="pt">⋯</span> Pointillés : la tendance moyenne ${epi ? "des prénoms" : "des filles et des garçons"}, une sorte de moyenne mobile des prénoms voisins.`, `<span class="pt">⋯</span> Dotted lines: the average trend ${epi ? "of the names" : "for girls and for boys"}, a kind of moving average of nearby names.`) + ib("loess") : "";
+  // Légende des pointillés : un échantillon de chaque ligne, dans sa couleur, puis le sens en langage simple.
+  const pt = c => `<svg class="pt" viewBox="0 0 22 6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" stroke="${css(c)}" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/></svg>`;
+  sel("leg-tend").innerHTML = sel("lissage").checked ? (epi ? t(`${pt("--sourdine")} Tendance moyenne des prénoms`, `${pt("--sourdine")} Average trend of the names`)
+    : t(`${pt("--f")} Tendance des filles ${pt("--m")} Tendance des garçons`, `${pt("--f")} Girls' trend ${pt("--m")} Boys' trend`))
+    + t(". Une sorte de moyenne mobile des prénoms voisins.", ". A kind of moving average of nearby names.") + ib("loess") : "";
   sel("note-nuage").innerHTML = N_DONNEES + N_METHODO + (EN
     ? `<b>Notes</b>: ${pts.length} names shown${tn ? (tn > 0 ? ", the most given in " : ", the least given in ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (log scale, relative to the names shown)"}; slight fixed offset on whole-number scales to limit overlap; ${epi ? "colour: share of girls among people born since 1980 with this name" : "shape and colour: sex"}; arrows: recent trend (births in the last 5 years compared with the previous 5), whatever the chosen period${sel("lissage").checked ? "; dotted lines: LOESS trend curve (Cleveland, 1979) by sex, computed on all names in the selection and weighted by births in the period" : ""}${unPoint ? "; a name given to both sexes forms a single dot, at its more frequent sex, with the births of both sexes" : ""}.`
     : `<b>Notes</b> : ${pts.length} prénoms affichés${tn ? (tn > 0 ? ", les plus donnés en " : ", les moins donnés en ") + PER : ""}; ${tl}${mt === "egale" ? "" : " (échelle logarithmique, relative aux prénoms affichés)"}; léger décalage fixe sur les échelles entières pour limiter les superpositions; ${epi ? "couleur : part de filles parmi les personnes nées depuis 1980 qui portent le prénom" : "forme et couleur : sexe"}; flèches : tendance récente (naissances des 5 dernières années comparées aux 5 précédentes), peu importe la période choisie${sel("lissage").checked ? "; pointillés : courbe de tendance LOESS (Cleveland, 1979) par sexe, calculée sur tous les prénoms de la sélection et pondérée par les naissances de la période" : ""}${unPoint ? "; un prénom donné aux deux sexes forme un seul point, au sexe le plus fréquent, avec les naissances des deux sexes" : ""}.`);
