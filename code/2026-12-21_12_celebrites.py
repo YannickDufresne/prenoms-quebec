@@ -94,7 +94,7 @@ def recherche(g, n=15):
                 return [x["title"] for x in json.load(r)["query"]["search"]]
         except Exception:
             time.sleep(5 * (i + 1))
-    return []
+    return None  # échec : le paquet sera repris au prochain passage
 
 def traiter(paquet):
     tous = candidats(paquet, "FILTER(?sl >= 3)")
@@ -106,7 +106,9 @@ def traiter(paquet):
         a = sorted(tous.get(k, {}).items(), key=lambda x: -x[1])[:12]
         c = sorted(can.get(k, {}).items(), key=lambda x: -x[1])[:8]
         choix[(p, s, g)] = dict(a + c)
-        for q in recherche(g):
+        trouves = recherche(g)
+        if trouves is None: return None
+        for q in trouves:
             choix[(p, s, g)].setdefault(q, None)  # notoriété lue plus bas, dans les détails
         time.sleep(0.5)
     d = details(sorted({q for v in choix.values() for q in v}), {q for v in can.values() for q in v})
@@ -129,17 +131,21 @@ def traiter(paquet):
     return res
 
 def entrees(pilote):
+    # Toutes les entrées prénom + sexe du site (pas seulement les prénoms enrichis : Marie-Soleil n'en fait pas partie),
+    # lues dans les données du site; graphie usuelle de l'enrichissement, sinon chaque partie avec une majuscule.
     graphie = {r["prenom"]: r["graphie_usuelle"] for r in csv.DictReader(open(f"{RAC}/donnees/2026-12-12_prenoms_enrichis.csv")) if r["graphie_usuelle"] not in ("", "NA")}
-    res = [r for r in csv.DictReader(open(f"{RAC}/donnees/2026-12-10_prenoms_resume.csv")) if r["a_enrichir"] == "TRUE"]
-    res.sort(key=lambda r: -int(r["total"]))
-    if pilote:  # mélange : 40 très courants, 30 moyens, 30 rares, plus quelques cas tests
-        tests = {("LUCE", "F"), ("MIKA", "M"), ("CELINE", "F"), ("KEVIN", "M"), ("DOMINIQUE", "F"), ("CAMILLE", "M"), ("ISHAK", "M"), ("NILA", "F")}
-        res = res[:40] + res[800:1600:27] + res[2400::23][:30] + [r for r in res if (r["prenom"], r["sexe"]) in tests]
+    h = open(f"{RAC}/index.html" if os.path.exists(f"{RAC}/index.html") else f"{RAC}/site/index.html").read()
+    i = h.index("const DONNEES = ") + len("const DONNEES = ")
+    D = json.JSONDecoder().raw_decode(h[i:])[0]
+    res = sorted(D["p"], key=lambda d: -d["t"])
+    if pilote:
+        res = res[:40] + res[800:1600:27] + res[2400::23][:30]
+    propre = lambda n: re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), n.lower())
     vus, out = set(), []
-    for r in res:
-        k = (r["prenom"], r["sexe"])
-        if k in vus: continue
-        vus.add(k); out.append((r["prenom"], r["sexe"], graphie.get(r["prenom"], r["prenom"].capitalize())))
+    for d in res:
+        k = (d["n"], d["s"])
+        if k in vus or d["t"] <= 0: continue
+        vus.add(k); out.append((d["n"], d["s"], graphie.get(d["n"], propre(d["n"]))))
     return out
 
 if __name__ == "__main__" and "--site" not in sys.argv:
@@ -149,7 +155,8 @@ if __name__ == "__main__" and "--site" not in sys.argv:
 
     def sauver():  # écriture atomique : un arrêt brutal ne corrompt pas le fichier
         json.dump(deja, open(sortie + ".tmp", "w"), ensure_ascii=False, indent=0); os.replace(sortie + ".tmp", sortie)
-    a_faire = [e for e in entrees(pilote) if f"{e[0]}|{e[1]}" not in deja]
+    # À faire : les entrées absentes, et celles restées vides (une recherche a pu échouer en silence avant le 21 décembre)
+    a_faire = [e for e in entrees(pilote) if not deja.get(f"{e[0]}|{e[1]}")]
     for i in range(0, len(a_faire), PAQUET):
         r = traiter(a_faire[i:i + PAQUET])
         if r is None: continue  # réessayé au prochain passage
