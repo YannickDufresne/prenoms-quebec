@@ -1,0 +1,139 @@
+# Personnes célèbres portant chaque prénom, tirées de Wikidata (sans IA).
+# Pour chaque entrée prénom + sexe : les personnes (humains, P31 = Q5) dont le prénom (P735) porte ce libellé,
+# du même sexe, classées par notoriété = nombre de Wikipédias qui leur consacrent un article (wikibase:sitelinks),
+# l'indicateur du projet Pantheon (Yu et al., 2016, Scientific Data).
+# Exclusions : personnes condamnées (P1399), actrices et acteurs de films pour adultes, nées après 2008,
+# sans article Wikipédia en français ou en anglais, ou dont le nom connu ne contient pas le prénom.
+# On garde jusqu'à 8 candidats; le site en affiche 3 : la plus connue née au Québec d'abord (s'il y en a une), puis les plus connues.
+# Usage : python3 code/2026-12-21_12_celebrites.py [--pilote]
+import csv, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+
+RAC = os.environ.get("RACINE_BABYNAMES", os.getcwd())
+SORTIE = f"{RAC}/donnees/2026-12-21_celebrites.json"
+UA = "PetitNom/1.0 (https://petitnom.quebec; projet universitaire sans but lucratif)"
+SEXE = {"Q6581072": "F", "Q6581097": "M"}
+EXCLUS_METIER = "wd:Q488111 wd:Q728711 wd:Q1141526"  # acteur pornographique, Playmate, modèle érotique
+PAQUET = 30
+# Exclus nommément : dictateurs dont le prénom est courant (Staline, Hitler, Mussolini, Franco, Pinochet).
+EXCLUS_Q = {"Q855", "Q352", "Q23559", "Q29179", "Q5932"}
+MOTS_EXCLUS = re.compile(r"nazi|terroris|criminel|tueur|meurtri|assassin|génocid|dictat|serial killer|murderer|war criminal|mass shooter", re.I)
+
+def sparql(q, essais=4):
+    data = urllib.parse.urlencode({"query": q, "format": "json"}).encode()
+    for i in range(essais):
+        try:
+            req = urllib.request.Request("https://query.wikidata.org/sparql", data=data, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.load(r)["results"]["bindings"]
+        except Exception:
+            time.sleep(10 * (i + 1))
+    print("échec :", q[:100], file=sys.stderr); return None
+
+sans_acc = lambda s: "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+cle = lambda s: sans_acc(s).upper()
+
+def libelles(paquet):
+    return " ".join(f'"{f}"@{l}' for _, _, g in paquet for f in sorted({g, sans_acc(g)}) for l in ("fr", "en", "mul"))
+
+def candidats(paquet, filtre):
+    q = f"""SELECT DISTINCT ?lab ?sx ?p ?sl WHERE {{ VALUES ?lab {{ {libelles(paquet)} }}
+      ?gn rdfs:label ?lab . ?p wdt:P735 ?gn ; wdt:P31 wd:Q5 ; wdt:P21 ?sx ; wikibase:sitelinks ?sl . {filtre} }}"""
+    r = sparql(q)
+    if r is None: return None
+    out = {}
+    for b in r:
+        sx = SEXE.get(b["sx"]["value"].rsplit("/", 1)[1])
+        if sx: out.setdefault((cle(b["lab"]["value"]), sx), {})[b["p"]["value"].rsplit("/", 1)[1]] = int(b["sl"]["value"])
+    return out
+
+def details(qids, canadiens):
+    # Trois requêtes séparées : les combiner multiplie les lignes et fait expirer le service.
+    out = {q: {} for q in qids}
+    for i in range(0, len(qids), 150):
+        vals = " ".join("wd:" + q for q in qids[i:i + 150])
+        r = sparql(f"""SELECT ?p ?nom ?nomen ?dfr ?den ?nais ?deces ?fr ?en WHERE {{ VALUES ?p {{ {vals} }}
+          OPTIONAL {{ ?p rdfs:label ?nom FILTER(LANG(?nom) = "fr") }} OPTIONAL {{ ?p rdfs:label ?nomen FILTER(LANG(?nomen) = "en") }}
+          OPTIONAL {{ ?p schema:description ?dfr FILTER(LANG(?dfr) = "fr") }}
+          OPTIONAL {{ ?p schema:description ?den FILTER(LANG(?den) = "en") }}
+          OPTIONAL {{ ?p wdt:P569 ?nais }} OPTIONAL {{ ?p wdt:P570 ?deces }}
+          OPTIONAL {{ ?fr schema:about ?p ; schema:isPartOf <https://fr.wikipedia.org/> }}
+          OPTIONAL {{ ?en schema:about ?p ; schema:isPartOf <https://en.wikipedia.org/> }} }}""")
+        ex = sparql(f"""SELECT DISTINCT ?p WHERE {{ VALUES ?p {{ {vals} }}
+          {{ ?p wdt:P1399 [] }} UNION {{ VALUES ?m {{ {EXCLUS_METIER} }} ?p wdt:P106 ?m }} }}""")
+        if r is None or ex is None: return None
+        for b in r:
+            g = lambda k: b.get(k, {}).get("value")
+            d = out[g("p").rsplit("/", 1)[1]]
+            for k in ("nom", "nomen", "dfr", "den", "fr", "en"):
+                if g(k) and k not in d: d[k] = g(k)
+            for k in ("nais", "deces"):
+                m = re.match(r"^([+-]?\d+)-", g(k) or "")
+                if m and k not in d: d[k] = int(m.group(1))
+        for b in ex: out[b["p"]["value"].rsplit("/", 1)[1]]["exclu"] = True
+    can = [q for q in qids if q in canadiens]
+    for i in range(0, len(can), 60):
+        vals = " ".join("wd:" + q for q in can[i:i + 60])
+        r = sparql(f"SELECT DISTINCT ?p WHERE {{ VALUES ?p {{ {vals} }} ?p wdt:P19 ?l . ?l wdt:P131* wd:Q176 . }}")
+        if r is None: return None
+        for b in r: out[b["p"]["value"].rsplit("/", 1)[1]]["qc"] = True
+    return out
+
+def traiter(paquet):
+    tous = candidats(paquet, "FILTER(?sl >= 3)")
+    can = candidats(paquet, "?p wdt:P27 wd:Q16 .")
+    if tous is None or can is None: return None
+    choix = {}
+    for p, s, g in paquet:
+        k = (cle(g), s)
+        a = sorted(tous.get(k, {}).items(), key=lambda x: -x[1])[:12]
+        c = sorted(can.get(k, {}).items(), key=lambda x: -x[1])[:8]
+        choix[(p, s, g)] = dict(a + c)
+    d = details(sorted({q for v in choix.values() for q in v}), {q for v in can.values() for q in v})
+    if d is None: return None
+    res = {}
+    for (p, s, g), cands in choix.items():
+        gardes = []
+        for q, n in sorted(cands.items(), key=lambda x: -x[1]):
+            x = d.get(q, {})
+            nom = x.get("nom") or x.get("nomen") or ""
+            if x.get("exclu") or q in EXCLUS_Q or not (x.get("fr") or x.get("en")) or (x.get("nais") or 0) > 2008: continue
+            if MOTS_EXCLUS.search((x.get("dfr") or "") + " " + (x.get("den") or "")): continue
+            # Le prénom doit être le premier mot du nom connu (pas un deuxième prénom : « Dwight David Eisenhower »).
+            if not re.match(re.escape(cle(g)) + r"($|[\s,])", cle(nom)): continue
+            if any((y.get("nom") or y.get("nomen")) == nom for y in gardes): continue  # homonymes (Dumas père et fils)
+            gardes.append({"q": q, "n": n, **{k: v for k, v in x.items() if k != "exclu"}})
+        res[f"{p}|{s}"] = gardes[:8] + [x for x in gardes[8:] if x.get("qc")][:2]  # en réserve; le site en affiche 3 (le plus connu né au Québec d'abord)
+    return res
+
+def entrees(pilote):
+    graphie = {r["prenom"]: r["graphie_usuelle"] for r in csv.DictReader(open(f"{RAC}/donnees/2026-12-12_prenoms_enrichis.csv")) if r["graphie_usuelle"] not in ("", "NA")}
+    res = [r for r in csv.DictReader(open(f"{RAC}/donnees/2026-12-10_prenoms_resume.csv")) if r["a_enrichir"] == "TRUE"]
+    res.sort(key=lambda r: -int(r["total"]))
+    if pilote:  # mélange : 40 très courants, 30 moyens, 30 rares, plus quelques cas tests
+        tests = {("LUCE", "F"), ("MIKA", "M"), ("CELINE", "F"), ("KEVIN", "M"), ("DOMINIQUE", "F"), ("CAMILLE", "M"), ("ISHAK", "M"), ("NILA", "F")}
+        res = res[:40] + res[800:1600:27] + res[2400::23][:30] + [r for r in res if (r["prenom"], r["sexe"]) in tests]
+    vus, out = set(), []
+    for r in res:
+        k = (r["prenom"], r["sexe"])
+        if k in vus: continue
+        vus.add(k); out.append((r["prenom"], r["sexe"], graphie.get(r["prenom"], r["prenom"].capitalize())))
+    return out
+
+if __name__ == "__main__":
+    pilote = "--pilote" in sys.argv
+    sortie = SORTIE.replace(".json", "_pilote.json") if pilote else SORTIE
+    if not os.path.exists(sortie) and not pilote and os.path.exists(SORTIE.replace(".json", "_pilote.json")):
+        sortie_init = SORTIE.replace(".json", "_pilote.json")  # on repart du pilote
+    else:
+        sortie_init = sortie
+    deja = json.load(open(sortie_init)) if os.path.exists(sortie_init) else {}
+
+    def sauver():  # écriture atomique : un arrêt brutal ne corrompt pas le fichier
+        json.dump(deja, open(sortie + ".tmp", "w"), ensure_ascii=False, indent=0); os.replace(sortie + ".tmp", sortie)
+    a_faire = [e for e in entrees(pilote) if f"{e[0]}|{e[1]}" not in deja]
+    for i in range(0, len(a_faire), PAQUET):
+        r = traiter(a_faire[i:i + PAQUET])
+        if r is None: continue  # réessayé au prochain passage
+        deja.update(r); sauver()
+        print(len(deja), "entrées", flush=True); time.sleep(2)
+    print("fini :", len(deja), "entrées,", sum(1 for v in deja.values() if v), "avec au moins une personne")
