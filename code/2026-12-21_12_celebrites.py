@@ -5,6 +5,7 @@
 # Exclusions : personnes condamnées (P1399), actrices et acteurs de films pour adultes, nées après 2008,
 # sans article Wikipédia en français ou en anglais, ou dont le nom connu ne contient pas le prénom.
 # On garde jusqu'à 8 candidats; le site en affiche 3 : la plus connue née au Québec d'abord (s'il y en a une), puis les plus connues.
+# Complément : recherche plein texte par nom affiché, pour les fiches dont le prénom inscrit est incomplet.
 # Usage : python3 code/2026-12-21_12_celebrites.py [--pilote]
 import csv, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
@@ -51,7 +52,8 @@ def details(qids, canadiens):
     out = {q: {} for q in qids}
     for i in range(0, len(qids), 150):
         vals = " ".join("wd:" + q for q in qids[i:i + 150])
-        r = sparql(f"""SELECT ?p ?nom ?nomen ?dfr ?den ?nais ?deces ?fr ?en WHERE {{ VALUES ?p {{ {vals} }}
+        r = sparql(f"""SELECT ?p ?nom ?nomen ?dfr ?den ?nais ?deces ?fr ?en ?sx ?sl ?ca WHERE {{ VALUES ?p {{ {vals} }}
+          OPTIONAL {{ ?p wdt:P21 ?sx }} OPTIONAL {{ ?p wikibase:sitelinks ?sl }} OPTIONAL {{ ?p wdt:P27 wd:Q16 . BIND(true AS ?ca) }}
           OPTIONAL {{ ?p rdfs:label ?nom FILTER(LANG(?nom) = "fr") }} OPTIONAL {{ ?p rdfs:label ?nomen FILTER(LANG(?nomen) = "en") }}
           OPTIONAL {{ ?p schema:description ?dfr FILTER(LANG(?dfr) = "fr") }}
           OPTIONAL {{ ?p schema:description ?den FILTER(LANG(?den) = "en") }}
@@ -69,14 +71,30 @@ def details(qids, canadiens):
             for k in ("nais", "deces"):
                 m = re.match(r"^([+-]?\d+)-", g(k) or "")
                 if m and k not in d: d[k] = int(m.group(1))
+            if g("sx") and "sx" not in d: d["sx"] = SEXE.get(g("sx").rsplit("/", 1)[1])
+            if g("sl"): d["sl"] = int(g("sl"))
+            if g("ca"): d["ca"] = True
         for b in ex: out[b["p"]["value"].rsplit("/", 1)[1]]["exclu"] = True
-    can = [q for q in qids if q in canadiens]
+    can = [q for q in qids if q in canadiens or out[q].get("ca")]
     for i in range(0, len(can), 60):
         vals = " ".join("wd:" + q for q in can[i:i + 60])
         r = sparql(f"SELECT DISTINCT ?p WHERE {{ VALUES ?p {{ {vals} }} ?p wdt:P19 ?l . ?l wdt:P131* wd:Q176 . }}")
         if r is None: return None
         for b in r: out[b["p"]["value"].rsplit("/", 1)[1]]["qc"] = True
     return out
+
+def recherche(g, n=15):
+    # Recherche plein texte de Wikidata (humains seulement), triée par liens entrants : rattrape les personnes
+    # dont le prénom inscrit est incomplet (Marie-Soleil Tougas est inscrite au prénom « Marie »).
+    u = "https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "list": "search", "format": "json",
+        "srsearch": f'"{g}" haswbstatement:P31=Q5', "srlimit": n, "srsort": "incoming_links_desc"})
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r:
+                return [x["title"] for x in json.load(r)["query"]["search"]]
+        except Exception:
+            time.sleep(5 * (i + 1))
+    return []
 
 def traiter(paquet):
     tous = candidats(paquet, "FILTER(?sl >= 3)")
@@ -88,20 +106,25 @@ def traiter(paquet):
         a = sorted(tous.get(k, {}).items(), key=lambda x: -x[1])[:12]
         c = sorted(can.get(k, {}).items(), key=lambda x: -x[1])[:8]
         choix[(p, s, g)] = dict(a + c)
+        for q in recherche(g):
+            choix[(p, s, g)].setdefault(q, None)  # notoriété lue plus bas, dans les détails
+        time.sleep(0.5)
     d = details(sorted({q for v in choix.values() for q in v}), {q for v in can.values() for q in v})
     if d is None: return None
     res = {}
     for (p, s, g), cands in choix.items():
         gardes = []
+        cands = {q: (n if n is not None else d.get(q, {}).get("sl", 0)) for q, n in cands.items()}
         for q, n in sorted(cands.items(), key=lambda x: -x[1]):
             x = d.get(q, {})
+            if x.get("sx") != s: continue
             nom = x.get("nom") or x.get("nomen") or ""
             if x.get("exclu") or q in EXCLUS_Q or not (x.get("fr") or x.get("en")) or (x.get("nais") or 0) > 2008: continue
             if MOTS_EXCLUS.search((x.get("dfr") or "") + " " + (x.get("den") or "")): continue
             # Le prénom doit être le premier mot du nom connu (pas un deuxième prénom : « Dwight David Eisenhower »).
             if not re.match(re.escape(cle(g)) + r"($|[\s,])", cle(nom)): continue
             if any((y.get("nom") or y.get("nomen")) == nom for y in gardes): continue  # homonymes (Dumas père et fils)
-            gardes.append({"q": q, "n": n, **{k: v for k, v in x.items() if k != "exclu"}})
+            gardes.append({"q": q, "n": n, **{k: v for k, v in x.items() if k not in ("exclu", "sx", "sl", "ca")}})
         res[f"{p}|{s}"] = gardes[:8] + [x for x in gardes[8:] if x.get("qc")][:2]  # en réserve; le site en affiche 3 (le plus connu né au Québec d'abord)
     return res
 
@@ -122,11 +145,7 @@ def entrees(pilote):
 if __name__ == "__main__" and "--site" not in sys.argv:
     pilote = "--pilote" in sys.argv
     sortie = SORTIE.replace(".json", "_pilote.json") if pilote else SORTIE
-    if not os.path.exists(sortie) and not pilote and os.path.exists(SORTIE.replace(".json", "_pilote.json")):
-        sortie_init = SORTIE.replace(".json", "_pilote.json")  # on repart du pilote
-    else:
-        sortie_init = sortie
-    deja = json.load(open(sortie_init)) if os.path.exists(sortie_init) else {}
+    deja = json.load(open(sortie)) if os.path.exists(sortie) else {}
 
     def sauver():  # écriture atomique : un arrêt brutal ne corrompt pas le fichier
         json.dump(deja, open(sortie + ".tmp", "w"), ensure_ascii=False, indent=0); os.replace(sortie + ".tmp", sortie)
