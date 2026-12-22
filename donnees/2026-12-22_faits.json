@@ -394,6 +394,33 @@
     "note_en": "Births in 2025 (girls and boys). Gender-neutral: 20% to 80% girls among those given the name since 1980."
   },
   {
+    "id": "insp_tougas",
+    "texte": "Marie-Soleil Tougas, comédienne et animatrice adorée, meurt dans l'écrasement d'un avion le 10 août 1997. L'année suivante, 146 bébés reçoivent son prénom, contre 60 en 1996.",
+    "graphique": {
+      "type": "ligne",
+      "x": [1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008],
+      "unite": "",
+      "reperes": [
+        {
+          "an": 1997,
+          "lab": "décès",
+          "lab_en": "death"
+        }
+      ],
+      "series": [
+        {
+          "nom": "Marie-Soleil",
+          "nom_en": "Marie-Soleil",
+          "sexe": "F",
+          "y": [63, 76, 133, 89, 109, 116, 116, 68, 60, 83, 146, 99, 85, 79, 74, 68, 64, 71, 66, 72, 60]
+        }
+      ]
+    },
+    "note": "Naissances par année. Les années à moins de 5 naissances apparaissent à 0.",
+    "texte_en": "Marie-Soleil Tougas, a beloved actress and TV host, died in a plane crash on August 10, 1997. The following year, 146 babies were given her first name, compared with 60 in 1996.",
+    "note_en": "Births per year. Years with fewer than 5 births show as 0."
+  },
+  {
     "id": "indemodable",
     "texte": "Charles, l'indémodable : de tous les prénoms courants, c'est celui dont la popularité a le moins bougé depuis 1980. Entre 264 et 436 bébés chaque année, toujours entre le 12e et le 39e rang, pendant que Julie passait de 2135 naissances à presque rien.",
     "graphique": {

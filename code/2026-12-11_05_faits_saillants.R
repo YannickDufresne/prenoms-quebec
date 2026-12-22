@@ -468,8 +468,15 @@ ajouter("insp_starac",
   sprintf("Star Académie 2003 left its mark in the nurseries: %d Marie-Mai and %d Maritza that year, two names given to fewer than 5 babies the year before.", nb_an(c("MARIE-MAI", "MARIE MAI"), "F", 2003), nb_an("MARITZA", "F", 2003)),
   NULL)
 
+ms <- c("MARIE-SOLEIL", "MARIE SOLEIL")
+ajouter("insp_tougas",
+  sprintf("Marie-Soleil Tougas, comédienne et animatrice adorée, meurt dans l'écrasement d'un avion le 10 août 1997. L'année suivante, %d bébés reçoivent son prénom, contre %d en 1996.", nb_an(ms, "F", 1998), nb_an(ms, "F", 1996)),
+  ligne_prenoms(list(list(g = ms, s = "F", nom = "Marie-Soleil")), 1988:2008, list(list(an = 1997, lab = "décès", lab_en = "death"))), NOTE_PETITS,
+  sprintf("Marie-Soleil Tougas, a beloved actress and TV host, died in a plane crash on August 10, 1997. The following year, %d babies were given her first name, compared with %d in 1996.", nb_an(ms, "F", 1998), nb_an(ms, "F", 1996)),
+  NOTE_PETITS_EN)
+
 insp <- keep(faits, ~ startsWith(.x$id, "insp_")); autres <- discard(faits, ~ startsWith(.x$id, "insp_"))
-pos <- c(2, 5, 8, 11, 14)   # après le 1er fait, puis un sur trois
+pos <- c(2, 5, 8, 11, 14, 17)   # après le 1er fait, puis un sur trois (le site mélange ensuite l'ordre à chaque visite)
 faits <- autres
 for (i in seq_along(insp)) faits <- append(faits, list(insp[[i]]), after = min(pos[i] - 1, length(faits)))
 write_json(faits, file.path("donnees", paste0(Sys.Date(), "_faits.json")), auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")

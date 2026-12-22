@@ -1159,6 +1159,12 @@ const FAITS = DONNEES.faits || [];
 const estSexeNom = n => ["Filles", "Garçons", "Girls", "Boys"].includes(n);
 if (EN) FAITS.forEach(f => { if (f.texte_en) f.texte = f.texte_en; if (f.note_en) f.note = f.note_en; const g = f.graphique; if (!g) return;
   if (g.colonnes_en) g.colonnes = g.colonnes_en; (g.series || []).forEach(s => { if (s.nom_en) s.nom = s.nom_en; }); });
+// Ordre mélangé à chaque visite, pour que ceux qui reviennent ne voient pas toujours les mêmes faits en premier.
+// Les inspirations (graphiques avec repères) restent espacées : on mélange chaque groupe, puis on les intercale aux mêmes positions.
+{ const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pos = FAITS.map((f, i) => f.id.startsWith("insp_") ? i : -1).filter(i => i >= 0);
+  const insp = melanger(FAITS.filter(f => f.id.startsWith("insp_"))), autres = melanger(FAITS.filter(f => !f.id.startsWith("insp_")));
+  FAITS.forEach((_, i) => FAITS[i] = pos.includes(i) ? insp.shift() : autres.shift()); }
 function dessinerFait(svg, g) {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 120, NS = "http://www.w3.org/2000/svg";
   const coul = s => css(s === "F" ? "--c2" : s === "M" ? "--c1" : /^s[1-5]$/.test(s) ? "--c" + s[1] : "--c5");
