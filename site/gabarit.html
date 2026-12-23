@@ -140,6 +140,10 @@ h1 a:hover{opacity:.8}
 #q-res .hasard{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #q-res .hasard button{border:0;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--encre);cursor:pointer}
 #q-res .hasard button:hover{box-shadow:inset 0 0 0 2px var(--encre)}
+#courbe-duch{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--sourdine)}
+#courbe-duch .duch-bascule{border:0;border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;background:var(--bg);color:var(--encre);cursor:pointer}
+#courbe-duch .duch-bascule:hover{box-shadow:inset 0 0 0 2px var(--encre)}
+#courbe-duch .pt{width:22px;height:6px;vertical-align:middle}
 #q-plus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;color:var(--encre)}
 #q-plus .petit{font-size:13px;color:var(--sourdine)}
 #q-plus .ajout{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:3px 4px 3px 12px}
@@ -823,6 +827,8 @@ const INFO = {
           `Spikes are flagged when a year's births reach at least 40 and 2.3 times the average of the three previous years (spellings of the same sound combined). Each reference comes from sourced documentary research, favouring Quebec broadcast dates. A coincidence of dates is not proof: Lieberson (A Matter of Taste, 2000) showed that media often follow a trend already under way, hence the mention "already rising before" when that is the case. Pilot of 30 spikes, to be expanded.`],
   loess: [`Les pointillés montrent la tendance moyenne : pour chaque position sur l'axe horizontal, la valeur typique sur l'axe vertical des prénoms voisins. Une sorte de moyenne mobile, qui donne plus de poids aux prénoms les plus proches et aux plus donnés. Une ligne qui monte veut dire que les deux mesures vont ensemble; une ligne plate, qu'elles n'ont pas de lien. Méthode : régression locale LOESS (Cleveland, 1979), calculée séparément pour les filles et les garçons, sur 60 % des prénoms de la sélection pour chaque point, pondérée par les naissances de la période.`,
           `The dotted lines show the average trend: for each position on the horizontal axis, the typical value on the vertical axis among nearby names. A kind of moving average, giving more weight to the closest names and to the most given ones. A rising line means the two measures go together; a flat line, that they are unrelated. Method: LOESS local regression (Cleveland, 1979), computed separately for girls and boys, using 60% of the names in the selection for each point, weighted by births in the period.`],
+  duch: [`Avant 1980, Retraite Québec n'a pas de données. La ligne pointillée vient du livre de Louis Duchesne, <i>Les prénoms : des plus rares aux plus courants au Québec</i> (Trécarré, 1997), qui trace la part de chaque prénom de 1890 à 1995 pour environ 500 prénoms. Sa population : les francophones nés au Québec (naissances de l'état civil depuis 1975, fichier des cégépiens pour 1930 à 1975, décès de 1975 à 1994 pour les plus âgés). Les courbes ont été numérisées à partir de photos des pages : repérage des axes, lecture des étiquettes et du tracé, année par année. Comparées aux tableaux du livre (moyennes sur cinq ans), elles s'en écartent de 5 % en moyenne. Pour la comparer, la courbe de Retraite Québec devient ici une part des naissances du même sexe. Les deux sources ne mesurent pas tout à fait la même chose : les prénoms anglophones et ceux des enfants nés ailleurs sont plus rares chez Duchesne.`,
+          `Retraite Québec has no data before 1980. The dotted line comes from Louis Duchesne's book <i>Les prénoms : des plus rares aux plus courants au Québec</i> (Trécarré, 1997), which plots the share of each name from 1890 to 1995 for about 500 names. Its population: French speakers born in Quebec (civil registry births since 1975, the CEGEP student file for 1930 to 1975, deaths from 1975 to 1994 for older people). The curves were digitized from photos of the pages: finding the axes, reading the labels and the line, year by year. Compared with the book's tables (five-year averages), they differ by 5% on average. To compare, the Retraite Québec curve becomes here a share of births of the same sex. The two sources do not measure quite the same thing: English names and those of children born elsewhere are rarer in Duchesne.`],
   celeb: [`Tiré de Wikidata, la base de données libre derrière Wikipédia, sans IA : les personnes dont le prénom inscrit est celui-ci, du même sexe, classées par notoriété, soit le nombre de Wikipédias (langues) qui leur consacrent un article, l'indicateur du projet Pantheon du MIT (Yu et al., 2016). La fleur de lys marque la plus connue des personnes nées au Québec, mise en premier quand il y en a une. Exclues : les personnes condamnées, l'industrie du film pour adultes, les personnes nées après 2008. Wikidata est incomplet : il manque des gens connus, et cette notoriété favorise les sportifs. Données du 21 décembre 2026.`,
           `From Wikidata, the free database behind Wikipedia, with no AI: people whose recorded first name is this one, of the same sex, ranked by fame, measured as the number of Wikipedias (languages) with an article about them, the indicator of MIT's Pantheon project (Yu et al., 2016). The fleur-de-lis marks the best-known person born in Quebec, listed first when there is one. Excluded: people convicted of crimes, the adult film industry, people born after 2008. Wikidata is incomplete: some well-known people are missing, and this measure of fame favours athletes. Data as of December 21, 2026.`],
   sembl: [`Distance de Gower (1971), qui combine des variables de types différents en ramenant chaque écart entre 0 et 1. Poids : son 3 (distance de Levenshtein, 1966, entre les transcriptions phonétiques en français); part de filles 1,5; origine, tradition québécoise, sonorité et époque (année médiane de naissance) 1 chacune; facilité dans toutes les langues, syllabes, lettres et popularité 0,5 chacune. Le pourcentage vaut 1 moins la distance pondérée. Sont exclus : les graphies qui se prononcent pareil et les prénoms donnés à moins de 30 enfants depuis 1980. Les poids sont un premier jet, non calibrés.`,
@@ -1089,7 +1095,7 @@ function ouvrirFiche(cle) {
   const e = E[d.n], autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")];
   const signe = x => x > 0 ? "+" + x : x;
   // Quelques repères visibles d'emblée; le reste se déroule au besoin.
-  let h = `<div id="courbe"></div><div id="q-comp"></div><p class="bref">${t(`<b>${nomAff(d)}</b> en bref`, `<b>${nomAff(d)}</b> at a glance`)}</p><div class="reperes">
+  let h = `<div id="courbe"></div><div id="courbe-duch"></div><div id="q-comp"></div><p class="bref">${t(`<b>${nomAff(d)}</b> en bref`, `<b>${nomAff(d)}</b> at a glance`)}</p><div class="reperes">
     ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
@@ -1129,9 +1135,19 @@ function dessinerComparaison(d, A) {
     <div class="note">${t("Rang parmi les prénoms du même sexe (F : filles, G : garçons) pour la période choisie. Âge médian : « + » si le prénom était déjà donné avant 1980. Époque : « Marqué par une époque », de 0 (intemporel) à 10 (daté).", "Rank among names of the same sex (F: girls, M: boys) for the chosen period. Median age: “+” if the name was already given before 1980. Era: “Tied to an era”, from 0 (timeless) to 10 (dated).")}</div>`;
 }
 // Courbe de la fiche : le prénom cherché (filles et garçons), puis les prénoms ajoutés pour comparer.
+/* Avant 1980 : courbes du livre de Louis Duchesne (1997), numérisées, en centièmes de %. Pour les mettre sur la même échelle,
+   les naissances de Retraite Québec deviennent alors une part (%) des naissances du même sexe, chaque année. */
+const DUCH = DONNEES.duch || {};
+let depuis1890 = false, TOT = null;
+const totaux = () => TOT || (TOT = {F: AN.map((_, i) => P.reduce((s, x) => s + (x.s === "F" ? x.y[i] || 0 : 0), 0)), M: AN.map((_, i) => P.reduce((s, x) => s + (x.s === "M" ? x.y[i] || 0 : 0), 0))});
 function dessinerCourbe(d) {
   if (!sel("courbe")) return;
   const autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")], A = ajoutsActifs();
+  const aDuch = [d, autre, ...A.map(n => entreesDe(n)[0])].some(x => x && DUCH[x.n + "|" + x.s]);
+  const boite = sel("courbe-duch");
+  if (boite) boite.innerHTML = aDuch ? `<button type="button" class="duch-bascule">${depuis1890 ? t("Revenir à 1980", "Back to 1980") : t("Remonter jusqu'en 1890", "Go back to 1890")}</button>${depuis1890 ? `<span class="duch-note"><svg class="pt" viewBox="0 0 22 6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" stroke="${css("--sourdine")}" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/></svg> ${t("Avant 1980 : Louis Duchesne, <i>Les prénoms</i> (1997), francophones nés au Québec. Une autre source : à lire comme une tendance.", "Before 1980: Louis Duchesne, <i>Les prénoms</i> (1997), French speakers born in Quebec. A different source: read it as a trend.")}${ib("duch")}</span>` : ""}` : "";
+  if (boite && aDuch) boite.querySelector(".duch-bascule").onclick = () => { depuis1890 = !depuis1890; dessinerCourbe(d); imageCourbe(); };
+  if (aDuch && depuis1890) return dessinerCourbe1890(d, autre, A);
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
   const series = [];
   const ligne = (x, nom, coul, dash) => {
@@ -1150,6 +1166,25 @@ function dessinerCourbe(d) {
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
     hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(lignesInspi(d)), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+}
+
+function dessinerCourbe1890(d, autre, A) {
+  const T = totaux(), series = [];
+  const part = (x, nom, coul) => {
+    series.push({type: "scatter", mode: "lines", name: nom, x: AN, y: x.y.map((v, i) => T[x.s][i] ? 100 * (v == null ? 2.5 : v) / T[x.s][i] : null),
+      line: {color: coul, width: 1.75}, hovertemplate: "%{x} : %{y:.2f} %<extra>" + nom + "</extra>"});
+    const D = DUCH[x.n + "|" + x.s]; if (!D) return;
+    const ans = D.v.map((_, i) => D.a + i);
+    series.push({type: "scatter", mode: "lines", name: nom + " (Duchesne)", showlegend: false, x: ans, y: D.v.map(v => v / 100),
+      line: {color: coul, width: 2.2, dash: "dot"}, hovertemplate: "%{x} : %{y:.2f} %<extra>" + nom + t(" (Duchesne, 1997)", " (Duchesne, 1997)") + "</extra>"});
+  };
+  const P0 = [d, autre].filter(x => x && (x.t > 0 || DUCH[x.n + "|" + x.s])).sort((a, b) => a.s < b.s ? -1 : 1);
+  P0.forEach(x => { const sx = x.s === "F" ? t("Filles", "Girls") : t("Garçons", "Boys"); part(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m")); });
+  A.forEach(n => part(entreesDe(n)[0], nomAff(entreesDe(n)[0]), couleurAjout(n)));
+  dessinerComparaison(d, A);
+  Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(x => x.showlegend !== false).length > 1,
+    legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: Object.assign(axeBase(), {range: [1889, DER + 1]}), yaxis: Object.assign(axeBase(), {rangemode: "tozero", ticksuffix: " %"}),
+    hovermode: "x unified", hoverlabel: bulle(), shapes: lignesInspi(d).concat([{type: "line", xref: "x", yref: "paper", x0: 1980, x1: 1980, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1}}]), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
@@ -1280,7 +1315,7 @@ function adresseRecherche() {
 function imageCourbe() {
   const V = vedettes(); if (!V.length) return;
   const noms = [nomAff(parCle[derniereVedette] || V[0]), ...ajoutsActifs().map(n => nomAff(entreesDe(n)[0]))];
-  preparerImage("courbe", etOu(noms), t(`Naissances au Québec chaque année, de ${AN[0]} à ${DER}`, `Births in Quebec each year, ${AN[0]} to ${DER}`), "petitnom-" + [(parCle[derniereVedette] || V[0]).n, ...ajoutsActifs()].map(slug).join("-"));
+  preparerImage("courbe", etOu(noms), (depuis1890 && document.querySelector("#courbe-duch .duch-note") ? t(`Part des naissances au Québec, de 1890 à ${DER} (avant 1980 : Duchesne, 1997)`, `Share of births in Quebec, 1890 to ${DER} (before 1980: Duchesne, 1997)`) : t(`Naissances au Québec chaque année, de ${AN[0]} à ${DER}`, `Births in Quebec each year, ${AN[0]} to ${DER}`)), "petitnom-" + [(parCle[derniereVedette] || V[0]).n, ...ajoutsActifs()].map(slug).join("-"));
 }
 function rafraichir() {
   majGenre();
@@ -1295,7 +1330,7 @@ function rafraichir() {
   if (!cleV) sel("q-fiche").innerHTML = "";
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
-  if (cleV && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(lignesInspi(parCle[cleV]))});
+  if (cleV && !depuis1890 && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(lignesInspi(parCle[cleV]))});
   if (cleV) dessinerComparaison(parCle[cleV], ajoutsActifs());   // les chiffres suivent la période choisie
   imageCourbe();
   dessinerNuage(L);
