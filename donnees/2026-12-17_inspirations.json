@@ -563,6 +563,38 @@
    "en": "the death of American singer Aaliyah in a plane crash in the Bahamas on August 25, 2001",
    "src": "https://fr.wikipedia.org/wiki/Aaliyah",
    "srcn": "Wikipédia"
+  },
+  {
+   "id": "arwen",
+   "g": [
+    "ARWEN"
+   ],
+   "s": "F",
+   "a": 2001,
+   "pic": null,
+   "v": "A",
+   "lab": "Arwen (Le Seigneur des anneaux)",
+   "lab_en": "Arwen (The Lord of the Rings)",
+   "fr": "la sortie de La communauté de l'anneau en décembre 2001, où Liv Tyler incarne l'elfe Arwen",
+   "en": "the December 2001 release of The Fellowship of the Ring, with Liv Tyler as the elf Arwen",
+   "src": "https://www.ledevoir.com/culture/cinema/1034420/combien-petits-quebecois-ont-prenoms-personnages-seigneur-anneaux",
+   "srcn": "Le Devoir"
+  },
+  {
+   "id": "anakin",
+   "g": [
+    "ANAKIN"
+   ],
+   "s": "M",
+   "a": 1999,
+   "pic": null,
+   "v": "A",
+   "lab": "Anakin Skywalker (Star Wars)",
+   "lab_en": "Anakin Skywalker (Star Wars)",
+   "fr": "la sortie de La menace fantôme en 1999, où l'on découvre Anakin Skywalker enfant; sept petits Anakin naissent au Québec en 2001",
+   "en": "the 1999 release of The Phantom Menace, introducing Anakin Skywalker as a child; seven baby Anakins were born in Québec in 2001",
+   "src": "https://www.ledevoir.com/culture/cinema/1034420/combien-petits-quebecois-ont-prenoms-personnages-seigneur-anneaux",
+   "srcn": "Le Devoir"
   }
  ],
  "inexpliques": [
