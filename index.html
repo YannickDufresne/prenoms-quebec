@@ -1203,7 +1203,7 @@ function dessinerCourbe1890(d, autre, A) {
   dessinerComparaison(d, A);
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(x => x.showlegend !== false).length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: Object.assign(axeBase(), {range: [1889, DER + 1]}), yaxis: Object.assign(axeBase(), {rangemode: "tozero", ticksuffix: " %"}),
-    separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: lignesInspi(d).concat([{type: "line", xref: "x", yref: "paper", x0: 1980, x1: 1980, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1}}]), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: lignesInspi(d), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
