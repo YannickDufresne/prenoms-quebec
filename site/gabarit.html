@@ -636,8 +636,9 @@ let AJOUTS = [];
 let HASARD = null;
 document.querySelectorAll(".hasard-haut button[data-h]").forEach(b => b.onclick = () => auHasard(b.dataset.h));
 function auHasard(g) {
-  poserGenre(g);
-  const L = filtrer().filter(d => d.c >= 5); if (!L.length) return;
+  // Le genre choisi sert au tirage seulement : les filtres de la page (et donc la constellation) restent tels quels.
+  const avant = genreActuel(); poserGenre(g);
+  const L = filtrer().filter(d => d.c >= 5); poserGenre(avant); if (!L.length) return;
   let d; do { d = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && HASARD && d.n === HASARD.n);
   HASARD = {g, n: d.n}; comptes.add(d.n);
   AJOUTS = []; sel("q").value = nomAff(d); choixSexe = deuxSexes(P.filter(x => x.n === d.n)) ? d.s : ""; rafraichir();
@@ -1011,7 +1012,8 @@ function dessinerNuage(L) {
     .forEach(([D, c]) => { const l = loess(D); if (l) traces.push({type: "scatter", mode: "lines", x: l.X, y: l.Y, hoverinfo: "skip", showlegend: false,
       line: {color: css(c), width: 2, dash: "dot", shape: "spline"}, opacity: .8}); });
   // Le prénom cherché : une étoile, toujours nommée, même s'il est hors des prénoms affichés.
-  const V = toutesVedettes().filter(d => L.includes(d) && ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
+  // L'étoile est montrée même si le prénom est exclu par les filtres (sexe, épicènes, période) : c'est le prénom qu'on regarde.
+  const V = toutesVedettes().filter(d => ok(vx, d) && ok(vy, d)).filter((d, i, a) => !unPoint || a.findIndex(x => x.n === d.n) === i);
   if (V.length) traces.push({type: "scatter", mode: "markers+text", name: t("Prénom cherché", "Searched name"), showlegend: false,
     x: V.map(d => vx.f(d) + (entier(vx) ? jit(d, "x") : 0)), y: V.map(d => vy.f(d) + (entier(vy) ? jit(d, "y") : 0)),
     text: V.map(d => "<b>" + nomAff(d) + "</b>" + fleche(d)), textposition: "top center", textfont: {size: 15, color: css("--encre")},
