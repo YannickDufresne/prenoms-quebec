@@ -1168,7 +1168,7 @@ function dessinerCourbe(d) {
   };
   const P0 = [d, autre].filter(x => x && x.t > 0).sort((a, b) => a.s < b.s ? -1 : 1);
   P0.forEach(x => { const sx = x.s === "F" ? t("Filles", "Girls") : t("Garçons", "Boys");
-    ligne(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m"), x.s === "F" ? "solid" : "dot"); });
+    ligne(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m"), "solid"); });   // pointillés réservés à Duchesne
   A.forEach(n => ligne(entreesDe(n)[0], nomAff(entreesDe(n)[0]), couleurAjout(n), "solid"));
   dessinerComparaison(d, A);
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
