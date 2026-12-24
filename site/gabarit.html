@@ -133,7 +133,7 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .cherche label{display:block;font-size:13px;color:var(--sourdine)}
 .tete-cherche{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:6px}
 .hasard-haut{font-size:13px;color:var(--sourdine)}
-.hasard-haut .de{font-size:24px;line-height:0;vertical-align:-3px;margin-right:2px;color:var(--encre)}
+.hasard-haut .de{width:24px;height:24px;vertical-align:-7px;margin-right:3px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 .hasard-haut button,#q-res .hasard button{border:0;background:none;padding:0;font:inherit;color:var(--encre);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ligne);cursor:pointer}
 .hasard-haut button:hover,#q-res .hasard button:hover{text-decoration-color:var(--encre)}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
@@ -215,7 +215,7 @@ h1 a:hover{opacity:.8}
   <p class="cadeau" data-en="<span aria-hidden=&quot;true&quot;>♡</span> Free, no ads, no cookies"><span aria-hidden="true">♡</span> Gratuit, sans pub et sans témoins</p>
   <div class="cherche" role="search">
     <select id="sexe" hidden><option value=""></option><option value="F"></option><option value="M"></option></select>
-    <div class="tete-cherche"><label for="q" data-en="Search a name">Chercher un prénom</label><span class="hasard-haut"><span class="de" aria-hidden="true">⚄</span> <span data-en="Random:">Au hasard :</span> <button type="button" data-h="F" data-en="girl">fille</button> · <button type="button" data-h="M" data-en="boy">garçon</button> · <button type="button" data-h="E" data-en="gender-neutral">épicène</button> · <button type="button" data-h="" data-en="any">peu importe</button></span></div>
+    <div class="tete-cherche"><label for="q" data-en="Search a name">Chercher un prénom</label><span class="hasard-haut"><svg class="de" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#3a3340" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 L28 9.5 L16 16 L4 9.5 Z" fill="#ffffff"/><path d="M4 9.5 L16 16 L16 29.5 L4 23 Z" fill="#ece6ea"/><path d="M28 9.5 L16 16 L16 29.5 L28 23 Z" fill="#d9d1d7"/></g><g fill="#3a3340"><ellipse cx="16" cy="9.5" rx="1.9" ry="1.1"/><ellipse cx="7.6" cy="14.6" rx="1.2" ry="1.6"/><ellipse cx="12.4" cy="24" rx="1.2" ry="1.6"/><ellipse cx="19.6" cy="14.4" rx="1.2" ry="1.6"/><ellipse cx="22" cy="19.3" rx="1.2" ry="1.6"/><ellipse cx="24.4" cy="24.2" rx="1.2" ry="1.6"/></g></svg> <span data-en="Random:">Au hasard :</span> <button type="button" data-h="F" data-en="girl">fille</button> · <button type="button" data-h="M" data-en="boy">garçon</button> · <button type="button" data-h="E" data-en="gender-neutral">épicène</button> · <button type="button" data-h="" data-en="any">peu importe</button></span></div>
     <input type="search" id="q" placeholder="ex. Jeanne" data-en-ph="e.g. Jeanne" autocomplete="off" spellcheck="false">
     <div id="q-plus" hidden></div>
     <div id="q-res" aria-live="polite"></div>
@@ -1180,7 +1180,8 @@ function dessinerCourbe1890(d, autre, A) {
   const T = totaux(), series = [];
   const part = (x, nom, coul) => {
     series.push({type: "scatter", mode: "lines", name: nom, x: AN, y: x.y.map((v, i) => T[x.s][i] ? 100 * (v == null ? 2.5 : v) / T[x.s][i] : null),
-      line: {color: coul, width: 1.75}, hovertemplate: "%{x} : %{y:.2f} %<extra>" + nom + "</extra>"});
+      customdata: x.y.map(v => v == null ? t("moins de 5", "fewer than 5") : v.toLocaleString(EN ? "en-CA" : "fr-CA")),
+      line: {color: coul, width: 1.75}, hovertemplate: "%{x} : %{y:.2f} % · %{customdata} " + (x.s === "F" ? t("filles", "girls") : t("garçons", "boys")) + "<extra>" + nom + "</extra>"});
     const D = DUCH[x.n + "|" + x.s]; if (!D) return;
     // Duchesne s'arrête en 1980 : à partir de là, Retraite Québec (tous les bébés) prend le relais
     const n80 = Math.max(0, Math.min(D.v.length, 1980 - D.a + 1)), ans = D.v.slice(0, n80).map((_, i) => D.a + i);
@@ -1193,7 +1194,7 @@ function dessinerCourbe1890(d, autre, A) {
   dessinerComparaison(d, A);
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(x => x.showlegend !== false).length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: Object.assign(axeBase(), {range: [1889, DER + 1]}), yaxis: Object.assign(axeBase(), {rangemode: "tozero", ticksuffix: " %"}),
-    hovermode: "x unified", hoverlabel: bulle(), shapes: lignesInspi(d).concat([{type: "line", xref: "x", yref: "paper", x0: 1980, x1: 1980, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1}}]), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: lignesInspi(d).concat([{type: "line", xref: "x", yref: "paper", x0: 1980, x1: 1980, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1}}]), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
