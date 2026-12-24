@@ -130,16 +130,18 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-sembl button{border:0;background:var(--bg);border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font:inherit;font-size:15px;color:var(--encre);cursor:pointer}
 #q-sembl button:hover{background:var(--encre);color:var(--bg)}#q-sembl .petit{font-size:13px;color:var(--sourdine)}
 
-.cherche label{display:block;font-size:13px;color:var(--sourdine);margin-bottom:6px}
+.cherche label{display:block;font-size:13px;color:var(--sourdine)}
+.tete-cherche{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:6px}
+.hasard-haut{font-size:13px;color:var(--sourdine)}
+.hasard-haut button,#q-res .hasard button{border:0;background:none;padding:0;font:inherit;color:var(--encre);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ligne);cursor:pointer}
+.hasard-haut button:hover,#q-res .hasard button:hover{text-decoration-color:var(--encre)}
 .cherche input{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--bg);padding:12px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:28px;color:var(--encre);outline:none}
 h1 a{color:inherit;text-decoration:none}
 h1 a:hover{opacity:.8}
 #q-res .nb{font-size:11px;font-weight:700;color:var(--sourdine);margin-left:2px}
 .cherche input:focus-visible{box-shadow:0 0 0 3px var(--t2)}
 #q-res{margin-top:12px;font-size:16px;color:var(--encre);min-height:24px}
-#q-res .hasard{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#q-res .hasard button{border:0;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--encre);cursor:pointer}
-#q-res .hasard button:hover{box-shadow:inset 0 0 0 2px var(--encre)}
+#q-res .hasard{margin-top:8px;font-size:13px;color:var(--sourdine)}
 #courbe-duch{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--sourdine)}
 #courbe-duch .duch-bascule{border:0;border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;background:var(--bg);color:var(--encre);cursor:pointer}
 #courbe-duch .duch-bascule:hover{box-shadow:inset 0 0 0 2px var(--encre)}
@@ -212,7 +214,7 @@ h1 a:hover{opacity:.8}
   <p class="cadeau" data-en="<span aria-hidden=&quot;true&quot;>♡</span> Free, no ads, no cookies"><span aria-hidden="true">♡</span> Gratuit, sans pub et sans témoins</p>
   <div class="cherche" role="search">
     <select id="sexe" hidden><option value=""></option><option value="F"></option><option value="M"></option></select>
-    <label for="q" data-en="Search a name">Chercher un prénom</label>
+    <div class="tete-cherche"><label for="q" data-en="Search a name">Chercher un prénom</label><span class="hasard-haut"><span aria-hidden="true">⚄</span> <span data-en="Random:">Au hasard :</span> <button type="button" data-h="F" data-en="girl">fille</button> · <button type="button" data-h="M" data-en="boy">garçon</button> · <button type="button" data-h="E" data-en="gender-neutral">épicène</button> · <button type="button" data-h="" data-en="any">peu importe</button></span></div>
     <input type="search" id="q" placeholder="ex. Jeanne" data-en-ph="e.g. Jeanne" autocomplete="off" spellcheck="false">
     <div id="q-plus" hidden></div>
     <div id="q-res" aria-live="polite"></div>
@@ -631,6 +633,7 @@ let AJOUTS = [];
 // « Au hasard » : un prénom tiré parmi la sélection en cours (genre et autres filtres), donné à au moins 5 enfants pendant la période.
 // Il ne compte pas dans « Les plus cherchés » (ce n'est pas une recherche), mais l'usage du bouton est compté à part (hasard/F, M, E ou tous).
 let HASARD = null;
+document.querySelectorAll(".hasard-haut button[data-h]").forEach(b => b.onclick = () => auHasard(b.dataset.h));
 function auHasard(g) {
   poserGenre(g);
   const L = filtrer().filter(d => d.c >= 5); if (!L.length) return;
@@ -739,8 +742,7 @@ function resumeRecherche() {
     el.innerHTML = sug.length ? `<span class="petit">${t("Vouliez-vous dire : ", "Did you mean: ")}</span>${sug.map(puce).join("")}`
       : `<span class="petit">${t("Ce prénom n'est pas dans la banque : il a été donné à moins de 5 enfants chaque année depuis 1980, ou s'écrit autrement.", "This name is not in the database: it was given to fewer than 5 children every year since 1980, or is spelled differently.")}</span>`;
   }
-  if (!q) el.insertAdjacentHTML("beforeend", `<div class="hasard"><span class="petit"><span aria-hidden="true">⚄</span> ${t("Pas d'idée? Un prénom au hasard :", "No idea? A name at random:")}</span> ${[["F", t("fille", "girl")], ["M", t("garçon", "boy")], ["E", t("épicène", "gender-neutral")], ["", t("peu importe", "any")]].map(([g, lab]) => `<button data-h="${g}">${lab}</button>`).join("")}</div>`);
-  else if (V.length && HASARD && V[0].n === HASARD.n) el.insertAdjacentHTML("beforeend", `<div class="hasard"><button data-h="${HASARD.g}"><span aria-hidden="true">⚄</span> ${t("Un autre au hasard", "Another one at random")}</button></div>`);
+  if (q && V.length && HASARD && V[0].n === HASARD.n) el.insertAdjacentHTML("beforeend", `<div class="hasard"><button data-h="${HASARD.g}"><span aria-hidden="true">⚄</span> ${t("Un autre au hasard", "Another one at random")}</button></div>`);
   el.querySelectorAll("button[data-h]").forEach(b => b.onclick = () => auHasard(b.dataset.h));
   document.querySelectorAll("#q-res button[data-q], #q-sembl button[data-q]").forEach(b => b.onclick = () => { const d = P.filter(x => x.n === b.dataset.q).sort((a, b) => b.t - a.t)[0];
     depuisPalmares = !!b.dataset.pal; choisir(d.n + "|" + d.s, false); choixSexe = ""; rafraichir(); depuisPalmares = false; });
@@ -1145,7 +1147,11 @@ function dessinerCourbe(d) {
   const autre = parCle[d.n + "|" + (d.s === "F" ? "M" : "F")], A = ajoutsActifs();
   const aDuch = [d, autre, ...A.map(n => entreesDe(n)[0])].some(x => x && DUCH[x.n + "|" + x.s]);
   const boite = sel("courbe-duch");
-  if (boite) boite.innerHTML = aDuch ? `<button type="button" class="duch-bascule">${depuis1890 ? t("Revenir à 1980", "Back to 1980") : t("Remonter jusqu'en 1890", "Go back to 1890")}</button>${depuis1890 ? `<span class="duch-note"><svg class="pt" viewBox="0 0 22 6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" stroke="${css("--sourdine")}" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/></svg> ${t("Avant 1980 : Louis Duchesne, <i>Les prénoms</i> (1997), francophones nés au Québec. Une autre source : à lire comme une tendance.", "Before 1980: Louis Duchesne, <i>Les prénoms</i> (1997), French speakers born in Quebec. A different source: read it as a trend.")}${ib("duch")}</span>` : ""}` : "";
+  // Résumé d'une ligne : sommet d'avant 1980 selon Duchesne (prénom principal seulement)
+  const Dd = DUCH[d.n + "|" + d.s], pic = Dd ? Dd.v.reduce((m, v, i) => v > m.v ? {v, a: Dd.a + i} : m, {v: -1, a: 0}) : null;
+  const pv = pic ? (pic.v >= 100 ? (pic.v / 100).toFixed(1) : (pic.v / 100).toFixed(2)) : "";
+  const resume = pic && pic.v > 0 && pic.a < 1980 ? `<span class="duch-note">${t(`Avant 1980 : sommet en ${pic.a}, ${pv.replace(".", ",")} % des ${d.s === "F" ? "filles" : "garçons"} (Duchesne, 1997).`, `Before 1980: peak in ${pic.a}, ${pv}% of ${d.s === "F" ? "girls" : "boys"} (Duchesne, 1997).`)}</span>` : "";
+  if (boite) boite.innerHTML = aDuch ? `<button type="button" class="duch-bascule">${depuis1890 ? t("Revenir à 1980", "Back to 1980") : t("Remonter jusqu'en 1890", "Go back to 1890")}</button>${!depuis1890 ? resume : ""}${depuis1890 ? `<span class="duch-note"><svg class="pt" viewBox="0 0 22 6" aria-hidden="true"><line x1="1" y1="3" x2="21" y2="3" stroke="${css("--sourdine")}" stroke-width="2.6" stroke-dasharray="0.1 4.4" stroke-linecap="round"/></svg> ${t("Avant 1980 : Louis Duchesne, <i>Les prénoms</i> (1997), francophones nés au Québec. Une autre source : à lire comme une tendance.", "Before 1980: Louis Duchesne, <i>Les prénoms</i> (1997), French speakers born in Quebec. A different source: read it as a trend.")}${ib("duch")}</span>` : ""}` : "";
   if (boite && aDuch) boite.querySelector(".duch-bascule").onclick = () => { depuis1890 = !depuis1890; dessinerCourbe(d); imageCourbe(); };
   if (aDuch && depuis1890) return dessinerCourbe1890(d, autre, A);
   const MID = 2.5;   // années « <5 » : milieu de la fourchette 1 à 4
