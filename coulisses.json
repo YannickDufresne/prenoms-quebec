@@ -1,13 +1,18 @@
 {
- "maj": "2026-12-24T13:00Z",
+ "maj": "2026-12-24T23:00Z",
  "depuis": "2026-12-01",
- "visites": 180,
- "recherches": 380,
- "partages": 4,
- "plus_partages": [],
+ "visites": 188,
+ "recherches": 393,
+ "partages": 6,
+ "plus_partages": [
+  {
+   "n": "JOSEPH",
+   "c": 2
+  }
+ ],
  "partages_site": 1,
  "partages_types": {
-  "fiches": 2,
+  "fiches": 4,
   "faits": 0,
   "constellation": 1,
   "site": 1
@@ -26,6 +31,10 @@
    "c": 7
   },
   {
+   "nom": "Liens partagés",
+   "c": 3
+  },
+  {
    "nom": "Facebook",
    "c": 3
   }
@@ -34,7 +43,7 @@
  "pays": [
   {
    "nom": "Canada",
-   "c": 158
+   "c": 166
   },
   {
    "nom": "United States",
