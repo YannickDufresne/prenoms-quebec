@@ -1,14 +1,14 @@
 {
  "periode": "7 derniers jours",
- "maj": "2026-12-25T23:00Z",
+ "maj": "2026-12-26T06:00Z",
  "prenoms": [
   {
    "n": "LUCE",
-   "c": 5
+   "c": 6
   },
   {
    "n": "MIKA",
-   "c": 4
+   "c": 5
   },
   {
    "n": "PATRICIA",
@@ -28,6 +28,10 @@
   },
   {
    "n": "JOSEPH",
+   "c": 3
+  },
+  {
+   "n": "KARINE",
    "c": 3
   },
   {
@@ -68,10 +72,6 @@
   },
   {
    "n": "JUSTINE",
-   "c": 2
-  },
-  {
-   "n": "KARINE",
    "c": 2
   },
   {
