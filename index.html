@@ -839,6 +839,8 @@ const INFO = {
           `Gower distance (1971), which combines variables of different types by scaling each difference between 0 and 1. Weights: sound 3 (Levenshtein distance, 1966, between French phonetic transcriptions); share of girls 1.5; origin, Quebec tradition, sound and era (median year of birth) 1 each; ease in all languages, syllables, letters and popularity 0.5 each. The percentage is 1 minus the weighted distance. Excluded: spellings pronounced the same and names given to fewer than 30 children since 1980. The weights are a first draft, not calibrated.`],
   rang: [`Naissances : Banque de prénoms de Retraite Québec (enfants admissibles à l'Allocation famille, y compris ceux arrivés au Québec après la naissance). Les années à 1 à 4 naissances sont masquées par la source et comptées 0 dans les totaux. Rang : rang de compétition parmi les prénoms du même sexe pour la période choisie (les ex æquo partagent le rang). Tendance : naissances des 5 dernières années comparées aux 5 précédentes; en hausse si ×1,5 ou plus, en baisse si ÷1,5 ou plus, trop rare sous 25 naissances en 10 ans.`,
          `Births: Retraite Québec's Banque de prénoms (children eligible for the Allocation famille, including those who arrived in Quebec after birth). Years with 1 to 4 births are masked by the source and counted as 0 in totals. Rank: competition rank among names of the same sex for the chosen period (ties share a rank). Trend: births in the last 5 years compared with the previous 5; rising if ×1.5 or more, falling if ÷1.5 or more, too rare under 25 births in 10 years.`],
+  ageduch: [`Âge médian estimé : âge aujourd'hui de la moitié des personnes encore vivantes qui portent ce prénom. Avant 1980, la part du prénom vient de Duchesne (1997), raccordée à Retraite Québec, et elle est multipliée par les naissances au Québec (moyennes par décennie, ISQ). Depuis 1980, ce sont les naissances de Retraite Québec. Chaque année de naissance est pondérée par la probabilité d'être encore en vie (table de survie du Québec, 2019, Statistique Canada). C'est une estimation : la table de 2019 surestime un peu la survie des générations anciennes, et les migrations sont ignorées.`,
+    `Estimated median age: today's age of half of the living people with this name. Before 1980, the name's share comes from Duchesne (1997), spliced to Retraite Québec, and is multiplied by births in Quebec (decade averages, ISQ). Since 1980, births come from Retraite Québec. Each birth year is weighted by the probability of still being alive (Quebec life table, 2019, Statistics Canada). It is an estimate: the 2019 table slightly overstates survival of older generations, and migration is ignored.`],
   age: [`Âge médian : âge aujourd'hui de la moitié des personnes nées au Québec depuis 1980 qui portent ce prénom (naissances seulement, sans tenir compte des décès ni des migrations). Comme les données commencent en 1980, l'âge est une borne inférieure (« ou plus ») quand le prénom était déjà très donné en 1980, soit au moins la moitié de son sommet : c'est une censure à gauche.`,
         `Median age: today's age of half the people born in Quebec since 1980 with this name (births only, not accounting for deaths or migration). Since the data start in 1980, the age is a lower bound ("or more") when the name was already common in 1980, at least half its peak: this is left censoring.`],
   ia: [`Estimations d'un modèle de langue (Claude Sonnet 5.5, d'Anthropic), interrogé par lots de 20 prénoms avec une consigne fixe et une réponse au format imposé. Échelles de -10 à +10, avec des prénoms d'ancrage dans la consigne pour stabiliser les notes. Le modèle déclare sa confiance (faible, moyenne ou élevée). Ce sont des jugements, pas des mesures : utiles pour explorer, pas pour trancher. Le code et la consigne sont publics sur GitHub.`,
@@ -1104,7 +1106,7 @@ function ouvrirFiche(cle) {
     ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
     ${e && e.signification ? `<span><i>${t("sens", "meaning")}</i> ${esc(e.signification)}</span>` : ""}
     <span><i>${t("pointe", "peak")}</i> ${d.pk || fmt(null)}</span>
-    ${d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
+    ${ageEstime(d) != null ? `<span title="${t("Personnes vivantes, nées depuis 1890 : estimation avec Duchesne (1997).", "Living people born since 1890: estimate using Duchesne (1997).")}"><i>${t("âge médian", "median age")}</i> ${t("environ", "about")} ${ageEstime(d)} ${t("ans", "years")}${ib("ageduch")}</span>` : d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
     ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocCeleb(d)}${blocInspi(d)}${blocJeu(d)}
     <details><summary><span><b>${t(`Toutes les caractéristiques ${de(nomAff(d))}`, `All of ${nomAff(d)}'s characteristics`)}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
@@ -1119,7 +1121,7 @@ function ouvrirFiche(cle) {
     ${blocEpoque(d)}
     ${autresSon.length ? `<p class="sous" style="margin:0;font-size:14px">${t("Même prononciation : ", "Same pronunciation: ")}${autresSon.map(x => `${nomAff(x)} (${fmt(x.t)})`).join(", ")} ${t("(naissances depuis 1980).", "(births since 1980).")}</p>` : ""}</div></div>`;
   h += e ? `<div class="facteurs"><h3>${t("Facteurs estimés par IA (confiance ", "AI-estimated factors (confidence: ")}${esc(conf(e.confiance))})${ib("ia")}</h3>${FACTEURS.map(k => facteur(k, e)).join("")}</div>` : "<div></div>";
-  h += `</div><div class="note">${tronque(d) ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
+  h += `</div><div class="note">${tronque(d) && ageEstime(d) == null ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
   // Le bouton « Partager » (créé avec les prénoms semblables) remonte sous la courbe, au moment « tiens donc! ».
   const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".celeb, .inspi, .reperes")].pop();
@@ -1134,7 +1136,7 @@ function dessinerComparaison(d, A) {
   const rang = x => x.c > 0 ? 1 + P.filter(y => y.s === x.s && y.c > x.c).length : null;
   const ligne = (x, coul, principal) => `<tr${principal ? ' class="principal"' : ""}><td><i style="background:${coul}"></i>${nomAff(x)} <small style="color:var(--sourdine)">${x.s === "F" ? t("F", "F") : t("G", "M")}</small></td>
     <td>${x.c > 0 ? fmt(x.c) : t("moins de 5", "under 5")}</td><td>${rang(x) ? ordinal(rang(x)) : fmt(null)}</td>
-    <td>${x.am ? (ANNEE_REF - x.am) + (tronque(x) ? "+" : "") : fmt(null)}</td><td>${x.ep ? dec1(x.ep.ep) : fmt(null)}</td></tr>`;
+    <td>${ageEstime(x) != null ? "≈ " + ageEstime(x) : x.am ? (ANNEE_REF - x.am) + (tronque(x) ? "+" : "") : fmt(null)}</td><td>${x.ep ? dec1(x.ep.ep) : fmt(null)}</td></tr>`;
   el.innerHTML = `<table><thead><tr><th>${t("En comparaison", "Compared")}</th><th>${t("Naissances", "Births")} ${PER}</th><th>${t("Rang", "Rank")}</th><th>${t("Âge médian", "Median age")}</th><th>${t("Époque", "Era")}${ib("ep")}</th></tr></thead><tbody>
     ${ligne(d, css(d.s === "F" ? "--f" : "--m"), true)}${A.map(n => ligne(entreesDe(n)[0], couleurAjout(n), false)).join("")}</tbody></table>
     <div class="note">${t("Rang parmi les prénoms du même sexe (F : filles, G : garçons) pour la période choisie. Âge médian : « + » si le prénom était déjà donné avant 1980. Époque : « Marqué par une époque », de 0 (intemporel) à 10 (daté).", "Rank among names of the same sex (F: girls, M: boys) for the chosen period. Median age: “+” if the name was already given before 1980. Era: “Tied to an era”, from 0 (timeless) to 10 (dated).")}</div>`;
@@ -1178,6 +1180,37 @@ function dessinerCourbe(d) {
     hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(lignesInspi(d)), annotations: etiquettesInspi(d), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
+function kDuch(x, D, T) {
+  let sR = 0, sD = 0;
+  for (let a = 1980; a <= 1982; a++) {
+    const iR = AN.indexOf(a), iD = a - D.a, r = iR >= 0 && T[x.s][iR] && x.y[iR] != null ? 100 * x.y[iR] / T[x.s][iR] : null;
+    if (r != null && iD >= 0 && iD < D.v.length) { sR += r; sD += D.v[iD] / 100; }
+  }
+  return sD > 0.04 && sR > 0.04 ? Math.min(3, Math.max(1 / 3, sR / sD)) : 1;
+}
+/* Âge médian estimé avec Duchesne : personnes encore vivantes qui portent le prénom.
+   Avant 1980 : part (Duchesne, raccordée) × naissances au Québec de ce sexe; depuis 1980 : Retraite Québec.
+   Chaque année de naissance est pondérée par la survie jusqu'à aujourd'hui (table de survie du Québec, 2019,
+   Statistique Canada). Naissances : moyennes annuelles par décennie (ISQ), interpolées; 51,2 % de garçons. */
+const NAIS_DEC = [[1905.5, 67816], [1915.5, 82950], [1925.5, 84902], [1935.5, 78698], [1945.5, 106974], [1955.5, 136642], [1965.5, 118578], [1975.5, 94786]];
+const SURV = {a: [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110],
+  M: [100, 99.5, 99.4, 99.4, 99.4, 99.2, 98.9, 98.6, 98.3, 97.9, 97.4, 96.5, 95.1, 92.9, 89.4, 83.9, 75.4, 63.0, 46.0, 26.3, 9.6, 1.802, .144, .005],
+  F: [100, 99.7, 99.6, 99.6, 99.6, 99.5, 99.4, 99.3, 99.1, 98.9, 98.6, 97.9, 97.0, 95.4, 93.0, 89.1, 82.9, 73.3, 58.8, 39.3, 18.5, 4.874, .577, .027]};
+const interp = (X, Y, x) => { if (x <= X[0]) return Y[0]; if (x >= X[X.length - 1]) return Y[Y.length - 1];
+  const i = X.findIndex(v => v >= x); return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); };
+const AGE_EST = {};
+function ageEstime(x) {
+  const cle = x.n + "|" + x.s, D = DUCH[cle]; if (!D) return null;
+  if (cle in AGE_EST) return AGE_EST[cle];
+  const T = totaux(), k = kDuch(x, D, T), ps = x.s === "M" ? .512 : .488, w = [];
+  for (let i = 0; i < D.v.length && D.a + i < 1980; i++)
+    w.push([D.a + i, k * D.v[i] / 1e4 * ps * interp(NAIS_DEC.map(p => p[0]), NAIS_DEC.map(p => p[1]), D.a + i)]);
+  x.y.forEach((v, i) => w.push([AN[i], v == null ? 2.5 : v]));
+  w.forEach(p => p[1] *= interp(SURV.a, SURV[x.s], ANNEE_REF - p[0]) / 100);
+  const tot = w.reduce((s, p) => s + p[1], 0); let c = 0, an = null;
+  for (const p of w) { c += p[1]; if (c >= tot / 2) { an = p[0]; break; } }
+  return AGE_EST[cle] = tot > 0 && an ? ANNEE_REF - an : null;
+}
 function dessinerCourbe1890(d, autre, A) {
   const T = totaux(), series = [];
   const part = (x, nom, coul) => {
@@ -1188,12 +1221,7 @@ function dessinerCourbe1890(d, autre, A) {
     /* Raccordement des deux séries : sur 1980-1982, premières années couvertes par les deux sources (la fenêtre qui raccorde le mieux, testée sur tous les prénoms), on calcule le rapport
        Retraite Québec / Duchesne et on l'applique à toute la courbe de Duchesne. Le rapport corrige l'écart de population
        (francophones seulement chez Duchesne). Borné entre 1/3 et 3; sans chevauchement fiable, la courbe reste telle quelle. */
-    let sR = 0, sD = 0;
-    for (let a = 1980; a <= 1982; a++) {
-      const iR = AN.indexOf(a), iD = a - D.a, r = iR >= 0 && T[x.s][iR] && x.y[iR] != null ? 100 * x.y[iR] / T[x.s][iR] : null;
-      if (r != null && iD >= 0 && iD < D.v.length) { sR += r; sD += D.v[iD] / 100; }
-    }
-    const k = sD > 0.04 && sR > 0.04 ? Math.min(3, Math.max(1 / 3, sR / sD)) : 1;
+    const k = kDuch(x, D, T);
     // Duchesne s'arrête en 1980 : à partir de là, Retraite Québec (tous les bébés) prend le relais
     const n80 = Math.max(0, Math.min(D.v.length, 1980 - D.a + 1)), ans = D.v.slice(0, n80).map((_, i) => D.a + i);
     series.push({type: "scatter", mode: "lines", name: nom + " (Duchesne)", showlegend: false, x: ans, y: D.v.slice(0, n80).map(v => k * v / 100),
