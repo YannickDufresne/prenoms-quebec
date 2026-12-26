@@ -1094,7 +1094,9 @@ function sommetCourbe(d, en1890) {
 }
 const traitSommet = m => m ? [{type: "line", xref: "x", yref: "y", x0: m.a, x1: m.a, y0: 0, y1: m.v, layer: "below",
   line: {color: css("--encre"), width: 1}, opacity: .35}] : [];
-const etiqSommet = m => m ? [{xref: "x", yref: "y", x: m.a, y: m.v, yanchor: "bottom", yshift: 7, showarrow: false,
+// Près d'un bord, l'étiquette s'aligne vers l'intérieur pour ne pas être coupée
+const ancreSommet = m => { const a0 = courbe1890 ? 1890 : AN[0], f = (m.a - a0) / (DER - a0); return f > .82 ? "right" : f < .18 ? "left" : "center"; };
+const etiqSommet = m => m ? [{xref: "x", yref: "y", x: m.a, y: m.v, yanchor: "bottom", yshift: 7, showarrow: false, xanchor: ancreSommet(m), xshift: {right: 6, left: -6, center: 0}[ancreSommet(m)],
   text: t(`sommet <b>${m.a}</b>`, `peak <b>${m.a}</b>`), font: {size: 11, color: css("--encre")}}] : [];
 const pointSommet = (m, coul) => m ? [{type: "scatter", mode: "markers", x: [m.a], y: [m.v], hoverinfo: "skip", showlegend: false,
   marker: {size: 8, color: coul, line: {width: 2, color: css("--bg")}}}] : [];
