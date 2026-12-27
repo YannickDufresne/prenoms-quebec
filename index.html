@@ -709,7 +709,7 @@ function semblables(d0, k = 8) {
    Dans l'esprit des systèmes de recommandation « par critique » (Burke, Hammond et Young, 1997, FindMe). */
 const DIRS = [["proche", "tout près", "closest"], ["rare", "plus rare", "rarer"], ["courant", "plus courant", "more common"],
   ["classique", "plus classique", "more classic"], ["moderne", "plus moderne", "more modern"], ["doux", "plus doux", "softer"]];
-let dirSembl = "proche", nSembl = 6, semblD = null;
+let dirSembl = "proche", nSembl = 3, semblD = null;   // 3 au départ : le bloc ne doit pas écraser « en bref »
 const recent = d => d.y.slice(-5).reduce((s, v) => s + (v || 0), 0);
 const DIR_OK = {
   proche: () => true,
@@ -751,12 +751,12 @@ function rendreSembl() {
     <div class="lignes">${vus.length ? vus.map(c => { const n = recent(c.d);
       return `<button type="button" class="ligne" data-q="${esc(c.d.n)}"><span class="nom">${nomAff(c.d)}</span><span class="pourquoi">${raisonSembl(c, xs)}</span>${sparkSembl(c.d)}<span class="nb">${n >= 5 ? fmt(n) : t("moins de 5", "under 5")} <span class="fl">${flecheTend(c.d.tr)}</span><small>${t(`bébés ${DER - 4}-${DER}`, `babies ${DER - 4}-${DER}`)}</small></span></button>`; }).join("")
       : `<p class="petit">${t(`Aucun prénom proche n'est ${DIRS.find(d => d[0] === dirSembl)[1]} que ${nomAff(x0)}.`, `No close name is ${DIRS.find(d => d[0] === dirSembl)[2]} than ${nomAff(x0)}.`)}</p>`}</div>
-    ${L.length > nSembl ? `<button type="button" class="plus-sembl">${t("Voir 6 de plus", "Show 6 more")}</button>` : ""}</div>`;
+    ${L.length > nSembl ? `<button type="button" class="plus-sembl">${t("Voir plus de prénoms", "Show more names")}</button>` : ""}</div>`;
   placerSembl();
 }
 document.addEventListener("click", ev => {
-  const b = ev.target.closest(".sembl .dirs button"); if (b) { dirSembl = b.dataset.dir; nSembl = 6; rendreSembl(); return; }
-  if (ev.target.closest(".sembl .plus-sembl")) { nSembl += 6; rendreSembl(); }
+  const b = ev.target.closest(".sembl .dirs button"); if (b) { dirSembl = b.dataset.dir; nSembl = 3; rendreSembl(); return; }
+  if (ev.target.closest(".sembl .plus-sembl")) { nSembl += 5; rendreSembl(); }
 });
 let derniereVedette = "";
 const EXEMPLES = {"": ["JEANNE", "NOAH", "ALICE", "FELIX"], F: ["JEANNE", "ALICE", "ROSE", "LEA"], M: ["NOAH", "FELIX", "LOUIS", "ARTHUR"], E: ["LOU", "EDEN", "CHARLIE", "SACHA"]};
@@ -813,7 +813,7 @@ function resumeRecherche() {
       <span class="petit">${p1.tr === "trop rare" ? t("trop peu de naissances pour une tendance", "too few births for a trend") : t("tendance : ", "trend: ") + tend(p1.tr)}</span>${ib("rang")}</div>
       ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>${t("Aussi", "Also")} ${fmt(p2.t)} ${gs(p2)} ${t("depuis 1980", "since 1980")}${p2.d ? t(`, dont ${fmt(p2.d)} en ${DER}`, `, including ${fmt(p2.d)} in ${DER}`) : ""}.</div>` : ""}
 `;
-    if (!semblD || semblD.n !== p1.n) { dirSembl = "proche"; nSembl = 6; }
+    if (!semblD || semblD.n !== p1.n) { dirSembl = "proche"; nSembl = 3; }
     semblD = p1; rendreSembl();
     sel("q-sembl").insertAdjacentHTML("beforeend", `<button class="vers-nuage" id="vers-nuage">${t(`Voir ${nomAff(p1)} dans la constellation des prénoms`, `See ${nomAff(p1)} in the name constellation`)} <span aria-hidden="true">↓</span></button>`);
     sel("vers-nuage").onclick = () => sel("v-nuage").scrollIntoView({behavior: "smooth", block: "start"});
