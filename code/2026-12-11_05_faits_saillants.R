@@ -92,11 +92,11 @@ conc <- L %>% group_by(sexe, annee) %>% arrange(desc(n)) %>%
   summarise(top10 = sum(head(n, 10)) / sum(n), .groups = "drop")
 c0 <- filter(conc, sexe == "F", annee == A0)$top10; c1 <- filter(conc, sexe == "F", annee == A1)$top10
 ajouter("concentration",
-  sprintf("En %d, le prénom le plus populaire, %s, a été donné à %d filles, et %s à %d garçons. En %d, le no 1, %s, n'a été donné qu'à %d filles. Les 10 prénoms les plus populaires couvraient %s des filles en %d, contre %s aujourd'hui : les parents choisissent des prénoms bien plus variés.",
-          A0, propre(t0F$prenom), t0F$n, propre(t0M$prenom), t0M$n, A1, propre(t1F$prenom), t1F$n, pct(c0), A0, pct(c1)),
+  sprintf("Les parents choisissent des prénoms bien plus variés qu'avant : les 10 prénoms les plus donnés couvraient %s des filles en %d, contre %s en %d.",
+          pct(c0), A0, pct(c1), A1),
   serie(conc, "top10"), "Part des naissances portant l'un des 10 prénoms les plus donnés de l'année.",
-  sprintf("In %d, the most popular name, %s, was given to %d girls, and %s to %d boys. In %d, the no. 1, %s, was given to only %d girls. The 10 most popular names covered %s of girls in %d, compared with %s today: parents choose far more varied names.",
-          A0, propre(t0F$prenom), t0F$n, propre(t0M$prenom), t0M$n, A1, propre(t1F$prenom), t1F$n, pcte(c0), A0, pcte(c1)),
+  sprintf("Parents choose far more varied names than before: the 10 most popular names covered %s of girls in %d, compared with %s in %d.",
+          pcte(c0), A0, pcte(c1), A1),
   "Share of births with one of the year's 10 most popular names.")
 
 #### 2. Les plus longs règnes au no 1 ####

@@ -122,6 +122,12 @@ E_liste <- E %>%
 # Faits saillants (script 05), si disponibles
 f_faits <- sort(list.files("donnees", pattern = "_faits\\.json$", full.names = TRUE), decreasing = TRUE)
 FAITS <- if (length(f_faits) > 0) fromJSON(f_faits[1], simplifyVector = FALSE) else list()
+# Faits tirés du livre de Duchesne (script 15), ajoutés à la suite
+f_fd <- sort(list.files("donnees", pattern = "_faits_duchesne\\.json$", full.names = TRUE), decreasing = TRUE)
+if (length(f_fd) > 0) {   # un fait Duchesne qui porte l'identifiant d'un fait du script 05 le remplace (ex. prenoms_parents, revu avec l'âge estimé)
+  FD <- fromJSON(f_fd[1], simplifyVector = FALSE); ids <- vapply(FD, `[[`, "", "id")
+  FAITS <- c(Filter(function(f) !(f$id %in% ids), FAITS), FD)
+}
 
 # Inspirations probables (pilote du 17 décembre 2026 : références culturelles sourcées et pics inexpliqués)
 f_insp <- sort(list.files("donnees", pattern = "_inspirations\\.json$", full.names = TRUE), decreasing = TRUE)
@@ -130,6 +136,9 @@ INSP <- if (length(f_insp) > 0) fromJSON(f_insp[1], simplifyVector = FALSE) else
 # Personnes célèbres par prénom (script 12, Wikidata, version compacte)
 f_celeb <- sort(list.files("donnees", pattern = "_celebrites_site\\.json$", full.names = TRUE), decreasing = TRUE)
 CELEB <- if (length(f_celeb) > 0) fromJSON(f_celeb[1], simplifyVector = FALSE) else list()
+# Courbes d'avant 1980 numérisées du livre de Louis Duchesne (1997), en centièmes de % (script 14)
+f_duch <- sort(list.files("donnees", pattern = "_duchesne_site\\.json$", full.names = TRUE), decreasing = TRUE)
+DUCH <- if (length(f_duch) > 0) fromJSON(f_duch[1], simplifyVector = FALSE) else list()
 
 donnees <- list(
   meta = list(annees = annees,
@@ -145,6 +154,7 @@ donnees <- list(
   faits = FAITS,
   insp = INSP,
   celeb = CELEB,
+  duch = DUCH,
   jm = JM
 )
 
