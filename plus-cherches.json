@@ -1,6 +1,6 @@
 {
  "periode": "7 derniers jours",
- "maj": "2026-12-26T21:00Z",
+ "maj": "2026-12-27T05:00Z",
  "prenoms": [
   {
    "n": "SERGE",
@@ -11,16 +11,12 @@
    "c": 6
   },
   {
-   "n": "MIKA",
+   "n": "EDOUARD",
    "c": 5
   },
   {
-   "n": "EDOUARD",
-   "c": 4
-  },
-  {
-   "n": "HENRI",
-   "c": 4
+   "n": "MIKA",
+   "c": 5
   },
   {
    "n": "KARINE",
@@ -36,6 +32,10 @@
   },
   {
    "n": "EUGENE",
+   "c": 3
+  },
+  {
+   "n": "HENRI",
    "c": 3
   },
   {
@@ -79,7 +79,7 @@
    "c": 2
   },
   {
-   "n": "GUILLAUME",
+   "n": "JUDE",
    "c": 2
   }
  ]
