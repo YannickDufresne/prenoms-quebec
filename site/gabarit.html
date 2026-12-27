@@ -94,6 +94,12 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 #q-fiche .reperes span.large{grid-column:1/-1;font-size:15px;font-weight:500}
 @media(min-width:700px){#q-fiche .reperes{grid-template-columns:repeat(4,auto);column-gap:22px}}
 #q-fiche .reperes span .info{vertical-align:2px}
+#q-fiche .reperes .sur{font-size:13px;font-weight:400;color:var(--sourdine)}
+#q-fiche .reperes .jauge{display:block;position:relative;height:2px;margin:9px 4px 4px;background:color-mix(in srgb,var(--encre) 25%,transparent);padding:0;border:0}
+#q-fiche .reperes .jauge::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:8px;background:color-mix(in srgb,var(--encre) 35%,transparent)}
+#q-fiche .reperes .jauge b{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--encre)}
+#q-fiche .reperes .bornes{display:flex;justify-content:space-between;padding:0;border:0;font-size:11px;font-weight:400;color:var(--sourdine)}
+.sembl{margin:18px 0 6px;padding:14px 16px 12px;border:1.5px solid var(--encre);border-radius:18px}
 #q-fiche .reperes span i{display:block;font-style:normal;font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--sourdine);margin-bottom:2px}
 #q-fiche details{margin-top:12px;background:var(--bg);border-radius:18px;padding:4px 16px}
 #q-fiche summary{cursor:pointer;padding:12px 0;color:var(--encre);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -130,8 +136,8 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .sexe-nom button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--encre);font-weight:600}
 .sexe-nom small,.sembl small{color:var(--sourdine);font-weight:400}
 .sembl{margin-top:14px}.sembl-sous{margin:2px 0 0;font-size:14px;color:var(--sourdine)}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
-#q-sembl button{border:0;background:var(--bg);border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font:inherit;font-size:15px;color:var(--encre);cursor:pointer}
-#q-sembl button:hover{background:var(--encre);color:var(--bg)}#q-sembl .petit{font-size:13px;color:var(--sourdine)}
+#q-sembl button,.sembl button{border:0;background:var(--bg);border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font:inherit;font-size:15px;color:var(--encre);cursor:pointer}
+#q-sembl button:hover,.sembl button:hover{background:var(--encre);color:var(--bg)}#q-sembl .petit{font-size:13px;color:var(--sourdine)}
 
 .cherche label{display:block;font-size:13px;color:var(--sourdine)}
 .tete-cherche{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:6px}
@@ -277,7 +283,7 @@ h1 a:hover{opacity:.8}
 .axe-y{position:absolute;left:21px;top:calc(50% - 30px);transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;z-index:2}
 #q-sembl .vers-nuage{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;background:var(--encre);color:var(--bg);font:inherit;font-size:15px;padding:10px 16px;cursor:pointer}
 #q-sembl .vers-nuage:hover{background:var(--accent)}
-#q-res .info,#q-sembl .info,#q-fiche .info,.cherche .info,.info{display:inline-grid;place-items:center;width:13px;height:13px;padding:0;margin:0 0 0 5px;border-radius:50%;border:1px solid currentColor;background:transparent;color:var(--sourdine);font:700 8.5px/1 Nunito,sans-serif;cursor:pointer;vertical-align:super;opacity:.55;position:relative}
+#q-res .info,#q-sembl .info,.sembl .info,#q-fiche .info,.cherche .info,.info{display:inline-grid;place-items:center;width:13px;height:13px;padding:0;margin:0 0 0 5px;border-radius:50%;border:1px solid currentColor;background:transparent;color:var(--sourdine);font:700 8.5px/1 Nunito,sans-serif;cursor:pointer;vertical-align:super;opacity:.55;position:relative}
 /* zone de clic plus grande que le petit cercle */
 .info::after{content:"";position:absolute;inset:-8px}
 #q-res .info:hover,#q-sembl .info:hover,.info:hover,.info:focus-visible{opacity:1;color:var(--accent);background:transparent}
@@ -1132,7 +1138,8 @@ function ouvrirFiche(cle) {
     ${e ? `<span><i>${t("origine", "origin")}</i> ${esc(orig(e.origine_categorie))}</span>` : ""}
     <span><i>${t("sommet", "peak")}</i> ${(sommetPart(d) || {}).a || d.pk || fmt(null)}</span>
     ${ageEstime(d) != null ? `<span title="${t("Personnes vivantes, nées depuis 1890 : estimation avec Duchesne (1997).", "Living people born since 1890: estimate using Duchesne (1997).")}"><i>${t("âge médian", "median age")}</i> ≈ ${ageEstime(d)} ${t("ans", "years")}${ib("ageduch")}</span>` : d.am ? `<span${tronque(d) ? ` title="${t("Déjà donné avant 1980 : l'âge réel est sans doute plus élevé.", "Already given before 1980: the real age is probably higher.")}"` : ""}><i>${t("âge médian", "median age")}</i> ${ANNEE_REF - d.am} ${t("ans", "years")}${tronque(d) ? t(" ou plus", " or more") : ""}${ib("age")}</span>` : ""}
-    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)}</span>` : ""}</div>${blocCeleb(d)}${blocInspi(d)}${blocJeu(d)}
+    ${e ? `<span><i>${t("tradition québécoise", "Quebec tradition")}</i> ${signe(+e.quebecitude)} <small class="sur">${t("sur 10", "out of 10")}</small>${ib("ia")}
+      <span class="jauge" aria-hidden="true"><b style="left:${(+e.quebecitude + 10) * 5}%"></b></span><span class="bornes"><small>${t("nouveau ici", "new here")}</small><small>${t("très traditionnel", "very traditional")}</small></span></span>` : ""}</div>${blocCeleb(d)}${blocInspi(d)}${blocJeu(d)}
     <details><summary><span><b>${t(`Toutes les caractéristiques ${de(nomAff(d))}`, `All of ${nomAff(d)}'s characteristics`)}</b><small>${t("prononciation, sonorité, diminutifs, rang en France et aux États-Unis…", "pronunciation, sound, nicknames, rank in France and the US…")}</small></span><i aria-hidden="true">+</i></summary><div class="grille"><div>
     <dl class="rang"><dt>${t("Part de filles", "Share of girls")}</dt><dd>${d.pf == null ? fmt(null) : Math.round(d.pf * 100) + t(" %", "%")}</dd>`;
   if (e) {
@@ -1149,6 +1156,7 @@ function ouvrirFiche(cle) {
   h += `</div><div class="note">${tronque(d) && ageEstime(d) == null ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
   // Le bouton « Partager » (créé avec les prénoms semblables) remonte sous la courbe, au moment « tiens donc! ».
+  const sb = sel("q-sembl").querySelector(".sembl"), br = sel("q-fiche").querySelector(".bref"); if (sb && br) br.before(sb);
   const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".celeb, .inspi, .reperes")].pop();
   if (bp && an) an.after(bp);
   dessinerCourbe(d);
@@ -1310,7 +1318,9 @@ function dessinerFait(svg, g) {
     });
     const nomsLongs = g.series.every(t => t.sexe === "F" || t.sexe === "M") && g.series.some(t => !estSexeNom(t.nom)) ? Math.max(...g.series.map(t => t.nom.length)) * 7 : 0;
     const L = 8, R = W - 64 - nomsLongs, T = multi ? ly + 26 : 10, B = H - 20;
-    const X = i => L + (R - L) * i / (xs.length - 1), Y = v => B - (B - T) * (v - lo) / (hi - lo);
+    // Avec un repère, les données commencent sous son étiquette (et laissent la place au chiffre posé au-dessus d'un point)
+    const Td = T + ((g.reperes || []).length ? 30 : 0);
+    const X = i => L + (R - L) * i / (xs.length - 1), Y = v => B - (B - Td) * (v - lo) / (hi - lo);
     h += `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="${css("--ligne")}"/>`;
     h += `<text x="${L}" y="${H - 4}" font-size="12" fill="${css("--sourdine")}">${xs[0]}</text><text x="${R}" y="${H - 4}" font-size="12" text-anchor="end" fill="${css("--sourdine")}">${xs[xs.length - 1]}</text>`;
     // Repères optionnels (ex. date d'une diffusion) : ligne pointillée et petite étiquette.
@@ -1321,11 +1331,14 @@ function dessinerFait(svg, g) {
       const pts = t.y.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
       h += `<polyline points="${pts.join(" ")}" fill="none" stroke="${coul(t.sexe)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
       const k = t.y.length - 1, v = t.y[k];
-      if (v != null) { h += `<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="${coul(t.sexe)}"/>`; fin.push({y: Y(v), txt: `${EN ? String(v) : String(v).replace(".", ",")}${g.unite === "%" ? (EN ? "%" : " %") : ""}`, nom: t.nom}); }
+      // Fait lié à un événement : le chiffre est posé sur l'année qui suit (celle dont parle le texte), et le bout de courbe ne porte que le nom.
+      const r0 = (g.reperes || [])[0], kr = r0 ? xs.indexOf(r0.an + 1) : -1;
+      if (kr >= 0 && t.y[kr] != null) h += `<circle cx="${X(kr)}" cy="${Y(t.y[kr])}" r="3.5" fill="${coul(t.sexe)}"/><text x="${X(kr) + 6}" y="${Y(t.y[kr]) - 6}" font-size="12" font-weight="700" fill="${css("--encre")}">${t.y[kr]}</text>`;
+      if (v != null) { h += `<circle cx="${X(k)}" cy="${Y(v)}" r="${kr >= 0 ? 2.5 : 3.5}" fill="${coul(t.sexe)}"/>`; fin.push({y: Y(v), txt: kr >= 0 ? "" : `${EN ? String(v) : String(v).replace(".", ",")}${g.unite === "%" ? (EN ? "%" : " %") : ""}`, nom: t.nom, ev: kr >= 0}); }
     });
     fin.sort((a, b) => a.y - b.y); for (let i = 1; i < fin.length; i++) if (fin[i].y - fin[i - 1].y < 15) fin[i].y = fin[i - 1].y + 15;
     const parSexe = g.series.every(t => t.sexe === "F" || t.sexe === "M");
-    fin.forEach(f => h += `<text x="${R + 8}" y="${f.y + 4}" font-size="12" fill="${css("--encre")}">${f.txt}${g.series.length > 1 && parSexe ? " " + (estSexeNom(f.nom) ? f.nom.charAt(0) : f.nom) : ""}</text>`);
+    fin.forEach(f => h += `<text x="${R + 8}" y="${f.y + 4}" font-size="12" fill="${css("--encre")}">${f.ev ? esc(f.nom) : f.txt + (g.series.length > 1 && parSexe ? " " + (estSexeNom(f.nom) ? f.nom.charAt(0) : f.nom) : "")}</text>`);
     if (!parSexe && g.series.length > 1) h += leg;
   } else if (g.type === "barres") {
     const n = g.libelles.length, mx = Math.max(...g.valeurs), lab = Math.min(110, W * .28), R = W - 70, hb = Math.min(16, (H - 4) / n - 6);

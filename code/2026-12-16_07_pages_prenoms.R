@@ -61,6 +61,66 @@ celeb_html <- function(n, s, nom) {
 info <- function(n, k) { e <- D$e[[n]]; if (is.null(e) || vide(e[[k]])) NA else e[[k]] }
 princ <- princ %>% mutate(nom = map_chr(n, propre), orig = map_chr(n, info, "origine_categorie"), api = map_chr(n, info, "api_fr"))
 
+#### Courbe depuis 1890 : Duchesne (1997) en pointillés jusqu'en 1980, raccordé à Retraite Québec (même méthode que le site) ####
+TOTS <- list(F = Reduce(`+`, map(P$y[P$s == "F"], ~ coalesce(.x, 0))), M = Reduce(`+`, map(P$y[P$s == "M"], ~ coalesce(.x, 0))))
+# Âge médian estimé avec Duchesne (même méthode que le site) : personnes vivantes; avant 1980, part raccordée
+# × naissances au Québec (moyennes par décennie, ISQ; 51,2 % de garçons); pondéré par la survie (Québec, 2019, StatCan)
+NAIS_DEC <- list(a = c(1905.5, 1915.5, 1925.5, 1935.5, 1945.5, 1955.5, 1965.5, 1975.5), n = c(67816, 82950, 84902, 78698, 106974, 136642, 118578, 94786))
+SURV <- list(a = c(0, 1, seq(5, 110, 5)),
+  M = c(100, 99.5, 99.4, 99.4, 99.4, 99.2, 98.9, 98.6, 98.3, 97.9, 97.4, 96.5, 95.1, 92.9, 89.4, 83.9, 75.4, 63.0, 46.0, 26.3, 9.6, 1.802, .144, .005),
+  F = c(100, 99.7, 99.6, 99.6, 99.6, 99.5, 99.4, 99.3, 99.1, 98.9, 98.6, 97.9, 97.0, 95.4, 93.0, 89.1, 82.9, 73.3, 58.8, 39.3, 18.5, 4.874, .577, .027))
+age_estime <- function(n, sx, y) {
+  du <- D$duch[[paste0(n, "|", sx)]]; if (is.null(du)) return(NA)
+  an <- du$a + seq_along(du$v) - 1; v <- unlist(du$v) / 100; rq <- 100 * y / TOTS[[sx]]
+  w <- 1980:1982; sR <- sum(rq[match(w, AN)], na.rm = TRUE); sD <- sum(v[match(w, an)], na.rm = TRUE)
+  k <- if (sD > 0.04 && sR > 0.04) min(3, max(1/3, sR / sD)) else 1
+  g <- an < 1980; ps <- if (sx == "M") .512 else .488
+  A <- c(an[g], AN); N <- c(k * v[g] / 100 * ps * approx(NAIS_DEC$a, NAIS_DEC$n, an[g], rule = 2)$y, ifelse(is.na(y), 2.5, y))
+  N <- N * approx(SURV$a, SURV[[sx]], REF - A, rule = 2)$y / 100
+  if (sum(N) <= 0) return(NA)
+  REF - A[which(cumsum(N) >= sum(N) / 2)[1]]
+}
+# Sommet depuis 1890 (part des naissances, Duchesne raccordé jusqu'en 1980 puis Retraite Québec), comme sur le site
+sommet_1890 <- function(n, sx, y, defaut) {
+  du <- D$duch[[paste0(n, "|", sx)]]; if (is.null(du)) return(defaut)
+  an <- du$a + seq_along(du$v) - 1; v <- unlist(du$v) / 100; rq <- 100 * ifelse(is.na(y), 2.5, y) / TOTS[[sx]]
+  w <- 1980:1982; sR <- sum(rq[match(w, AN)], na.rm = TRUE); sD <- sum(v[match(w, an)], na.rm = TRUE)
+  k <- if (sD > 0.04 && sR > 0.04) min(3, max(1/3, sR / sD)) else 1
+  A <- c(an[an <= 1980], AN[AN > 1980]); V <- c(k * v[an <= 1980], rq[AN > 1980]); A[which.max(V)]
+}
+courbe1890 <- function(n, L) {
+  ser <- map(seq_len(nrow(L)), function(i) {
+    sx <- L$s[i]; y <- L$y[[i]]; rq <- 100 * y / TOTS[[sx]]
+    du <- D$duch[[paste0(n, "|", sx)]]
+    if (is.null(du)) return(list(s = sx, rq = rq, an = NULL, v = NULL))
+    an <- du$a + seq_along(du$v) - 1; v <- unlist(du$v) / 100
+    w <- 1980:1982; sR <- sum(rq[match(w, AN)], na.rm = TRUE); sD <- sum(v[match(w, an)], na.rm = TRUE)
+    k <- if (sD > 0.04 && sR > 0.04) min(3, max(1/3, sR / sD)) else 1
+    garde <- an <= 1980
+    list(s = sx, rq = rq, an = an[garde], v = k * v[garde]) })
+  if (all(map_lgl(ser, ~ is.null(.x$an)))) return("")
+  W <- 640; H <- 210; g <- 54; b <- 28
+  ymax <- max(unlist(map(ser, ~ c(.x$rq, .x$v))), na.rm = TRUE); ymax <- if (ymax >= 2) ceiling(ymax) else ceiling(ymax * 10) / 10
+  X <- function(a) g + (a - 1890) / (DER - 1890) * (W - g - 8)
+  Y <- function(v) H - b - v / ymax * (H - b - 26)
+  axes <- paste0(sprintf('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#efe2df"/>', g, H - b, W - 8, H - b),
+    paste(sprintf('<text x="%.0f" y="%d" text-anchor="%s">%d</text>', X(c(1890, 1920, 1950, 1980, DER)), H - 4, c("start", "middle", "middle", "middle", "end"), c(1890, 1920, 1950, 1980, DER)), collapse = ""),
+    sprintf('<text x="%d" y="%.0f" text-anchor="end">%s %%</text><text x="%d" y="%.0f" text-anchor="end">0</text>', g - 6, Y(ymax) + 4, sub("\\.", ",", format(ymax)), g - 6, Y(0) + 4))
+  lignes <- map_chr(ser, function(z) {
+    col <- if (z$s == "F") "#d0567f" else "#3b78bd"
+    ok <- !is.na(z$rq)
+    plein <- sprintf('<polyline fill="none" stroke="%s" stroke-width="2.5" stroke-linejoin="round" points="%s"/>', col, paste(sprintf("%.1f,%.1f", X(AN[ok]), Y(z$rq[ok])), collapse = " "))
+    pt <- if (!is.null(z$an)) sprintf('<polyline fill="none" stroke="%s" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="0.1 5" points="%s"/>', col, paste(sprintf("%.1f,%.1f", X(z$an), Y(z$v)), collapse = " ")) else ""
+    # sommet : trait fin jusqu'à l'axe, point sur la courbe et année au-dessus
+    A <- c(z$an, AN[AN > 1980 & ok]); V <- c(z$v, z$rq[AN > 1980 & ok]); j <- which.max(V)
+    som <- if (length(j) && !is.null(z$an)) sprintf('<line x1="%1$.1f" y1="%2$.1f" x2="%1$.1f" y2="%3$.1f" stroke="#3a3340" stroke-opacity=".35"/><circle cx="%1$.1f" cy="%3$.1f" r="4.5" fill="%4$s" stroke="#fff" stroke-width="2"/><text x="%7$.1f" y="%5$.1f" text-anchor="%8$s" style="font-size:13px;fill:#3a3340">sommet <tspan style="font-weight:700">%6$d</tspan></text>',
+      X(A[j]), Y(0), Y(V[j]), col, max(12, Y(V[j]) - 9), A[j],
+      X(A[j]) + c(end = 6, start = -6, middle = 0)[[anc <- if (A[j] > 1890 + .82 * (DER - 1890)) "end" else if (A[j] < 1890 + .18 * (DER - 1890)) "start" else "middle"]], anc) else ""
+    paste0(pt, plein, som) })
+  paste0(sprintf('<svg viewBox="0 0 %d %d" role="img" aria-label="Part des naissances, 1890-%d">%s%s</svg>', W, H, DER, axes, paste(lignes, collapse = "")),
+    '<p class="sous">Pointillés, de 1890 à 1980 : Louis Duchesne, <i>Les prénoms</i> (1997), francophones nés au Québec, ajusté au niveau de Retraite Québec sur 1980-1982. Trait plein : Retraite Québec, tous les bébés.</p>')
+}
+
 #### Courbe en SVG (filles en rose, garçons en bleu; années masquées à 2,5) ####
 courbe <- function(L) {
   W <- 640; H <- 210; g <- 44; b <- 28
@@ -124,9 +184,10 @@ for (i in seq_len(nrow(princ))) {
   sexe_txt <- if (pr$s == "F") "filles" else "garçons"
   rang <- if (!is.na(pr$d) && pr$d > 0 && !is.na(pr$r)) sprintf("%s<sup>e</sup> chez les %s", pr$r, sexe_txt) else "moins de 5 bébés"
   v <- ifelse(is.na(pr$y[[1]]), 2.5, pr$y[[1]]); tronq <- v[1] >= .5 * max(v)
-  age <- if (!is.na(pr$am)) paste0(REF - pr$am, " ans", if (tronq) " ou plus" else "") else "n.d."
-  chiffres <- sprintf('<div class="chiffres"><div><b>%s</b><span>bébés depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>année de pointe</span></div><div><b>%s</b><span>âge médian</span></div></div>',
-    nbr(pr$tt), min(AN), if (!is.na(pr$d) && pr$d > 0) nbr(pr$d) else "&lt; 5", DER, rang, ifelse(is.na(pr$pk), "n.d.", pr$pk), age)
+  ae <- age_estime(n, pr$s, pr$y[[1]])
+  age <- if (!is.na(ae)) paste0("environ ", ae, " ans") else if (!is.na(pr$am)) paste0(REF - pr$am, " ans", if (tronq) " ou plus" else "") else "n.d."
+  chiffres <- sprintf('<div class="chiffres"><div><b>%s</b><span>bébés depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>sommet</span></div><div><b>%s</b><span>âge médian</span></div></div>',
+    nbr(pr$tt), min(AN), if (!is.na(pr$d) && pr$d > 0) nbr(pr$d) else "&lt; 5", DER, rang, sommet_1890(n, pr$s, pr$y[[1]], ifelse(is.na(pr$pk), "n.d.", pr$pk)), age)
   e <- D$e[[n]]
   fiche <- if (!is.null(e)) sprintf('<h2>Origine et sens</h2><dl>%s%s%s%s%s</dl>',
     if (!vide(e$origine_categorie)) sprintf("<dt>Origine</dt><dd>%s%s</dd>", esc(e$origine_categorie), if (!vide(e$origine_detail)) paste0(" : ", esc(e$origine_detail)) else "") else "",
@@ -148,7 +209,8 @@ for (i in seq_len(nrow(princ))) {
   page <- paste0(tete(sprintf("%s : popularité du prénom au Québec, origine et sens · Petit nom", nom), desc, url, paste0(url, "apercu.png")),
     sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">%s%s</p></header><main>', esc(nom), genre,
             if (length(graphies)) paste0(" · aussi écrit ", esc(paste(graphies, collapse = ", "))) else ""),
-    chiffres, "<h2>Naissances par année au Québec</h2>", courbe(L), insp_html(n, pr$s), celeb_html(n, pr$s, nom), fiche, liens,
+    chiffres, (function(c9) if (nzchar(c9)) paste0("<h2>Part des naissances au Québec depuis 1890</h2>", c9) else "")(courbe1890(n, L)),
+    "<h2>Naissances par année au Québec</h2>", courbe(L), insp_html(n, pr$s), celeb_html(n, pr$s, nom), fiche, liens,
     sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
   if (pr$sl %in% mixtes) page <- sub("<h2>Naissances par année au Québec</h2>", sprintf('<p>Voir seulement : <a href="/prenom/%s/filles/">les filles</a> · <a href="/prenom/%s/garcons/">les garçons</a></p><h2>Naissances par année au Québec</h2>', pr$sl, pr$sl), page, fixed = TRUE)
   dir.create(file.path("site/prenom", pr$sl), showWarnings = FALSE)
@@ -161,15 +223,16 @@ for (i in seq_len(nrow(princ))) {
     ts <- sum(Ls$t); ds <- sum(Ls$d, na.rm = TRUE); mot <- if (sx == "F") "filles" else "garçons"; autre <- if (sx == "F") "garçons" else "filles"
     vs <- ifelse(is.na(y), 2.5, y); tq <- vs[1] >= .5 * max(vs)
     rg <- if (ds > 0 && !is.na(p1$r)) sprintf("%s<sup>e</sup> chez les %s", p1$r, mot) else "moins de 5 bébés"
-    ch <- sprintf('<div class="chiffres"><div><b>%s</b><span>%s depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>année de pointe</span></div><div><b>%s</b><span>âge médian</span></div></div>',
-      nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "&lt; 5", DER, rg, ifelse(is.na(p1$pk), "n.d.", p1$pk),
-      if (!is.na(p1$am)) paste0(REF - p1$am, " ans", if (tq) " ou plus" else "") else "n.d.")
+    ch <- sprintf('<div class="chiffres"><div><b>%s</b><span>%s depuis %d</span></div><div><b>%s</b><span>en %d (%s)</span></div><div><b>%s</b><span>sommet</span></div><div><b>%s</b><span>âge médian</span></div></div>',
+      nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "&lt; 5", DER, rg, sommet_1890(p1$n, sx, p1$y[[1]], ifelse(is.na(p1$pk), "n.d.", p1$pk)),
+      if (!is.na(ae <- age_estime(p1$n, sx, p1$y[[1]]))) paste0("environ ", ae, " ans") else if (!is.na(p1$am)) paste0(REF - p1$am, " ans", if (tq) " ou plus" else "") else "n.d.")
     us <- sprintf("%s/prenom/%s/%s/", site_url, pr$sl, DOSS[[sx]])
     ds_txt <- sprintf("%s, prénom de %s au Québec : %s %s depuis %d, dont %s en %d. Aussi donné aux %s.", nom, if (sx == "F") "fille" else "garçon",
                       nbr(ts), mot, min(AN), if (ds > 0) nbr(ds) else "moins de 5", DER, autre)
     ps <- paste0(tete(sprintf("%s (%s) : popularité au Québec · Petit nom", nom, mot), ds_txt, us, paste0(us, "apercu.png")),
       sprintf('<header><a class="site" href="/">Petit nom</a><h1>%s</h1><p class="sous">Prénom de %s · aussi donné aux %s</p></header><main>', esc(nom), if (sx == "F") "fille" else "garçon", autre),
-      ch, sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), insp_html(p1$n, sx), celeb_html(p1$n, sx, nom), fiche,
+      ch, (function(c9) if (nzchar(c9)) paste0(sprintf("<h2>Part des naissances au Québec depuis 1890, %s</h2>", mot), c9) else "")(courbe1890(p1$n, tibble(s = sx, y = list(y)))),
+      sprintf("<h2>Naissances par année au Québec, %s</h2>", mot), courbe(tibble(s = sx, y = list(y))), insp_html(p1$n, sx), celeb_html(p1$n, sx, nom), fiche,
       sprintf('<p><a href="/prenom/%s/">Tout sur %s (filles et garçons)</a></p>', pr$sl, esc(nom)),
       sprintf('<a class="bouton" href="/?q=%s">Explorer %s dans Petit nom →</a>', URLencode(nom, reserved = TRUE), esc(nom)), pied)
     dir.create(file.path("site/prenom", pr$sl, DOSS[[sx]]), showWarnings = FALSE)

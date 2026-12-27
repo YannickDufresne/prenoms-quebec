@@ -162,10 +162,10 @@ dur <- function(x) str_detect(x, "K|Q|X|C[AOU]|C$|CH?L|CR")
 sd <- simple(L) %>% group_by(sexe, annee) %>% summarise(part = sum(n[dur(prenom)]) / sum(n), .groups = "drop")
 s0 <- filter(sd, annee == A0); s1 <- filter(sd, annee == A1)
 ajouter("sons_durs",
-  sprintf("Contrairement à ce qu'on pourrait croire, les sons durs comme le « k » reculent chez les filles : %s d'entre elles portaient un prénom avec ce son en %d, contre %s en %d. Chez les garçons, la baisse est moins marquée (%s à %s).",
+  sprintf("Les prénoms au son dur, comme le « k » de Karine ou de Caroline, ont perdu la cote chez les filles : %s d'entre elles en portaient un en %d, contre %s en %d. Chez les garçons (Patrick, Marc, Éric), la baisse est moins forte : de %s à %s.",
           pct(s0$part[s0$sexe == "F"]), A0, pct(s1$part[s1$sexe == "F"]), A1, pct(s0$part[s0$sexe == "M"]), pct(s1$part[s1$sexe == "M"])),
   serie(sd, "part"), "Approximation par l'orthographe (k, q, x, c dur). Voir aussi la sonorité estimée par IA.",
-  sprintf("Contrary to what one might think, hard sounds like \"k\" are declining among girls: %s of them had a name with this sound in %d, compared with %s in %d. For boys, the drop is smaller (%s to %s).",
+  sprintf("Names with a hard sound, like the \"k\" in Karine or Caroline, have fallen out of favour among girls: %s of them had one in %d, compared with %s in %d. Among boys (Patrick, Marc, Éric), the drop is smaller: from %s to %s.",
           pcte(s0$part[s0$sexe == "F"]), A0, pcte(s1$part[s1$sexe == "F"]), A1, pcte(s0$part[s0$sexe == "M"]), pcte(s1$part[s1$sexe == "M"])),
   "Approximated from spelling (k, q, x, hard c). See also the AI-estimated sound.")
 
