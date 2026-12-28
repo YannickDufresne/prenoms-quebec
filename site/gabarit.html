@@ -138,10 +138,14 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .sembl{margin-top:14px}.sembl-sous{margin:2px 0 0;font-size:14px;color:var(--sourdine)}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
 #q-sembl > .sembl{display:none}
 .age-vedette{font-size:19px;margin:6px 0 2px}.age-vedette b{font-weight:700}
-.pop{margin:28px 0 8px}.pop h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:22px;margin:0 0 10px}
-.pop-rangee{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.pop-carte{text-align:left;border:1.5px solid var(--encre);border-radius:14px;background:transparent;padding:12px 14px;font:inherit;color:var(--encre);cursor:pointer}
-.pop-carte:hover{background:var(--encre);color:var(--bg)}.pop-carte b{display:block;font-size:16px}.pop-carte span{font-size:13px;opacity:.75}
+.col-faits{min-width:0}
+.pop{margin-top:22px;max-width:720px;background:var(--bg);border-radius:24px;padding:16px 20px 18px}
+.pop h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:17px;color:var(--accent);margin:0 0 12px}
+.pop-rangee{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pop-carte{display:flex;flex-direction:column;gap:4px;text-align:left;border:0;border-radius:14px;background:var(--t);padding:10px 12px 11px;font:inherit;color:var(--encre);cursor:pointer;transition:transform .15s}
+.pop-carte:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--encre)}
+.pop-carte svg{color:var(--encre);margin-bottom:2px}.pop-carte b{font-size:15px;line-height:1.2}.pop-carte .fleur{color:var(--accent)}
+.pop-carte span{font-size:12.5px;color:var(--sourdine)}.pop-carte i{font-style:normal;font-size:9px;vertical-align:1px}
 .pop-boite{border:1.5px solid var(--encre);border-radius:14px;padding:12px 16px;margin:0 0 14px}.pop-boite b{font-size:17px}.pop-boite p{margin:6px 0}
 .pop-boite .partager{margin-top:6px}
 .sembl .dirs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
@@ -252,6 +256,7 @@ h1 a:hover{opacity:.8}
   </div>
   <p class="pilote" id="avis-pilote" hidden></p>
   </div>
+  <div class="col-faits">
   <section class="faits" id="faits" aria-roledescription="carrousel" aria-label="Saviez-vous que" data-en-label="Did you know" tabindex="0" hidden>
     <div class="faits-tete"><span class="etiquette" data-en="Did you know…">Saviez-vous que…</span>
       <div class="nav-faits"><button id="f-prec" aria-label="Fait précédent" data-en-label="Previous fact">←</button><span id="f-pos"></span><button id="f-suiv" aria-label="Fait suivant" data-en-label="Next fact">→</button></div></div>
@@ -274,6 +279,7 @@ h1 a:hover{opacity:.8}
     <h2 id="pop-titre" data-en="Pop culture names">Les prénoms de la culture pop</h2>
     <div class="pop-rangee" id="pop-rangee"></div>
   </section>
+  </div>
 </header>
 
 <style>
@@ -1180,40 +1186,53 @@ function blocInspi(d) {
    les autres sont nommés comme absents (moins de 5 bébés par année depuis 1980). Les dates coïncident avec
    les hausses : le texte ne parle pas de cause. */
 const POP = [
-  {k: "canadiens", de: "des Canadiens de Montréal", de_en: "Montreal Canadiens", fr: "Canadiens de Montréal", en: "Montreal Canadiens", noms: [["COLE", "M"], ["LANE", "M"], ["SHEA", "M"]],
+  {k: "canadiens", de: "des Canadiens de Montréal", de_en: "Montreal Canadiens", fr: "Canadiens de Montréal", en: "Montreal Canadiens", qc: 1,
+   noms: [["COLE", "M"], ["LANE", "M"], ["SHEA", "M"]],
    ev: [[2016, "Weber", "Weber"], [2021, "Caufield", "Caufield"], [2024, "Hutson", "Hutson"]],
-   txt: ["Cole atteint son record pendant les années Caufield : 5 bébés en 2021, 20 en 2024, 25 en 2025. Lane entre dans la banque en 2025, pendant la saison recrue de Lane Hutson. Shea n'a atteint 5 bébés qu'une fois, en 2017, l'année qui suit l'arrivée de Shea Weber.",
-         "Cole hits its record in the Caufield years: 5 babies in 2021, 20 in 2024, 25 in 2025. Lane enters the data in 2025, during Lane Hutson's rookie season. Shea reached 5 babies only once, in 2017, the year after Shea Weber arrived."],
-   abs: ["Saku", "Carey", "Juraj", "Kirby"]},
+   txt: ["Cole atteint son record pendant les années de Cole Caufield, le marqueur du Canadien : 5 bébés en 2021, 20 en 2024, 25 en 2025. Lane atteint 5 bébés pour la première fois en 2025, pendant la saison recrue du défenseur Lane Hutson. Shea n'a atteint 5 bébés qu'une fois, en 2017, l'année qui suit l'arrivée du capitaine Shea Weber.",
+         "Cole hits its record in the years of Cole Caufield, the Canadiens' scorer: 5 babies in 2021, 20 in 2024, 25 in 2025. Lane reaches 5 babies for the first time in 2025, during defenceman Lane Hutson's rookie season. Shea reached 5 babies only once, in 2017, the year after captain Shea Weber arrived."],
+   abs: ["Saku (Koivu)", "Carey (Price)", "Juraj (Slafkovsky)", "Kirby (Dach)"]},
+  {k: "star-academie", de: "de Star Académie", de_en: "Star Académie", fr: "Star Académie", en: "Star Académie", qc: 1,
+   noms: [["MARIE-MAI", "F"], ["MARITZA", "F"], ["WILFRED", "M"]],
+   ev: [[2003, "Star Académie", "Star Académie"]],
+   txt: ["Avant 2003, Marie-Mai, Maritza et Wilfred n'avaient jamais atteint 5 bébés par année. L'année de la première saison de Star Académie à TVA, on en compte 16, 10 et 5 : les prénoms de trois finalistes, dont le gagnant, Wilfred Le Bouthillier. L'effet n'a duré qu'un an.",
+         "Before 2003, Marie-Mai, Maritza and Wilfred had never reached 5 babies a year. In the year of Star Académie's first season on TVA, there were 16, 10 and 5: the names of three finalists, including the winner, Wilfred Le Bouthillier. The effect lasted one year."],
+   abs: ["Marie-Élaine", "Émily"]},
+  {k: "quebec-ecran", de: "du Québec à l'écran", de_en: "Quebec screen", fr: "Le Québec à l'écran", en: "Quebec on screen", qc: 1,
+   noms: [["EMILIE", "F"], ["ZACHARY", "M"]],
+   ev: [[1990, "Les Filles de Caleb", "Les Filles de Caleb"], [2005, "C.R.A.Z.Y.", "C.R.A.Z.Y."]],
+   txt: ["Émilie atteint son sommet en 1990 (895 bébés), l'année où la série Les Filles de Caleb commence à Radio-Canada, en octobre. Le roman d'Arlette Cousture avait déjà un million de lecteurs : difficile de départager. Zachary, le héros de C.R.A.Z.Y., le film de Jean-Marc Vallée (2005), gagne 30 % en 2006. Ovila, le personnage de Roy Dupuis, n'a jamais atteint 5 bébés par année.",
+         "Émilie peaks in 1990 (895 babies), the year the series Les Filles de Caleb began on Radio-Canada, in October. Arlette Cousture's novel already had a million readers: hard to tell apart. Zachary, the hero of Jean-Marc Vallée's film C.R.A.Z.Y. (2005), gains 30% in 2006. Ovila, Roy Dupuis's character, never reached 5 babies a year."],
+   abs: ["Ovila", "Séraphin", "Donalda", "Fardoche", "Passe-Montagne"]},
   {k: "star-wars", de: "de Star Wars", de_en: "Star Wars", fr: "Star Wars", en: "Star Wars", noms: [["LEIA", "F"], ["LUKE", "M"], ["ANAKIN", "M"]],
    ev: [[1999, "Épisode I", "Episode I"], [2015, "Épisode VII", "Episode VII"]],
-   txt: ["Leia atteint son sommet en 2017 (42 bébés), l'année qui suit la mort de Carrie Fisher et celle des Derniers Jedi. Anakin apparaît dans la banque en 2001, deux ans après La Menace fantôme.",
-         "Leia peaks in 2017 (42 babies), the year after Carrie Fisher's death and of The Last Jedi. Anakin enters the data in 2001, two years after The Phantom Menace."],
+   txt: ["La princesse Leia atteint son sommet en 2017 (42 bébés), l'année qui suit la mort de Carrie Fisher, qui l'incarnait, et celle des Derniers Jedi. Anakin, le futur Darth Vader, atteint 5 bébés pour la première fois en 2001, deux ans après l'Épisode I (La Menace fantôme).",
+         "Princess Leia peaks in 2017 (42 babies), the year after the death of Carrie Fisher, who played her, and of The Last Jedi. Anakin, the future Darth Vader, reaches 5 babies for the first time in 2001, two years after Episode I (The Phantom Menace)."],
    abs: ["Padmé", "Yoda", "Obi-Wan", "Ahsoka", "Chewbacca"]},
   {k: "disney", de: "des princesses Disney", de_en: "Disney princess", fr: "Princesses Disney", en: "Disney princesses", noms: [["ELSA", "F"], ["ARIEL", "F"], ["JASMINE", "F"]],
-   ev: [[1989, "Petite Sirène", "Little Mermaid"], [1992, "Aladdin", "Aladdin"], [2013, "Reine des neiges", "Frozen"]],
-   txt: ["Ariel n'apparaît chez les filles qu'en 1990, juste après La Petite Sirène. Jasmine double en 1994 (de 61 à 111), après Aladdin. Elsa double en 2014 (de 39 à 77), après La Reine des neiges, puis retombe.",
-         "Ariel only appears for girls in 1990, right after The Little Mermaid. Jasmine doubles in 1994 (61 to 111), after Aladdin. Elsa doubles in 2014 (39 to 77), after Frozen, then falls back."],
+   ev: [[1989, "La Petite Sirène", "The Little Mermaid"], [1992, "Aladdin", "Aladdin"], [2013, "La Reine des neiges", "Frozen"]],
+   txt: ["Ariel, la petite sirène, ne dépasse 5 bébés filles par année qu'à partir de 1990, juste après le film. Jasmine, la princesse d'Aladdin, double en 1994 (de 61 à 111). Elsa, la reine des neiges, double en 2014 (de 39 à 77), puis retombe.",
+         "Ariel, the little mermaid, only exceeds 5 baby girls a year from 1990, right after the film. Jasmine, Aladdin's princess, doubles in 1994 (61 to 111). Elsa, the snow queen, doubles in 2014 (39 to 77), then falls back."],
    abs: ["Raiponce", "Mulan", "Mérida", "Cendrillon"]},
   {k: "twilight", de: "de Twilight", de_en: "Twilight", fr: "Twilight", en: "Twilight", noms: [["EDWARD", "M"], ["BELLA", "F"]],
-   ev: [[2008, "1er film", "1st film"]],
-   txt: ["Edward passe de 39 à 97 bébés en 2009, l'année qui suit le premier film; Bella, de 5 à 37 en 2010. Jacob, Alice et Rosalie étaient déjà populaires : difficile d'y voir l'effet de la saga.",
-         "Edward goes from 39 to 97 babies in 2009, the year after the first film; Bella, from 5 to 37 in 2010. Jacob, Alice and Rosalie were already popular: hard to see the saga's effect there."],
+   ev: [[2008, "Twilight, 1er film", "Twilight, 1st film"]],
+   txt: ["Edward, le vampire de la saga, passe de 39 à 97 bébés en 2009, l'année qui suit le premier film; Bella, l'héroïne, de 5 à 37 en 2010. Jacob, Alice et Rosalie étaient déjà populaires : difficile d'y voir l'effet de la saga.",
+         "Edward, the saga's vampire, goes from 39 to 97 babies in 2009, the year after the first film; Bella, the heroine, from 5 to 37 in 2010. Jacob, Alice and Rosalie were already popular: hard to see the saga's effect there."],
    abs: ["Renesmee", "Carlisle"]},
   {k: "game-of-thrones", de: "de Game of Thrones", de_en: "Game of Thrones", fr: "Game of Thrones", en: "Game of Thrones", noms: [["ARYA", "F"], ["LYANNA", "F"]],
    ev: [[2011, "Saison 1", "Season 1"], [2019, "Saison 8", "Season 8"]],
-   txt: ["Arya apparaît en 2010 et Lyanna en 2009, puis les deux montent avec la série; elles atteignent leur sommet en 2019, l'année de la dernière saison. Khaleesi n'a été donné que 5 fois, en 2015.",
-         "Arya appears in 2010 and Lyanna in 2009, then both rise with the series; they peak in 2019, the year of the final season. Khaleesi was given only 5 times, in 2015."],
+   txt: ["Arya, la cadette Stark, dépasse 5 bébés en 2010 et Lyanna en 2009, puis les deux montent avec la série; elles atteignent leur sommet en 2019, l'année de la dernière saison. Khaleesi, le titre de Daenerys, n'a été donné que 5 fois, en 2015.",
+         "Arya, the youngest Stark daughter, exceeds 5 babies in 2010 and Lyanna in 2009, then both rise with the series; they peak in 2019, the year of the final season. Khaleesi, Daenerys's title, was given only 5 times, in 2015."],
    abs: ["Daenerys", "Sansa", "Tyrion", "Cersei", "Brienne"]},
   {k: "heros-cinema", de: "des héros de cinéma", de_en: "movie hero", fr: "Héros de cinéma", en: "Movie heroes", noms: [["ROCKY", "M"], ["TRINITY", "F"], ["MAVERICK", "M"]],
-   ev: [[1982, "Rocky III", "Rocky III"], [1999, "La Matrice", "The Matrix"], [2022, "Top Gun 2", "Top Gun 2"]],
-   txt: ["Rocky atteint son sommet en 1982-1983, l'époque de Rocky III. Trinity entre dans la banque en 1999, l'année de La Matrice. Maverick montait déjà, mais fait un bond en 2023 (de 77 à 117), après Top Gun : Maverick.",
-         "Rocky peaks in 1982-1983, the time of Rocky III. Trinity enters the data in 1999, the year of The Matrix. Maverick was already rising, but jumps in 2023 (77 to 117), after Top Gun: Maverick."],
-   abs: ["Neo (sauf quelques années)", "Indiana", "Rambo"]},
+   ev: [[1982, "Rocky III", "Rocky III"], [1999, "La Matrice", "The Matrix"], [2022, "Top Gun : Maverick", "Top Gun: Maverick"]],
+   txt: ["Rocky, le boxeur de Sylvester Stallone, atteint son sommet en 1982-1983, l'époque de Rocky III. Trinity, l'héroïne de La Matrice, atteint 5 bébés pour la première fois en 1999, l'année du film. Maverick, le pilote de Top Gun joué par Tom Cruise, montait déjà, mais bondit en 2023 (de 77 à 117), après Top Gun : Maverick.",
+         "Rocky, Sylvester Stallone's boxer, peaks in 1982-1983, the time of Rocky III. Trinity, the heroine of The Matrix, reaches 5 babies for the first time in 1999, the year of the film. Maverick, Tom Cruise's Top Gun pilot, was already rising, but jumps in 2023 (77 to 117), after Top Gun: Maverick."],
+   abs: ["Indiana", "Rambo"]},
   {k: "seigneur-des-anneaux", de: "du Seigneur des anneaux", de_en: "Lord of the Rings", fr: "Le Seigneur des anneaux", en: "The Lord of the Rings", noms: [["ARWEN", "F"]],
    ev: [[2001, "Film 1", "Film 1"], [2003, "Film 3", "Film 3"]],
-   txt: ["Une seule année au compteur : 5 Arwen en 2004, l'année qui suit Le Retour du roi. Le reste de la Terre du Milieu est resté sous la barre des 5 bébés par année.",
-         "Only one year on the counter: 5 Arwens in 2004, the year after The Return of the King. The rest of Middle-earth stayed under 5 babies a year."],
+   txt: ["Une seule année au compteur pour Arwen, la princesse elfe : 5 bébés en 2004, l'année qui suit Le Retour du roi, le dernier film. Le reste de la Terre du Milieu est resté sous la barre des 5 bébés par année.",
+         "Only one year on the counter for Arwen, the elf princess: 5 babies in 2004, the year after The Return of the King, the last film. The rest of Middle-earth stayed under 5 babies a year."],
    abs: ["Frodon", "Gandalf", "Aragorn", "Legolas", "Galadriel", "Éowyn"]}
 ];
 let POP_ACTIF = null;
@@ -1232,12 +1251,22 @@ function ouvrirPop(k, defiler = true) {
 function boitePop() {
   const U = popActif(); if (!U) return "";
   return `<div class="pop-boite"><b>${t(U.fr, U.en)}</b><p>${t(U.txt[0], U.txt[1])}</p>
-    <p class="petit">${t("Pointillés sur la courbe : ", "Dotted lines on the chart: ")}${U.ev.map(e => `${t(e[1], e[2])} (${e[0]})`).join(" · ")}.<br>${t("Jamais 5 bébés la même année au Québec : ", "Never 5 babies in a single year in Quebec: ")}${U.abs.join(", ")}.</p>
+    <p class="petit">${t("Jamais 5 bébés la même année au Québec : ", "Never 5 babies in a single year in Quebec: ")}${U.abs.join(", ")}.</p>
     <button type="button" class="partager partager-fiche pop-partager" data-pop="${U.k}">${t(`Partager les prénoms ${U.de}`, `Share ${U.de_en} names`)} <span aria-hidden="true">↗</span></button></div>`;
+}
+// Mêmes couleurs que sur la courbe : le prénom principal prend la couleur de son sexe, les ajouts celles des comparaisons
+const coulPop = U => [U.noms[0][1] === "F" ? "--f" : "--m", ...COUL_AJOUT];
+function miniPop(U) {
+  const W = 150, H = 44, a0 = AN[0], a1 = DER, X = a => 2 + (W - 4) * (a - a0) / (a1 - a0), coul = coulPop(U);
+  const lignes = U.noms.map((x, k) => { const d = P.find(e => e.n === x[0] && e.s === x[1]); if (!d) return "";
+    const y = d.y.map(v => v || 0), mx = Math.max(...y, 1);
+    return `<polyline fill="none" stroke="var(${coul[k]})" stroke-width="1.8" stroke-linejoin="round" points="${y.map((v, i) => X(AN[i]).toFixed(1) + "," + (H - 3 - v / mx * (H - 8)).toFixed(1)).join(" ")}"/>`; }).join("");
+  const dates = U.ev.map(e => `<line x1="${X(e[0])}" x2="${X(e[0])}" y1="2" y2="${H - 2}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${dates}${lignes}</svg>`;
 }
 function dessinerPop() {
   const el = sel("pop-rangee"); if (!el) return;
-  el.innerHTML = POP.map(U => `<button type="button" class="pop-carte" data-pop="${U.k}"><b>${t(U.fr, U.en)}</b><span>${U.noms.map(x => nomAff(P.find(d => d.n === x[0]) || {n: x[0]})).join(" · ")}</span></button>`).join("");
+  el.innerHTML = POP.map(U => `<button type="button" class="pop-carte" data-pop="${U.k}">${miniPop(U)}<b>${U.qc ? '<span class="fleur" aria-hidden="true">⚜</span> ' : ""}${t(U.fr, U.en)}</b><span>${U.noms.map((x, k) => `<i style="color:var(${coulPop(U)[k]})">●</i> ${nomAff(P.find(d => d.n === x[0]) || {n: x[0]})}`).join(" ")}</span></button>`).join("");
 }
 document.addEventListener("click", ev => {
   const c = ev.target.closest(".pop-carte"); if (c) { ouvrirPop(c.dataset.pop); compter("pop/" + c.dataset.pop); return; }
@@ -1251,7 +1280,8 @@ const evtsCourbe = d => { const U = popActif(); if (U && d.n === U.noms[0][0]) r
   return (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({a: it.a, lab: t(it.lab, it.lab_en)})); };
 const lignesInspi = d => evtsCourbe(d).map(it => ({type: "line", xref: "x", yref: "paper", x0: it.a, x1: it.a, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1, dash: "dot"}}));
 // Univers ouvert : les dates sont nommées dans l'encadré au-dessus du graphique (trop rapprochées pour des étiquettes lisibles)
-const etiquettesInspi = d => popActif() ? [] : evtsCourbe(d).map((it, i) => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: it.a > DER - 7 ? "right" : "left", xshift: it.a > DER - 7 ? -3 : 3, yshift: -14 * (i % 3), showarrow: false, text: esc(it.lab), font: {size: 11, color: css("--sourdine")}}));
+const etiquettesInspi = d => popActif() ? evtsCourbe(d).map(it => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: "right", xshift: -1, textangle: -90, showarrow: false,
+  text: esc(`${it.lab} · ${it.a}`), font: {size: 10.5, color: css("--encre")}, bgcolor: "rgba(255,255,255,.35)", borderpad: 0})) : evtsCourbe(d).map((it, i) => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: it.a > DER - 7 ? "right" : "left", xshift: it.a > DER - 7 ? -3 : 3, yshift: -14 * (i % 3), showarrow: false, text: esc(it.lab), font: {size: 11, color: css("--sourdine")}}));
 /* Sommet du prénom principal : depuis 1890 (part des naissances, Duchesne raccordé puis Retraite Québec) ou depuis 1980 (naissances).
    Marqué par un point sur la courbe, un trait fin qui descend jusqu'à l'axe et l'année au-dessus. */
 function sommetPart(d) {
