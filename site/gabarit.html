@@ -137,6 +137,13 @@ body[data-genre="F"]{--t:var(--rose);--t2:var(--f)}body[data-genre="M"]{--t:var(
 .sexe-nom small,.sembl small{color:var(--sourdine);font-weight:400}
 .sembl{margin-top:14px}.sembl-sous{margin:2px 0 0;font-size:14px;color:var(--sourdine)}.sembl>b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:18px}.sembl>div{margin:6px 0 4px}
 #q-sembl > .sembl{display:none}
+.age-vedette{font-size:19px;margin:6px 0 2px}.age-vedette b{font-weight:700}
+.pop{margin:28px 0 8px}.pop h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:500;font-size:22px;margin:0 0 10px}
+.pop-rangee{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pop-carte{text-align:left;border:1.5px solid var(--encre);border-radius:14px;background:transparent;padding:12px 14px;font:inherit;color:var(--encre);cursor:pointer}
+.pop-carte:hover{background:var(--encre);color:var(--bg)}.pop-carte b{display:block;font-size:16px}.pop-carte span{font-size:13px;opacity:.75}
+.pop-boite{border:1.5px solid var(--encre);border-radius:14px;padding:12px 16px;margin:0 0 14px}.pop-boite b{font-size:17px}.pop-boite p{margin:6px 0}
+.pop-boite .partager{margin-top:6px}
 .sembl .dirs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .sembl .dirs button{margin:0;font-size:14px;padding:4px 12px;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--encre) 30%,transparent)}
 .sembl .dirs button[aria-pressed=true]{background:var(--encre);color:var(--bg);box-shadow:none}
@@ -262,6 +269,10 @@ h1 a:hover{opacity:.8}
     <path d="M77 112 Q82 117 87 112" fill="none" stroke="#3a3640" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M18 30 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 z" fill="#f2c94c" opacity=".8"/>
   </svg>
+  </section>
+  <section class="pop" id="pop" aria-labelledby="pop-titre">
+    <h2 id="pop-titre" data-en="Pop culture names">Les prénoms de la culture pop</h2>
+    <div class="pop-rangee" id="pop-rangee"></div>
   </section>
 </header>
 
@@ -811,6 +822,8 @@ function resumeRecherche() {
     const qui = `<span class="qui">${nomAff(p1)}</span> · `;   // on nomme toujours le prénom dont on parle (utile surtout avec des prénoms comparés)
     el.innerHTML = bascule + `<div class="res"><span class="gros">${choix ? "" : `<span class="pastille p${p1.s}"></span>`}${qui}${p1.c ? `${fmt(p1.c)} ${gs(p1)} ${t(p1.s === "F" ? "nées" : "nés", "born")} ${perTxt()}` : `${t("moins de 5", "fewer than 5")} ${gs(p1)} ${PER.includes("-") ? t("par année ", "per year ") + perTxt() : perTxt()}`}</span>
       <span>${fmt(p1.t)} ${t("depuis 1980", "since 1980")}</span></div>
+      ${(() => { const ae = ageEstime(p1), am = ae != null ? ae : (p1.am && !tronque(p1) ? ANNEE_REF - p1.am : null);   // âge médian mis en avant : l'info qui fait réagir
+        return am != null && p1.t >= 30 ? `<div class="age-vedette">${t(`La moitié des ${nomAff(p1)} ont <b>${am} ans</b> ou plus.`, `Half of all ${nomAff(p1)}s are <b>${am}</b> or older.`)}${ib(ae != null ? "ageduch" : "age")}</div>` : ""; })()}
       ${rp ? `<div class="rang-clair">${EN ? `${rp === 1 ? "The most" : ordinal(rp) + " most"} popular name for ${gs(p1)} ${perTxt()}` : `${rp === 1 ? "Le prénom le plus donné" : `${ordinal(rp)} prénom le plus donné`} aux ${gs(p1)} ${perTxt()}`}</div>` : ""}<div class="res">
       <span class="petit">${p1.tr === "trop rare" ? t("trop peu de naissances pour une tendance", "too few births for a trend") : t("tendance : ", "trend: ") + tend(p1.tr)}</span>${ib("rang")}</div>
       ${p2 && !choix ? `<div class="petit" style="margin-top:4px"><span class="pastille p${p2.s}"></span>${t("Aussi", "Also")} ${fmt(p2.t)} ${gs(p2)} ${t("depuis 1980", "since 1980")}${p2.d ? t(`, dont ${fmt(p2.d)} en ${DER}`, `, including ${fmt(p2.d)} in ${DER}`) : ""}.</div>` : ""}
@@ -1162,8 +1175,83 @@ function blocInspi(d) {
   if (!L.length && X) h += `<p class="inspi"><b>${t("Pic inexpliqué", "Unexplained spike")} (${etOu(X.a.map(String))})</b>${t(" : ", ": ")}${t("aucune référence trouvée pour l'instant. Vous savez pourquoi? ", "no reference found yet. Know why? ")}<a href="#" class="ecrire-pic" data-n="${esc(nomAff(d))}">${t("Écrivez-moi", "Write to me")}</a>${ib("inspi")}</p>`;
   return h;
 }
-const lignesInspi = d => (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({type: "line", xref: "x", yref: "paper", x0: it.a, x1: it.a, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1, dash: "dot"}}));
-const etiquettesInspi = d => (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: "left", xshift: 3, showarrow: false, text: esc(t(it.lab, it.lab_en)), font: {size: 11, color: css("--sourdine")}}));
+/* Les prénoms de la culture pop : un univers ouvre la comparaison préremplie (prénom cherché + ajouts),
+   avec les dates de sortie sur la courbe. Seuls les prénoms qui existent dans la banque sont tracés;
+   les autres sont nommés comme absents (moins de 5 bébés par année depuis 1980). Les dates coïncident avec
+   les hausses : le texte ne parle pas de cause. */
+const POP = [
+  {k: "canadiens", de: "des Canadiens de Montréal", de_en: "Montreal Canadiens", fr: "Canadiens de Montréal", en: "Montreal Canadiens", noms: [["COLE", "M"], ["LANE", "M"], ["SHEA", "M"]],
+   ev: [[2016, "Weber", "Weber"], [2021, "Caufield", "Caufield"], [2024, "Hutson", "Hutson"]],
+   txt: ["Cole atteint son record pendant les années Caufield : 5 bébés en 2021, 20 en 2024, 25 en 2025. Lane entre dans la banque en 2025, pendant la saison recrue de Lane Hutson. Shea n'a atteint 5 bébés qu'une fois, en 2017, l'année qui suit l'arrivée de Shea Weber.",
+         "Cole hits its record in the Caufield years: 5 babies in 2021, 20 in 2024, 25 in 2025. Lane enters the data in 2025, during Lane Hutson's rookie season. Shea reached 5 babies only once, in 2017, the year after Shea Weber arrived."],
+   abs: ["Saku", "Carey", "Juraj", "Kirby"]},
+  {k: "star-wars", de: "de Star Wars", de_en: "Star Wars", fr: "Star Wars", en: "Star Wars", noms: [["LEIA", "F"], ["LUKE", "M"], ["ANAKIN", "M"]],
+   ev: [[1999, "Épisode I", "Episode I"], [2015, "Épisode VII", "Episode VII"]],
+   txt: ["Leia atteint son sommet en 2017 (42 bébés), l'année qui suit la mort de Carrie Fisher et celle des Derniers Jedi. Anakin apparaît dans la banque en 2001, deux ans après La Menace fantôme.",
+         "Leia peaks in 2017 (42 babies), the year after Carrie Fisher's death and of The Last Jedi. Anakin enters the data in 2001, two years after The Phantom Menace."],
+   abs: ["Padmé", "Yoda", "Obi-Wan", "Ahsoka", "Chewbacca"]},
+  {k: "disney", de: "des princesses Disney", de_en: "Disney princess", fr: "Princesses Disney", en: "Disney princesses", noms: [["ELSA", "F"], ["ARIEL", "F"], ["JASMINE", "F"]],
+   ev: [[1989, "Petite Sirène", "Little Mermaid"], [1992, "Aladdin", "Aladdin"], [2013, "Reine des neiges", "Frozen"]],
+   txt: ["Ariel n'apparaît chez les filles qu'en 1990, juste après La Petite Sirène. Jasmine double en 1994 (de 61 à 111), après Aladdin. Elsa double en 2014 (de 39 à 77), après La Reine des neiges, puis retombe.",
+         "Ariel only appears for girls in 1990, right after The Little Mermaid. Jasmine doubles in 1994 (61 to 111), after Aladdin. Elsa doubles in 2014 (39 to 77), after Frozen, then falls back."],
+   abs: ["Raiponce", "Mulan", "Mérida", "Cendrillon"]},
+  {k: "twilight", de: "de Twilight", de_en: "Twilight", fr: "Twilight", en: "Twilight", noms: [["EDWARD", "M"], ["BELLA", "F"]],
+   ev: [[2008, "1er film", "1st film"]],
+   txt: ["Edward passe de 39 à 97 bébés en 2009, l'année qui suit le premier film; Bella, de 5 à 37 en 2010. Jacob, Alice et Rosalie étaient déjà populaires : difficile d'y voir l'effet de la saga.",
+         "Edward goes from 39 to 97 babies in 2009, the year after the first film; Bella, from 5 to 37 in 2010. Jacob, Alice and Rosalie were already popular: hard to see the saga's effect there."],
+   abs: ["Renesmee", "Carlisle"]},
+  {k: "game-of-thrones", de: "de Game of Thrones", de_en: "Game of Thrones", fr: "Game of Thrones", en: "Game of Thrones", noms: [["ARYA", "F"], ["LYANNA", "F"]],
+   ev: [[2011, "Saison 1", "Season 1"], [2019, "Saison 8", "Season 8"]],
+   txt: ["Arya apparaît en 2010 et Lyanna en 2009, puis les deux montent avec la série; elles atteignent leur sommet en 2019, l'année de la dernière saison. Khaleesi n'a été donné que 5 fois, en 2015.",
+         "Arya appears in 2010 and Lyanna in 2009, then both rise with the series; they peak in 2019, the year of the final season. Khaleesi was given only 5 times, in 2015."],
+   abs: ["Daenerys", "Sansa", "Tyrion", "Cersei", "Brienne"]},
+  {k: "heros-cinema", de: "des héros de cinéma", de_en: "movie hero", fr: "Héros de cinéma", en: "Movie heroes", noms: [["ROCKY", "M"], ["TRINITY", "F"], ["MAVERICK", "M"]],
+   ev: [[1982, "Rocky III", "Rocky III"], [1999, "La Matrice", "The Matrix"], [2022, "Top Gun 2", "Top Gun 2"]],
+   txt: ["Rocky atteint son sommet en 1982-1983, l'époque de Rocky III. Trinity entre dans la banque en 1999, l'année de La Matrice. Maverick montait déjà, mais fait un bond en 2023 (de 77 à 117), après Top Gun : Maverick.",
+         "Rocky peaks in 1982-1983, the time of Rocky III. Trinity enters the data in 1999, the year of The Matrix. Maverick was already rising, but jumps in 2023 (77 to 117), after Top Gun: Maverick."],
+   abs: ["Neo (sauf quelques années)", "Indiana", "Rambo"]},
+  {k: "seigneur-des-anneaux", de: "du Seigneur des anneaux", de_en: "Lord of the Rings", fr: "Le Seigneur des anneaux", en: "The Lord of the Rings", noms: [["ARWEN", "F"]],
+   ev: [[2001, "Film 1", "Film 1"], [2003, "Film 3", "Film 3"]],
+   txt: ["Une seule année au compteur : 5 Arwen en 2004, l'année qui suit Le Retour du roi. Le reste de la Terre du Milieu est resté sous la barre des 5 bébés par année.",
+         "Only one year on the counter: 5 Arwens in 2004, the year after The Return of the King. The rest of Middle-earth stayed under 5 babies a year."],
+   abs: ["Frodon", "Gandalf", "Aragorn", "Legolas", "Galadriel", "Éowyn"]}
+];
+let POP_ACTIF = null;
+function popActif() {
+  const U = POP_ACTIF, V = vedettes(); if (!U || !V.length || V[0].n !== U.noms[0][0]) return null;
+  return U;
+}
+function ouvrirPop(k, defiler = true) {
+  const U = POP.find(u => u.k === k); if (!U) return;
+  POP_ACTIF = U; depuis1890 = false;
+  sel("q").value = nomAff(P.find(d => d.n === U.noms[0][0]) || {n: U.noms[0][0]});
+  choixSexe = U.noms[0][1]; AJOUTS = U.noms.slice(1).map(x => x[0]).filter(n => P.some(d => d.n === n));
+  rafraichir();
+  if (defiler) sel("q").closest("section, .carte, div").scrollIntoView({behavior: "smooth", block: "start"});
+}
+function boitePop() {
+  const U = popActif(); if (!U) return "";
+  return `<div class="pop-boite"><b>${t(U.fr, U.en)}</b><p>${t(U.txt[0], U.txt[1])}</p>
+    <p class="petit">${t("Pointillés sur la courbe : ", "Dotted lines on the chart: ")}${U.ev.map(e => `${t(e[1], e[2])} (${e[0]})`).join(" · ")}.<br>${t("Jamais 5 bébés la même année au Québec : ", "Never 5 babies in a single year in Quebec: ")}${U.abs.join(", ")}.</p>
+    <button type="button" class="partager partager-fiche pop-partager" data-pop="${U.k}">${t(`Partager les prénoms ${U.de}`, `Share ${U.de_en} names`)} <span aria-hidden="true">↗</span></button></div>`;
+}
+function dessinerPop() {
+  const el = sel("pop-rangee"); if (!el) return;
+  el.innerHTML = POP.map(U => `<button type="button" class="pop-carte" data-pop="${U.k}"><b>${t(U.fr, U.en)}</b><span>${U.noms.map(x => nomAff(P.find(d => d.n === x[0]) || {n: x[0]})).join(" · ")}</span></button>`).join("");
+}
+document.addEventListener("click", ev => {
+  const c = ev.target.closest(".pop-carte"); if (c) { ouvrirPop(c.dataset.pop); compter("pop/" + c.dataset.pop); return; }
+  const b = ev.target.closest(".pop-partager");
+  if (b) { const U = POP.find(u => u.k === b.dataset.pop);
+    partager(`https://petitnom.quebec/?pop=${U.k}${EN ? "&lang=en" : ""}`, t(`Les prénoms ${U.de} au Québec`, `${U.de_en} names in Quebec`), t(`Combien de petits Québécois portent les prénoms ${U.de}?`, `How many Quebec babies have ${U.de_en} names?`), b, "pop/" + U.k); }
+});
+dessinerPop();
+// Repères verticaux de la courbe : inspirations du prénom, ou dates de sortie quand un univers de la culture pop est ouvert
+const evtsCourbe = d => { const U = popActif(); if (U && d.n === U.noms[0][0]) return U.ev.map(e => ({a: e[0], lab: t(e[1], e[2])}));
+  return (INSP[d.n + "|" + d.s] || []).filter(it => it.a).map(it => ({a: it.a, lab: t(it.lab, it.lab_en)})); };
+const lignesInspi = d => evtsCourbe(d).map(it => ({type: "line", xref: "x", yref: "paper", x0: it.a, x1: it.a, y0: 0, y1: 1, line: {color: css("--sourdine"), width: 1, dash: "dot"}}));
+// Univers ouvert : les dates sont nommées dans l'encadré au-dessus du graphique (trop rapprochées pour des étiquettes lisibles)
+const etiquettesInspi = d => popActif() ? [] : evtsCourbe(d).map((it, i) => ({xref: "x", yref: "paper", x: it.a, y: 1, yanchor: "top", xanchor: it.a > DER - 7 ? "right" : "left", xshift: it.a > DER - 7 ? -3 : 3, yshift: -14 * (i % 3), showarrow: false, text: esc(it.lab), font: {size: 11, color: css("--sourdine")}}));
 /* Sommet du prénom principal : depuis 1890 (part des naissances, Duchesne raccordé puis Retraite Québec) ou depuis 1980 (naissances).
    Marqué par un point sur la courbe, un trait fin qui descend jusqu'à l'axe et l'année au-dessus. */
 function sommetPart(d) {
@@ -1235,6 +1323,7 @@ function ouvrirFiche(cle) {
   h += e ? `<div class="facteurs"><h3>${t("Facteurs estimés par IA (confiance ", "AI-estimated factors (confidence: ")}${esc(conf(e.confiance))})${ib("ia")}</h3>${FACTEURS.map(k => facteur(k, e)).join("")}</div>` : "<div></div>";
   h += `</div><div class="note">${tronque(d) && ageEstime(d) == null ? t(`<b>Âge médian</b> : ${nomAff(d)} était déjà donné avant 1980, début des données; l'âge médian ne compte que les personnes nées depuis 1980, et l'âge réel est sans doute plus élevé. `, `<b>Median age</b>: ${nomAff(d)} was already given before 1980, when the data begin; the median age only counts people born since 1980, and the real age is probably higher. `) : ""}${N_MASQUE}</div></details>`;
   sel("q-fiche").innerHTML = h;
+  if (popActif()) sel("q-fiche").insertAdjacentHTML("afterbegin", boitePop()); else POP_ACTIF = null;
   // Le bouton « Partager » (créé avec les prénoms semblables) remonte sous la courbe, au moment « tiens donc! ».
   placerSembl();
   const bp = document.getElementById("partager"), an = [...sel("q-fiche").querySelectorAll(".celeb, .inspi, .reperes")].pop();
@@ -1288,7 +1377,7 @@ function dessinerCourbe(d) {
     ligne(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m"), "solid"); });   // pointillés réservés à Duchesne
   A.forEach(n => ligne(entreesDe(n)[0], nomAff(entreesDe(n)[0]), couleurAjout(n), "solid"));
   dessinerComparaison(d, A);
-  const som = sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
+  const som = popActif() ? null : sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
     hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(traitSommet(som), lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
@@ -1345,7 +1434,7 @@ function dessinerCourbe1890(d, autre, A) {
   P0.forEach(x => { const sx = x.s === "F" ? t("Filles", "Girls") : t("Garçons", "Boys"); part(x, A.length ? nomAff(x) + (P0.length > 1 ? ` (${sx.toLowerCase()})` : "") : sx, css(x.s === "F" ? "--f" : "--m")); });
   A.forEach(n => part(entreesDe(n)[0], nomAff(entreesDe(n)[0]), couleurAjout(n)));
   dessinerComparaison(d, A);
-  const som = sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
+  const som = popActif() ? null : sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(x => x.showlegend !== false).length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: Object.assign(axeBase(), {range: [1889, DER + 1]}), yaxis: Object.assign(axeBase(), {rangemode: "tozero", ticksuffix: " %"}),
     separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: traitSommet(som).concat(lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
@@ -1499,7 +1588,7 @@ function rafraichir() {
   if (!cleV) sel("q-fiche").innerHTML = "";
   else if (cleV !== derniereVedette) ouvrirFiche(cleV);
   derniereVedette = cleV;
-  if (cleV && !courbe1890 && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(traitSommet(sommetCourbe(parCle[cleV], false)), lignesInspi(parCle[cleV]))});
+  if (cleV && !courbe1890 && document.querySelector("#courbe.js-plotly-plot")) Plotly.relayout("courbe", {shapes: bandePeriode().concat(traitSommet(popActif() ? null : sommetCourbe(parCle[cleV], false)), lignesInspi(parCle[cleV]))});
   if (cleV) dessinerComparaison(parCle[cleV], ajoutsActifs());   // les chiffres suivent la période choisie
   imageCourbe();
   dessinerNuage(L);
@@ -1528,6 +1617,8 @@ try { const q0 = new URLSearchParams(location.search).get("q"); if (q0) sel("q")
   // Posée seulement ici (pas dans le HTML), comme le recommande Google quand elle dépend de l'adresse.
   const qn = q0 ? normaliser(q0) : "", canon = document.createElement("link"); canon.rel = "canonical";
   canon.href = "https://petitnom.quebec/" + (qn && !EN && P.some(d => d.n === qn) ? `prenom/${slug(qn)}/` : ""); document.head.appendChild(canon);
+  const p0 = new URLSearchParams(location.search).get("pop"), U0 = POP.find(u => u.k === p0);
+  if (U0) { POP_ACTIF = U0; depuis1890 = false; sel("q").value = nomAff(P.find(d => d.n === U0.noms[0][0]) || {n: U0.noms[0][0]}); choixSexe = U0.noms[0][1]; AJOUTS = U0.noms.slice(1).map(x => x[0]); }
   const a0 = new URLSearchParams(location.search).get("avec");
   if (a0) AJOUTS = [...new Set(a0.split(",").map(normaliser).filter(n => n && P.some(d => d.n === n)))].slice(0, MAX_AJOUTS); } catch (e) {}
 // Lien partagé vers la constellation (?vue=nuage&ax=...&ay=...&g=...&de=...&a=...&top=...) : même vue, puis on nettoie l'adresse.
