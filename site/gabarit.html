@@ -1300,8 +1300,13 @@ const traitSommet = m => m ? [{type: "line", xref: "x", yref: "y", x0: m.a, x1: 
   line: {color: css("--encre"), width: 1}, opacity: .35}] : [];
 // Près d'un bord, l'étiquette s'aligne vers l'intérieur pour ne pas être coupée
 const ancreSommet = m => { const a0 = courbe1890 ? 1890 : AN[0], f = (m.a - a0) / (DER - a0); return f > .82 ? "right" : f < .18 ? "left" : "center"; };
-const etiqSommet = m => m ? [{xref: "x", yref: "y", x: m.a, y: m.v, yanchor: "bottom", yshift: 7, showarrow: false, xanchor: ancreSommet(m), xshift: {right: 6, left: -6, center: 0}[ancreSommet(m)],
-  text: t(`sommet <b>${m.a}</b>`, `peak <b>${m.a}</b>`), font: {size: 11, color: css("--encre")}}] : [];
+// Si une inspiration tombe près du sommet, son étiquette occupe déjà le haut : « sommet » se place au pied de son trait, contre l'axe
+const etiqSommet = (m, d) => { if (!m) return [];
+  if (d && evtsCourbe(d).some(e => Math.abs(e.a - m.a) <= 12))
+    return [{xref: "x", yref: "paper", x: m.a, y: 0, yanchor: "bottom", yshift: 3, xanchor: "left", xshift: 3, showarrow: false, bgcolor: "rgba(255,255,255,.55)", borderpad: 1,
+      text: t(`sommet <b>${m.a}</b>`, `peak <b>${m.a}</b>`), font: {size: 11, color: css("--encre")}}];
+  return [{xref: "x", yref: "y", x: m.a, y: m.v, yanchor: "bottom", yshift: 7, showarrow: false, xanchor: ancreSommet(m), xshift: {right: 6, left: -6, center: 0}[ancreSommet(m)],
+  text: t(`sommet <b>${m.a}</b>`, `peak <b>${m.a}</b>`), font: {size: 11, color: css("--encre")}}]; };
 const pointSommet = (m, coul) => m ? [{type: "scatter", mode: "markers", x: [m.a], y: [m.v], hoverinfo: "skip", showlegend: false,
   marker: {size: 8, color: coul, line: {width: 2, color: css("--bg")}}}] : [];
 document.addEventListener("click", ev => { const a = ev.target.closest(".ecrire-pic"); if (!a) return; ev.preventDefault();
@@ -1410,7 +1415,7 @@ function dessinerCourbe(d) {
   const som = popActif() ? null : sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(t => t.mode === "lines").length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: axeBase(), yaxis: Object.assign(axeBase(), {rangemode: "tozero"}),
-    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(traitSommet(som), lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    hovermode: "x unified", hoverlabel: bulle(), shapes: bandePeriode().concat(traitSommet(som), lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som, d)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 function kDuch(x, D, T) {
@@ -1467,7 +1472,7 @@ function dessinerCourbe1890(d, autre, A) {
   const som = popActif() ? null : sommetCourbe(d, courbe1890); series.push(...pointSommet(som, css(d.s === "F" ? "--f" : "--m")));
   Plotly.newPlot("courbe", series, Object.assign({margin: {t: 8, r: 6, b: 26, l: 40}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: series.filter(x => x.showlegend !== false).length > 1,
     legend: {orientation: "h", y: 1.18, font: {color: css("--encre"), size: 13}}, xaxis: Object.assign(axeBase(), {range: [1889, DER + 1]}), yaxis: Object.assign(axeBase(), {rangemode: "tozero", ticksuffix: " %"}),
-    separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: traitSommet(som).concat(lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
+    separators: EN ? ".," : ", ", hovermode: "x unified", hoverlabel: bulle(), shapes: traitSommet(som).concat(lignesInspi(d)), annotations: etiquettesInspi(d).concat(etiqSommet(som, d)), dragmode: false}, fond), {displayModeBar: false, responsive: true});
 }
 
 /* ---------- À propos ---------- */
