@@ -405,13 +405,14 @@ td{padding:7px 8px;border-bottom:1px solid var(--ligne)}
     <p class="leg-tend" id="leg-tend"></p>
     <p class="def" id="def-axes"></p>
     <details class="reglages">
-      <summary><span><b data-en="Filter and adjust">Filtrer et ajuster</b><small data-en="letters, syllables, origin, trend, dot size…">lettres, syllabes, origine, tendance, taille des points…</small></span><i aria-hidden="true">+</i></summary>
+      <summary><span><b data-en="Filter and adjust">Filtrer et ajuster</b><small data-en="sex, letters, syllables, origin, trend, dot size…">sexe, lettres, syllabes, origine, tendance, taille des points…</small></span><i aria-hidden="true">+</i></summary>
       <div class="controles">
       <div class="f"><span data-en="Dot size">Taille des points</span><select id="taille"><option value="frequents" data-en="Most common = biggest">Plus fréquents en gros</option><option value="rares" data-en="Rarest = biggest">Plus rares en gros</option><option value="egale" data-en="Same size">Taille égale</option></select></div>
       <label class="case"><input type="checkbox" id="etiquettes" checked> <span data-en="Show names">Noms visibles</span></label>
       <label class="case"><input type="checkbox" id="lissage" checked> <span data-en="Trend lines">Courbes de tendance</span></label><button type="button" class="info" data-info="loess" aria-label="Méthode">i</button>
     </div>
 <div id="filtres" aria-label="Filtres" data-en-label="Filters">
+  <div class="f"><span data-en="Sex">Sexe</span><select id="genre-f"><option value="" data-en="All">Tous</option><option value="F" data-en="Girls">Filles</option><option value="M" data-en="Boys">Garçons</option><option value="E" data-en="Gender-neutral (20 to 80% girls)">Épicènes (20 à 80 % de filles)</option></select></div>
   <div class="f"><span data-en="Letters">Lettres</span><span class="duo"><input type="number" id="lmin" min="1" max="20"> <span data-en="to">à</span> <input type="number" id="lmax" min="1" max="20"></span></div>
   <div class="f"><span data-en="Syllables">Syllabes</span><span class="duo"><input type="number" id="smin" min="1" max="8"> <span data-en="to">à</span> <input type="number" id="smax" min="1" max="8"></span></div>
   <div class="f"><span data-en="Origin">Origine</span><select id="origine"><option value="" data-en="All">Toutes</option></select></div>
@@ -767,6 +768,7 @@ const estEpicene = d => d.pf >= .2 && d.pf <= .8;
 function majGenre() {
   const g = genreActuel(), V = vedettes(); document.body.dataset.genre = V.length ? genreDuNom(V) : g;
   document.querySelectorAll(".genre button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.g === g)));
+  if (sel("genre-f")) sel("genre-f").value = g;   // même réglage que les boutons Tous / Filles / Garçons / Épicènes
 }
 function poserGenre(g) {
   sel("sexe").value = g === "F" || g === "M" ? g : "";
@@ -1505,6 +1507,7 @@ function rafraichir() {
 }
 sel("q").addEventListener("input", () => { choixSexe = ""; rafraichir(); });
 document.querySelectorAll(".genre button").forEach(b => b.onclick = () => { poserGenre(b.dataset.g); rafraichir(); });
+sel("genre-f").onchange = e => { poserGenre(e.target.value); rafraichir(); };
 sel("mixite").addEventListener("change", majGenre);
 ["pa", "pb"].forEach(id => { const el = sel(id); el.min = AN[0]; el.max = DER; el.step = 1; el.value = id === "pa" ? DER - 4 : DER;
   el.addEventListener("input", () => lirePeriode(id)); el.addEventListener("change", rafraichir);
