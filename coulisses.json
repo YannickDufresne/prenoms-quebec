@@ -1,8 +1,8 @@
 {
- "maj": "2026-12-30T06:00Z",
+ "maj": "2026-12-31T06:00Z",
  "depuis": "2026-12-01",
- "visites": 229,
- "recherches": 535,
+ "visites": 239,
+ "recherches": 574,
  "partages": 7,
  "plus_partages": [
   {
@@ -20,11 +20,11 @@
  "sources": [
   {
    "nom": "Lien direct ou application",
-   "c": 153
+   "c": 157
   },
   {
    "nom": "Google",
-   "c": 15
+   "c": 21
   },
   {
    "nom": "Slack",
@@ -39,11 +39,11 @@
    "c": 3
   }
  ],
- "google": 15,
+ "google": 21,
  "pays": [
   {
    "nom": "Canada",
-   "c": 206
+   "c": 215
   },
   {
    "nom": "United States",
@@ -51,7 +51,7 @@
   },
   {
    "nom": "France",
-   "c": 4
+   "c": 5
   },
   {
    "nom": "Netherlands",
