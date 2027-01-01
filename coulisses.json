@@ -1,8 +1,8 @@
 {
- "maj": "2026-12-31T19:00Z",
+ "maj": "2027-01-01T07:00Z",
  "depuis": "2026-12-01",
- "visites": 240,
- "recherches": 575,
+ "visites": 246,
+ "recherches": 582,
  "partages": 7,
  "plus_partages": [
   {
@@ -24,7 +24,7 @@
   },
   {
    "nom": "Google",
-   "c": 21
+   "c": 23
   },
   {
    "nom": "Slack",
@@ -39,11 +39,11 @@
    "c": 3
   }
  ],
- "google": 21,
+ "google": 23,
  "pays": [
   {
    "nom": "Canada",
-   "c": 216
+   "c": 222
   },
   {
    "nom": "United States",
